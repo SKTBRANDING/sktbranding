@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Receipt,
   Plus,
@@ -513,30 +514,40 @@ export default function AdminBilling({
     setTimeout(() => setCopiedId(null), 3000);
   };
 
-  const handlePrint = () => {
-    if (typeof window !== 'undefined') {
-      window.print();
+  const triggerPrintWithTitle = (inv: Invoice | null) => {
+    if (typeof window === 'undefined') return;
+    const prevTitle = document.title;
+    if (inv) {
+      const safeClient = (inv.clientName || 'Client').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      document.title = `${inv.invoiceNumber || 'Invoice'}_${safeClient}_SKT`;
     }
+
+    const restoreTitle = () => {
+      document.title = prevTitle;
+      window.removeEventListener('afterprint', restoreTitle);
+    };
+    window.addEventListener('afterprint', restoreTitle);
+
+    setTimeout(() => {
+      window.print();
+      setTimeout(restoreTitle, 1500);
+    }, 450);
+  };
+
+  const handlePrint = () => {
+    triggerPrintWithTitle(selectedInvoice);
   };
 
   const handleDownloadPdf = (inv: Invoice) => {
     setSelectedInvoice(inv);
     setPreviewModalOpen(true);
-    showToast(`Preparing invoice PDF for ${inv.invoiceNumber}...`, 'success');
-    setTimeout(() => {
-      if (typeof window !== 'undefined') {
-        window.print();
-      }
-    }, 350);
+    showToast(`Preparing invoice PDF for ${inv.invoiceNumber}. Enable "Background graphics" & choose "Save as PDF".`, 'success');
+    triggerPrintWithTitle(inv);
   };
 
   const handleDownloadFromModal = () => {
-    showToast('Select "Save as PDF" destination to download invoice to your computer.', 'success');
-    setTimeout(() => {
-      if (typeof window !== 'undefined') {
-        window.print();
-      }
-    }, 200);
+    showToast('Select "Save as PDF" with "Background graphics" enabled to download the exact invoice.', 'success');
+    triggerPrintWithTitle(selectedInvoice);
   };
 
   const formatCurrency = (amount: number, curr = 'INR') => {
@@ -900,41 +911,147 @@ export default function AdminBilling({
       {/* ===================================================== */}
       {/* 1. EXECUTIVE INVOICE PREVIEW & PRINT MODAL */}
       {/* ===================================================== */}
-      {previewModalOpen && selectedInvoice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
-          {/* Print Style Overrides to keep Red & Black Gradient theme and eliminate white space */}
+      {previewModalOpen && selectedInvoice && typeof document !== 'undefined' && createPortal(
+        <div className="invoice-print-root fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2 sm:p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
+          {/* Print Style Overrides to keep Red & Black Gradient theme, 2-col layout, and hide admin chrome */}
           <style>{`
             @media print {
               @page {
-                margin: 8mm;
-                size: auto;
+                size: A4 portrait;
+                margin: 6mm;
               }
-              body {
+              html, body {
                 background: #ffffff !important;
                 color: #000000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                height: auto !important;
+                overflow: visible !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
+                color-adjust: exact !important;
+              }
+              body > *:not(.invoice-print-root) {
+                display: none !important;
+              }
+              .invoice-print-root {
+                position: static !important;
+                inset: auto !important;
+                display: block !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                backdrop-filter: none !important;
+              }
+              .invoice-print-wrapper {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
               }
               .print-hide {
                 display: none !important;
               }
               .print-invoice-sheet {
-                border: none !important;
+                border: 1px solid #e5e5e5 !important;
                 box-shadow: none !important;
-                border-radius: 0 !important;
+                border-radius: 24px !important;
                 width: 100% !important;
                 max-width: 100% !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #ffffff !important;
                 color: #000000 !important;
+                overflow: hidden !important;
+              }
+              .print-invoice-sheet * {
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
+                color-adjust: exact !important;
+              }
+              .print-header-banner {
+                background: linear-gradient(135deg, #150202 0%, #4d0703 48%, #FF2A00 100%) !important;
+                color: #ffffff !important;
+                padding: 24px 30px !important;
+              }
+              .print-header-cols {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: flex-start !important;
+                justify-content: space-between !important;
+                gap: 24px !important;
+              }
+              .print-header-right {
+                text-align: right !important;
+              }
+              .print-header-addr {
+                margin-left: auto !important;
+              }
+              .print-invoice-body {
+                padding: 22px 30px !important;
+                background: #ffffff !important;
+              }
+              .print-table-header {
+                background-color: #F0F2F5 !important;
+                padding: 10px 18px !important;
+              }
+              .print-item-row {
+                background-color: #F8F9FA !important;
+                padding: 10px 18px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+              }
+              .print-bottom-grid {
+                display: grid !important;
+                grid-template-columns: 1.08fr 0.92fr !important;
+                gap: 24px !important;
+                padding-top: 18px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+              }
+              .print-right-col {
+                padding-left: 22px !important;
+                border-left: 1px solid #e5e5e5 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+              }
+              .print-qr-box {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                gap: 14px !important;
+                background-color: #FFF5F5 !important;
+                border: 1px solid #fecaca !important;
+                padding: 12px !important;
+              }
+              .print-qr-text {
+                text-align: left !important;
+              }
+              .print-bank-box {
+                background-color: #F8F9FA !important;
+                border: 1px solid #e5e5e5 !important;
+                padding: 12px !important;
+              }
+              .print-total-pill {
+                background: linear-gradient(90deg, #FF2A00 0%, #D60000 50%, #A30000 100%) !important;
+                color: #ffffff !important;
+                padding: 12px 16px !important;
+              }
+              .print-signature {
+                text-align: right !important;
+              }
+              .print-sig-wrap {
+                display: flex !important;
+                justify-content: flex-end !important;
               }
             }
           `}</style>
 
-          <div className="w-full max-w-4xl my-6 relative print:m-0 print:p-0 print:w-full print:max-w-none">
+          <div className="invoice-print-wrapper w-full max-w-4xl my-6 relative print:m-0 print:p-0 print:w-full print:max-w-none">
             {/* Top Toolbar (Hidden during print) */}
             <div className="flex items-center justify-between bg-[#120a0a] border border-red-950/60 rounded-2xl px-5 py-3.5 mb-4 shadow-xl print-hide">
               <div className="flex items-center gap-3">
@@ -1006,14 +1123,14 @@ export default function AdminBilling({
             <div className="print-invoice-sheet bg-white text-black rounded-[32px] overflow-hidden border border-neutral-200 shadow-[0_20px_60px_rgba(0,0,0,0.35)] relative">
               
               {/* TOP HEADER: CRIMSON RED TO VELVET BLACK GRADIENT BANNER */}
-              <div className="relative p-7 sm:p-10 bg-gradient-to-br from-[#150202] via-[#4d0703] to-[#FF2A00] text-white overflow-hidden">
+              <div className="print-header-banner relative p-7 sm:p-10 bg-gradient-to-br from-[#150202] via-[#4d0703] to-[#FF2A00] text-white overflow-hidden">
                 {/* Ambient dark vignette & glossy red highlight */}
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white/10 via-transparent to-black/60 pointer-events-none"
                 />
 
-                <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-8">
+                <div className="print-header-cols relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-8">
                   {/* Left Column: SKT Branding Reference Logo + INVOICE Title + Number */}
                   <div className="space-y-4 max-w-md">
                     <div className="flex items-center gap-3">
@@ -1048,7 +1165,7 @@ export default function AdminBilling({
                   </div>
 
                   {/* Right Column: Date Information, Invoice Number, Invoice To, Total Due */}
-                  <div className="space-y-3 md:text-right text-xs text-white/90">
+                  <div className="print-header-right space-y-3 md:text-right text-xs text-white/90">
                     <div className="space-y-0.5">
                       <span className="text-[10px] uppercase font-bold tracking-widest text-white/70 block font-mono">
                         Date Information
@@ -1078,7 +1195,7 @@ export default function AdminBilling({
                         <p className="text-xs text-white/85">{selectedInvoice.clientCompany}</p>
                       )}
                       {selectedInvoice.clientAddress && (
-                        <p className="text-xs text-white/75 whitespace-pre-line leading-relaxed max-w-xs md:ml-auto">
+                        <p className="print-header-addr text-xs text-white/75 whitespace-pre-line leading-relaxed max-w-xs md:ml-auto">
                           {selectedInvoice.clientAddress}
                         </p>
                       )}
@@ -1094,11 +1211,11 @@ export default function AdminBilling({
               </div>
 
               {/* BODY: TABLE & DETAILS (CRISP WHITE BACKGROUND WITH RED & BLACK TYPOGRAPHY) */}
-              <div className="p-6 sm:p-10 space-y-8 bg-white text-black relative">
+              <div className="print-invoice-body p-6 sm:p-10 space-y-8 bg-white text-black relative">
                 {/* Table Section */}
                 <div className="space-y-3">
                   {/* Table Header: Light Pill Container matching Sempurna Reference */}
-                  <div className="grid grid-cols-12 items-center px-6 py-3.5 rounded-2xl bg-[#F0F2F5] border border-neutral-200 text-xs font-bold text-neutral-800 uppercase tracking-wider font-mono">
+                  <div className="print-table-header grid grid-cols-12 items-center px-6 py-3.5 rounded-2xl bg-[#F0F2F5] border border-neutral-200 text-xs font-bold text-neutral-800 uppercase tracking-wider font-mono">
                     <div className="col-span-1 text-center text-[#D60000]">NO.</div>
                     <div className="col-span-6 pl-2 text-black">Item Description</div>
                     <div className="col-span-2 text-right text-black">Price</div>
@@ -1111,7 +1228,7 @@ export default function AdminBilling({
                     {(selectedInvoice.items || []).map((item, idx) => (
                       <div
                         key={item.id || idx}
-                        className="grid grid-cols-12 items-center px-6 py-4 rounded-2xl bg-[#F8F9FA] hover:bg-[#F1F3F5] border border-neutral-200/90 text-xs transition-colors"
+                        className="print-item-row grid grid-cols-12 items-center px-6 py-4 rounded-2xl bg-[#F8F9FA] hover:bg-[#F1F3F5] border border-neutral-200/90 text-xs transition-colors"
                       >
                         <div className="col-span-1 text-center font-mono font-bold text-[#D60000]">
                           {String(idx + 1).padStart(2, '0')}.
@@ -1137,7 +1254,7 @@ export default function AdminBilling({
                 </div>
 
                 {/* Bottom Section: Left (Thanks, Google Pay QR, Bank Details) & Right (Totals & Signature) */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-neutral-200">
+                <div className="print-bottom-grid grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-neutral-200">
                   {/* Left Column */}
                   <div className="space-y-6">
                     {/* Thank You & Contacts */}
@@ -1162,7 +1279,7 @@ export default function AdminBilling({
                     </div>
 
                     {/* Google Pay QR Code & UPI Instant Pay Box */}
-                    <div className="p-4 rounded-2xl bg-[#FFF5F5] border border-red-200/90 shadow-sm flex flex-col sm:flex-row items-center gap-4">
+                    <div className="print-qr-box p-4 rounded-2xl bg-[#FFF5F5] border border-red-200/90 shadow-sm flex flex-col sm:flex-row items-center gap-4">
                       {/* QR Code Container */}
                       <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-xl overflow-hidden bg-white p-1.5 border border-red-200 shadow-sm flex-shrink-0 flex items-center justify-center">
                         <img
@@ -1173,7 +1290,7 @@ export default function AdminBilling({
                       </div>
 
                       {/* GPay Details & UPI Number */}
-                      <div className="space-y-1.5 text-center sm:text-left flex-1">
+                      <div className="print-qr-text space-y-1.5 text-center sm:text-left flex-1">
                         <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-100 text-[#D60000] text-[10px] font-mono font-bold uppercase tracking-wider">
                           Google Pay / UPI Instant Pay
                         </div>
@@ -1192,7 +1309,7 @@ export default function AdminBilling({
                     </div>
 
                     {/* Payment Method: Bank Transfer / SWIFT */}
-                    <div className="p-4 rounded-2xl bg-[#F8F9FA] border border-neutral-200 space-y-2">
+                    <div className="print-bank-box p-4 rounded-2xl bg-[#F8F9FA] border border-neutral-200 space-y-2">
                       <span className="text-[10px] font-mono uppercase font-bold tracking-widest text-[#D60000] block">
                         PAYMENT METHOD (BANK WIRE / SWIFT)
                       </span>
@@ -1221,7 +1338,7 @@ export default function AdminBilling({
                   </div>
 
                   {/* Right Column: Financial Totals & Signature */}
-                  <div className="space-y-4 md:pl-6 md:border-l md:border-neutral-200 flex flex-col justify-between">
+                  <div className="print-right-col space-y-4 md:pl-6 md:border-l md:border-neutral-200 flex flex-col justify-between">
                     <div className="space-y-2 text-xs font-mono">
                       <div className="flex justify-between items-center text-neutral-600 px-2">
                         <span className="font-medium">Sub total</span>
@@ -1252,7 +1369,7 @@ export default function AdminBilling({
                       )}
 
                       {/* Vibrant Red Gradient Total Pill */}
-                      <div className="p-4 rounded-2xl bg-gradient-to-r from-[#FF2A00] via-[#D60000] to-[#A30000] text-white flex items-center justify-between font-black text-sm sm:text-base shadow-[0_4px_20px_rgba(214,0,0,0.35)] mt-3">
+                      <div className="print-total-pill p-4 rounded-2xl bg-gradient-to-r from-[#FF2A00] via-[#D60000] to-[#A30000] text-white flex items-center justify-between font-black text-sm sm:text-base shadow-[0_4px_20px_rgba(214,0,0,0.35)] mt-3">
                         <span className="uppercase tracking-wider">TOTAL</span>
                         <span className="text-white/70 font-mono">:</span>
                         <span className="font-mono tracking-tight text-lg sm:text-xl font-black">
@@ -1285,14 +1402,14 @@ export default function AdminBilling({
                     </div>
 
                     {/* Signature Block (Matching reference design!) */}
-                    <div className="pt-6 text-center md:text-right space-y-1">
+                    <div className="print-signature pt-6 text-center md:text-right space-y-1">
                       <p className="text-sm font-bold text-black tracking-wide">
                         Steven Joe
                       </p>
                       <p className="text-[11px] font-mono uppercase tracking-widest text-neutral-500">
                         Accounting Manager
                       </p>
-                      <div className="flex justify-center md:justify-end pt-1">
+                      <div className="print-sig-wrap flex justify-center md:justify-end pt-1">
                         <svg
                           className="w-36 h-12 text-[#D60000]"
                           viewBox="0 0 160 50"
@@ -1318,7 +1435,8 @@ export default function AdminBilling({
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ===================================================== */}
