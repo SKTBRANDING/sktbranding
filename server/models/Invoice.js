@@ -18,7 +18,7 @@ const InvoiceSchema = new mongoose.Schema(
     invoiceNumber: { type: String, required: true, unique: true, index: true, trim: true },
     clientId: { type: String, default: '' },
     clientName: { type: String, required: true, trim: true, index: true },
-    clientEmail: { type: String, required: true, trim: true, lowercase: true },
+    clientEmail: { type: String, default: '', trim: true, lowercase: true },
     clientPhone: { type: String, default: '', trim: true },
     clientAddress: { type: String, default: '', trim: true },
     clientCompany: { type: String, default: '', trim: true },

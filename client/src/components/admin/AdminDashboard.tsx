@@ -503,6 +503,7 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
             <AdminBilling
               invoices={data.invoices || []}
               projects={data.projects || []}
+              clients={data.clients || []}
               onRefresh={refreshData}
               showToast={showToast}
             />

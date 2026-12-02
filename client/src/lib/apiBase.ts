@@ -1,4 +1,12 @@
-const rawEnvApi = (import.meta.env.VITE_API_URL || '/api').trim().replace(/\/+$/, '');
+const isLocalBrowser =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+const rawEnvApi = (isLocalBrowser ? '/api' : import.meta.env.VITE_API_URL || '/api')
+  .trim()
+  .replace(/^(?:VITE_API_URL=)+/i, '')
+  .replace(/^(https?:)\/([^/])/i, '$1//$2')
+  .replace(/\/+$/, '');
 
 export const API_BASE =
   rawEnvApi.startsWith('http://') || rawEnvApi.startsWith('https://')
@@ -21,4 +29,3 @@ export function resolveApiUrl(path: string): string {
 export function apiFetch(input: string, init?: RequestInit): Promise<Response> {
   return fetch(resolveApiUrl(input), init);
 }
-

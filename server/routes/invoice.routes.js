@@ -13,8 +13,11 @@ function generateInvoiceNumber(existingCount = 0) {
 
 function calculateInvoiceFinancials(items = [], taxRate = 0, discountRate = 0, amountPaid = 0) {
   const calculatedItems = (items || []).map((item, idx) => {
-    const qty = Math.max(0, Number(item.quantity) || 1);
-    const rate = Math.max(0, Number(item.rate) || 0);
+    const hasQty = item.quantity !== undefined && item.quantity !== null && item.quantity !== '';
+    const parsedQty = hasQty ? Number(item.quantity) : 1;
+    const qty = !isNaN(parsedQty) ? Math.max(0, parsedQty) : 1;
+    const parsedRate = Number(item.rate);
+    const rate = !isNaN(parsedRate) ? Math.max(0, parsedRate) : 0;
     const amount = Number((qty * rate).toFixed(2));
     return {
       id: item.id || `item-${Date.now()}-${idx}`,
@@ -237,6 +240,8 @@ router.put('/:id', requireAdmin, async (req, res) => {
       status = 'paid';
     } else if (financials.amountPaid > 0 && financials.balanceDue > 0) {
       status = 'partially_paid';
+    } else if (status === 'paid' && financials.balanceDue > 0) {
+      status = 'pending';
     }
 
     const updates = {
@@ -262,11 +267,23 @@ router.put('/:id', requireAdmin, async (req, res) => {
 
     if (isMongoConnected()) {
       try {
-        const updated = await Invoice.findOneAndUpdate(
+        let updated = await Invoice.findOneAndUpdate(
           { $or: [{ id }, { invoiceNumber: id }] },
           { $set: updates },
           { new: true }
         );
+        if (!updated) {
+          const currentDb = getJsonDb();
+          const fallbackInv = (currentDb.invoices || []).find((inv) => inv.id === id || inv.invoiceNumber === id);
+          if (fallbackInv) {
+            const merged = { ...fallbackInv, ...updates, id: fallbackInv.id || id };
+            updated = await Invoice.findOneAndUpdate(
+              { id: merged.id },
+              { $set: merged },
+              { new: true, upsert: true }
+            );
+          }
+        }
         if (updated) {
           saveJsonDb((currentDb) => {
             if (!Array.isArray(currentDb.invoices)) currentDb.invoices = [];
@@ -361,11 +378,20 @@ router.patch('/:id/payment', requireAdmin, async (req, res) => {
 
     if (isMongoConnected()) {
       try {
-        const updated = await Invoice.findOneAndUpdate(
+        let updated = await Invoice.findOneAndUpdate(
           { $or: [{ id }, { invoiceNumber: id }] },
           { $set: updates },
           { new: true }
         );
+        if (!updated && existing) {
+          const base = existing.toObject ? existing.toObject() : existing;
+          const merged = { ...base, ...updates, id: base.id || id };
+          updated = await Invoice.findOneAndUpdate(
+            { id: merged.id },
+            { $set: merged },
+            { new: true, upsert: true }
+          );
+        }
         if (updated) {
           saveJsonDb((currentDb) => {
             if (!Array.isArray(currentDb.invoices)) currentDb.invoices = [];

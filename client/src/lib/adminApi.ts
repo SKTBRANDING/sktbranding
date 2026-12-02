@@ -36,6 +36,7 @@ export async function adminFetch(
   const resolvedInput = typeof input === 'string' ? resolveApiUrl(input) : input;
 
   return fetch(resolvedInput, {
+    cache: 'no-store',
     ...init,
     credentials: 'include',
     headers,
