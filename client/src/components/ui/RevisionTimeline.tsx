@@ -13,6 +13,7 @@ import {
   Calendar,
   Sparkles,
   MessageSquare,
+  ExternalLink,
 } from 'lucide-react';
 import { TaskSubmission } from '@/types';
 import { formatDateTime } from '@/lib/dateUtils';
@@ -160,18 +161,36 @@ export default function RevisionTimeline({ submissions, currentStatus }: Revisio
                 {isExpanded && (
                   <div className="px-4 pb-5 pt-1 space-y-4 border-t border-white/[0.06]">
                     {/* Submitter & Notes */}
-                    <div className="space-y-1.5 pt-2">
+                    <div className="space-y-2 pt-2">
                       <div className="flex items-center gap-1.5 text-xs text-[#A3A3A3]">
                         <User className="w-3.5 h-3.5 text-[#FF4D00]" />
                         <span>Submitted by <strong className="text-white">{sub.designerName}</strong></span>
                       </div>
 
+                      {sub.workSummary && (
+                        <div className="text-xs font-bold text-white bg-[#0a0a0a] px-3 py-2 rounded-xl border border-white/10">
+                          {sub.workSummary}
+                        </div>
+                      )}
+
                       {sub.notes ? (
                         <p className="text-xs text-[#E5E5E5] bg-[#0a0a0a] p-3 rounded-xl border border-white/5 leading-relaxed whitespace-pre-line">
                           {sub.notes}
                         </p>
-                      ) : (
+                      ) : !sub.workSummary && !sub.deliverableLink ? (
                         <p className="text-[11px] text-[#737373] italic">No submission notes provided.</p>
+                      ) : null}
+
+                      {sub.deliverableLink && (
+                        <a
+                          href={sub.deliverableLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FF4D00]/10 hover:bg-[#FF4D00]/20 text-xs font-semibold text-[#FF4D00] border border-[#FF4D00]/30 transition-colors"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span className="truncate max-w-xs sm:max-w-md">{sub.deliverableLink}</span>
+                        </a>
                       )}
 
                       {/* Designer Voice Note if provided */}

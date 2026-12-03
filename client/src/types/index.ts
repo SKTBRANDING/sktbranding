@@ -200,6 +200,8 @@ export interface TaskSubmission {
   submittedAt: string;
   designerId: string;
   designerName: string;
+  workSummary?: string;
+  deliverableLink?: string;
   notes: string;
   files: TaskAttachment[];
   designerVoiceNote?: TaskAttachment | null;

@@ -124,7 +124,11 @@ export default function FileAttachmentCard({ file, onRemove, readOnly = false }:
             {category === 'pdf' && <FileText className="w-5 h-5 text-red-400" />}
             {category === 'archive' && <FileArchive className="w-5 h-5 text-amber-400" />}
             {category === 'video' && <Film className="w-5 h-5 text-blue-400" />}
-            {category === 'design' && <span className="text-[10px] font-black text-[#FF4D00]">PSD</span>}
+            {category === 'design' && (
+              <span className="text-[10px] font-black text-[#FF4D00] uppercase">
+                {file.name.split('.').pop()?.slice(0, 4) || 'DES'}
+              </span>
+            )}
             {category === 'doc' && <FileText className="w-5 h-5 text-zinc-400" />}
           </div>
 
@@ -213,7 +217,7 @@ export default function FileAttachmentCard({ file, onRemove, readOnly = false }:
 
       {/* Lightbox / Preview Modal for Image & PDF */}
       {previewOpen && (
-        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-in fade-in">
+        <div className="fixed inset-0 z-[70] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-in fade-in">
           <div className="relative w-full max-w-4xl max-h-[90vh] bg-[#0d0d0d] border border-white/20 rounded-2xl overflow-hidden flex flex-col">
             <div className="p-4 border-b border-white/10 flex items-center justify-between bg-[#141414]">
               <div className="flex items-center gap-2 min-w-0">

@@ -49,7 +49,7 @@ export default function DesignerRoot({
 
     const savedToken = typeof window !== 'undefined' ? localStorage.getItem('skt_designer_token') : null;
     const activeToken = tokenFromUrl || initialToken || savedToken;
-    if (activeToken && !designer) {
+    if (activeToken && (!designer || (tokenFromUrl && designer.token && tokenFromUrl !== designer.token))) {
       handleVerifyToken(activeToken);
     }
   }, [searchParams, initialToken]);
@@ -95,11 +95,11 @@ export default function DesignerRoot({
         headers['x-designer-token'] = savedToken;
       }
       const res = await apiFetch('/api/tasks', { headers, credentials: 'include' });
-      if (res.ok) {
-        const data = await res.json().catch(() => null);
-        if (Array.isArray(data)) {
-          setTasks(data);
-        }
+      const data = await res.json().catch(() => null);
+      if (res.ok && Array.isArray(data)) {
+        setTasks(data);
+      } else if (!res.ok && data?.error) {
+        showToast(data.error, 'error');
       }
     } catch (err) {
       console.error('Error refreshing tasks:', err);

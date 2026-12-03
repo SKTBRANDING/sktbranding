@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 import { Designer, Task, TaskAttachment, TaskSubmission } from '@/types';
 import { formatDate } from '@/lib/dateUtils';
-import FileAttachmentCard from '@/components/ui/FileAttachmentCard';
+import FileAttachmentCard, { getFileCategory } from '@/components/ui/FileAttachmentCard';
 import RevisionTimeline from '@/components/ui/RevisionTimeline';
 import AudioVoiceControl, { AudioPlayer } from '@/components/ui/AudioVoiceControl';
 
@@ -68,11 +68,14 @@ export default function DesignerDashboard({
   const [dateSearch, setDateSearch] = useState<string>('');
   const [textSearch, setTextSearch] = useState<string>('');
 
-  // Claiming loading state
+  // Claiming / starting loading state
   const [claimingTaskId, setClaimingTaskId] = useState<string | null>(null);
+  const [startingTaskId, setStartingTaskId] = useState<string | null>(null);
 
-  // Submit Work / Revision Modal state
-  const [submitModalOpen, setSubmitModalOpen] = useState(false);
+  // Submit Work / Revision Modal state (independent of detail modal to avoid stacking issues)
+  const [submissionTask, setSubmissionTask] = useState<Task | null>(null);
+  const [submissionWorkSummary, setSubmissionWorkSummary] = useState('');
+  const [submissionDeliverableLink, setSubmissionDeliverableLink] = useState('');
   const [submissionNotes, setSubmissionNotes] = useState('');
   const [uploadedFiles, setUploadedFiles] = useState<TaskAttachment[]>([]);
   const [submissionVoiceNote, setSubmissionVoiceNote] = useState<TaskAttachment | null>(null);
@@ -107,8 +110,12 @@ export default function DesignerDashboard({
 
   // All tasks assigned to this designer
   const myAssignedTasks = useMemo(() => {
+    const designerNameLower = (designer.name || '').trim().toLowerCase();
     return tasks.filter(
-      (t) => t.assignedDesignerId === designer.id || t.assignedDesignerName === designer.name
+      (t) =>
+        t.assignedDesignerId === designer.id ||
+        (designerNameLower &&
+          (t.assignedDesignerName || '').trim().toLowerCase() === designerNameLower)
     );
   }, [tasks, designer]);
 
@@ -178,7 +185,11 @@ export default function DesignerDashboard({
     const targetDate = dateSearch || todayStr;
     return myAssignedTasks.filter((t) => {
       const assignedDate = t.assignedAt ? t.assignedAt.slice(0, 10) : t.createdAt?.slice(0, 10);
-      return assignedDate === targetDate;
+      const deadlineDate = t.deadline ? t.deadline.slice(0, 10) : '';
+      const submissionOnDate = (t.submissions || []).some(
+        (s) => s.submittedAt && s.submittedAt.slice(0, 10) === targetDate
+      );
+      return assignedDate === targetDate || deadlineDate === targetDate || submissionOnDate;
     });
   }, [myAssignedTasks, dateSearch, todayStr]);
 
@@ -201,18 +212,6 @@ export default function DesignerDashboard({
       list = completedTasks;
     }
 
-    // Apply dateSearch only when user explicitly selected a date
-    if (dateSearch && activeTab === 'daily') {
-      list = list.filter((t) => {
-        const assignedDate = t.assignedAt ? t.assignedAt.slice(0, 10) : t.createdAt?.slice(0, 10);
-        const deadlineDate = t.deadline ? t.deadline.slice(0, 10) : '';
-        const submissionOnDate = (t.submissions || []).some(
-          (s) => s.submittedAt && s.submittedAt.slice(0, 10) === dateSearch
-        );
-        return assignedDate === dateSearch || deadlineDate === dateSearch || submissionOnDate;
-      });
-    }
-
     // Apply textSearch
     if (textSearch.trim()) {
       const q = textSearch.toLowerCase();
@@ -220,7 +219,7 @@ export default function DesignerDashboard({
         (t) =>
           (t.title || '').toLowerCase().includes(q) ||
           (t.client || '').toLowerCase().includes(q) ||
-          (t.category && t.category.toLowerCase().includes(q)) ||
+          ((t.serviceCategory || t.category || '').toLowerCase().includes(q)) ||
           (t.deliverables && t.deliverables.toLowerCase().includes(q)) ||
           (t.brief && t.brief.toLowerCase().includes(q))
       );
@@ -236,7 +235,6 @@ export default function DesignerDashboard({
     dailyAssignedTasks,
     availableTasks,
     completedTasks,
-    dateSearch,
     textSearch,
   ]);
 
@@ -285,18 +283,8 @@ export default function DesignerDashboard({
   };
 
   const handleStartWork = async (task: Task) => {
+    setStartingTaskId(task.id);
     try {
-      // 1. Immediate optimistic UI update: move task to Starting / In-Progress works
-      setTasks((prev) =>
-        prev.map((t) => (t.id === task.id ? { ...t, status: 'in_progress' } : t))
-      );
-      if (selectedTask?.id === task.id) {
-        setSelectedTask((prev) => (prev ? { ...prev, status: 'in_progress' } : null));
-      }
-      // 2. Automatically navigate to the Starting Works panel
-      setActiveTab('in_progress');
-      showToast(`Work started on "${task.title}". Moved to Starting Works!`);
-
       const token =
         designer.token ||
         (typeof window !== 'undefined' ? localStorage.getItem('skt_designer_token') : '') ||
@@ -309,13 +297,94 @@ export default function DesignerDashboard({
         headers,
         credentials: 'include',
       });
-      if (!res.ok) throw new Error('Failed to update status');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to start work on this task');
+      }
+
+      const updatedTask: Task = data.task || {
+        ...task,
+        status: 'in_progress',
+        assignedDesignerId: designer.id,
+        assignedDesignerName: designer.name,
+      };
+
+      setTasks((prev) =>
+        prev.map((t) => (t.id === task.id ? updatedTask : t))
+      );
+      if (selectedTask?.id === task.id) {
+        setSelectedTask(null);
+      }
+      setDateSearch('');
+      setTextSearch('');
+      setActiveTab('in_progress');
+      showToast(`Work started on "${task.title}". Moved to Starting Works!`);
 
       await onRefreshTasks();
     } catch (err: any) {
-      showToast(err.message, 'error');
+      showToast(err.message || 'Could not start work', 'error');
       await onRefreshTasks();
+    } finally {
+      setStartingTaskId(null);
     }
+  };
+
+  const uploadSingleFile = async (file: File, token: string) => {
+    // Files larger than 4MB exceed Vercel serverless payload limit (4.5MB),
+    // so try signed direct upload to Cloudinary first.
+    if (file.size > 4 * 1024 * 1024) {
+      const sigRes = await apiFetch('/api/upload/signature', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'x-designer-token': token } : {}),
+        },
+        credentials: 'include',
+        body: JSON.stringify({ folder: 'sktbranding/tasks' }),
+      });
+
+      if (sigRes.ok) {
+        const sigData = await sigRes.json().catch(() => null);
+        if (sigData?.cloudName && sigData?.signature) {
+          const cloudForm = new FormData();
+          cloudForm.append('file', file);
+          cloudForm.append('api_key', sigData.apiKey);
+          cloudForm.append('timestamp', String(sigData.timestamp));
+          cloudForm.append('signature', sigData.signature);
+          cloudForm.append('folder', sigData.folder);
+
+          const cloudRes = await fetch(
+            `https://api.cloudinary.com/v1_1/${sigData.cloudName}/auto/upload`,
+            { method: 'POST', body: cloudForm }
+          );
+          const cloudJson = await cloudRes.json().catch(() => ({}));
+          if (cloudRes.ok && (cloudJson.secure_url || cloudJson.url)) {
+            return { url: cloudJson.secure_url || cloudJson.url };
+          }
+          throw new Error(cloudJson?.error?.message || `Cloudinary upload failed (${cloudRes.status})`);
+        }
+      }
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('category', getFileCategory(file.name, file.type));
+
+    const res = await apiFetch('/api/upload', {
+      method: 'POST',
+      headers: token ? { 'x-designer-token': token } : {},
+      credentials: 'include',
+      body: formData,
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.url) {
+      return { url: data.url };
+    }
+    if (res.status === 413) {
+      throw new Error(`"${file.name}" exceeds the 4.5MB server upload limit. Use a smaller file or paste a Drive/Figma link below.`);
+    }
+    throw new Error(data.error || `Upload failed (${res.status})`);
   };
 
   const handleUploadDeliverables = async (files: FileList | File[] | null) => {
@@ -328,54 +397,31 @@ export default function DesignerDashboard({
     const newUploads: TaskAttachment[] = [];
     let lastError = '';
 
-    const getCategory = (filename = '', mimetype = ''): TaskAttachment['category'] => {
-      const ext = filename.split('.').pop()?.toLowerCase() || '';
-      if (['obj', 'fbx', 'glb', 'gltf', 'blend', 'c4d', '3ds', 'stl', 'dae', 'step', 'stp'].includes(ext))
-        return 'model';
-      if (['mp3', 'wav', 'm4a', 'ogg', 'aac', 'webm'].includes(ext) || mimetype.includes('audio'))
-        return 'audio';
-      if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'].includes(ext) || mimetype.includes('image'))
-        return 'image';
-      if (ext === 'pdf' || mimetype.includes('pdf')) return 'pdf';
-      if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return 'archive';
-      return 'document';
-    };
-
     try {
       const fileList = Array.from(files);
       for (const file of fileList) {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('category', getCategory(file.name, file.type));
-
-        const res = await apiFetch('/api/upload', {
-          method: 'POST',
-          headers: token ? { 'x-designer-token': token } : {},
-          credentials: 'include',
-          body: formData,
-        });
-
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data.url) {
+        try {
+          const uploaded = await uploadSingleFile(file, token);
           newUploads.push({
             id: `att_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
             name: file.name,
-            url: data.url,
+            url: uploaded.url,
             size: file.size,
             type: file.type || 'application/octet-stream',
             mimeType: file.type || 'application/octet-stream',
-            category: getCategory(file.name, file.type),
+            category: getFileCategory(file.name, file.type),
             uploadedAt: new Date().toISOString(),
           });
-        } else {
-          lastError = data.error || 'Upload error';
+        } catch (fileErr: any) {
+          lastError = fileErr?.message || 'Upload error';
         }
       }
 
       if (newUploads.length > 0) {
         setUploadedFiles((prev) => [...prev, ...newUploads]);
         showToast(`Attached ${newUploads.length} deliverable file(s).`);
-      } else if (lastError) {
+      }
+      if (lastError) {
         showToast(`Failed to upload: ${lastError}`, 'error');
       }
     } catch (err: any) {
@@ -386,19 +432,27 @@ export default function DesignerDashboard({
   };
 
   const openSubmissionModal = (task: Task) => {
-    setSelectedTask(task);
+    setSubmissionTask(task);
+    setSubmissionWorkSummary('');
+    setSubmissionDeliverableLink('');
     setSubmissionNotes('');
     setUploadedFiles([]);
     setSubmissionVoiceNote(null);
-    setSubmitModalOpen(true);
   };
 
   const handleSubmitDeliverables = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedTask) return;
+    if (!submissionTask) return;
 
-    if (uploadedFiles.length === 0) {
-      showToast('Please upload at least one deliverable file before submitting.', 'error');
+    const hasDetailsOrFiles =
+      uploadedFiles.length > 0 ||
+      submissionWorkSummary.trim().length > 0 ||
+      submissionDeliverableLink.trim().length > 0 ||
+      submissionNotes.trim().length > 0 ||
+      Boolean(submissionVoiceNote);
+
+    if (!hasDetailsOrFiles) {
+      showToast('Please upload at least one file, paste a work link, or enter work details before submitting.', 'error');
       return;
     }
 
@@ -411,12 +465,14 @@ export default function DesignerDashboard({
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (token) headers['x-designer-token'] = token;
 
-      const res = await apiFetch(`/api/tasks/${selectedTask.id}/submit`, {
+      const res = await apiFetch(`/api/tasks/${submissionTask.id}/submit`, {
         method: 'POST',
         headers,
         credentials: 'include',
         body: JSON.stringify({
-          notes: submissionNotes,
+          workSummary: submissionWorkSummary.trim(),
+          deliverableLink: submissionDeliverableLink.trim(),
+          notes: submissionNotes.trim(),
           files: uploadedFiles,
           designerVoiceNote: submissionVoiceNote,
         }),
@@ -425,41 +481,39 @@ export default function DesignerDashboard({
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || 'Failed to submit deliverables');
 
-      // 1. Optimistic update: move work from Starting Works to Submitted review panel
-      const nextStatus = (selectedTask.submissions?.length || 0) > 0 ? 'resubmitted' : 'submitted';
+      const nextStatus = (submissionTask.submissions?.length || 0) > 0 ? 'resubmitted' : 'submitted';
       const newSub: TaskSubmission = json.submission || {
         id: `sub-${Date.now()}`,
-        version: (selectedTask.submissions?.length || 0) + 1,
+        version: (submissionTask.submissions?.length || 0) + 1,
         versionLabel: 'Deliverables Submission',
         submittedAt: new Date().toISOString(),
         designerId: designer.id,
         designerName: designer.name,
-        notes: submissionNotes,
+        workSummary: submissionWorkSummary.trim(),
+        deliverableLink: submissionDeliverableLink.trim(),
+        notes: submissionNotes.trim(),
         files: uploadedFiles,
         designerVoiceNote: submissionVoiceNote,
         reviewStatus: 'pending',
       };
 
+      const updatedTask: Task = json.task || {
+        ...submissionTask,
+        status: nextStatus,
+        submissions: [newSub, ...(submissionTask.submissions || [])],
+      };
+
       setTasks((prev) =>
-        prev.map((t) =>
-          t.id === selectedTask.id
-            ? {
-                ...t,
-                status: nextStatus,
-                submissions: [newSub, ...(t.submissions || [])],
-              }
-            : t
-        )
+        prev.map((t) => (t.id === submissionTask.id ? updatedTask : t))
       );
 
-      // 2. Clear date/search filters so the submitted work is immediately visible
       setDateSearch('');
       setTextSearch('');
-
-      // 3. Automatically switch to Submitted review panel
       setActiveTab('submitted');
-      setSubmitModalOpen(false);
+      setSubmissionTask(null);
       setSelectedTask(null);
+      setSubmissionWorkSummary('');
+      setSubmissionDeliverableLink('');
       setSubmissionNotes('');
       setUploadedFiles([]);
       setSubmissionVoiceNote(null);
@@ -1077,10 +1131,11 @@ export default function DesignerDashboard({
                         <button
                           type="button"
                           onClick={() => handleStartWork(task)}
-                          className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#FF4D00] hover:bg-[#FF7A00] text-black transition-all shadow-[0_0_15px_rgba(255,77,0,0.3)] flex items-center gap-1.5"
+                          disabled={startingTaskId === task.id}
+                          className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#FF4D00] hover:bg-[#FF7A00] text-black transition-all shadow-[0_0_15px_rgba(255,77,0,0.3)] disabled:opacity-50 flex items-center gap-1.5"
                         >
                           <ArrowRight className="w-3.5 h-3.5" />
-                          <span>Start Working</span>
+                          <span>{startingTaskId === task.id ? 'Starting...' : 'Start Working'}</span>
                         </button>
                         <button
                           type="button"
@@ -1099,6 +1154,15 @@ export default function DesignerDashboard({
                       >
                         <Send className="w-3.5 h-3.5" />
                         <span>Submit Work</span>
+                      </button>
+                    ) : task.status === 'submitted' || task.status === 'resubmitted' ? (
+                      <button
+                        type="button"
+                        onClick={() => openSubmissionModal(task)}
+                        className="px-4 py-2 rounded-full text-xs font-semibold bg-white/10 hover:bg-[#FF4D00] hover:text-black text-white transition-colors flex items-center gap-1.5"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Upload New Version</span>
                       </button>
                     ) : (
                       <span className="text-xs text-[#737373]">
@@ -1152,14 +1216,12 @@ export default function DesignerDashboard({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => {
-                        handleStartWork(selectedTask);
-                        setSelectedTask(null);
-                      }}
-                      className="px-5 py-2 rounded-full text-xs font-bold uppercase bg-[#FF4D00] text-black hover:bg-[#FF7A00] transition-colors flex items-center gap-1.5"
+                      onClick={() => handleStartWork(selectedTask)}
+                      disabled={startingTaskId === selectedTask.id}
+                      className="px-5 py-2 rounded-full text-xs font-bold uppercase bg-[#FF4D00] text-black hover:bg-[#FF7A00] transition-colors disabled:opacity-50 flex items-center gap-1.5"
                     >
                       <ArrowRight className="w-3.5 h-3.5" />
-                      <span>Start Working</span>
+                      <span>{startingTaskId === selectedTask.id ? 'Starting...' : 'Start Working'}</span>
                     </button>
                     <button
                       type="button"
@@ -1171,7 +1233,9 @@ export default function DesignerDashboard({
                     </button>
                   </div>
                 ) : selectedTask.status === 'in_progress' ||
-                  selectedTask.status === 'revision_requested' ? (
+                  selectedTask.status === 'revision_requested' ||
+                  selectedTask.status === 'submitted' ||
+                  selectedTask.status === 'resubmitted' ? (
                   <button
                     type="button"
                     onClick={() => {
@@ -1183,6 +1247,8 @@ export default function DesignerDashboard({
                     <span>
                       {selectedTask.status === 'revision_requested'
                         ? 'Submit Revision'
+                        : selectedTask.status === 'submitted' || selectedTask.status === 'resubmitted'
+                        ? 'Upload New Version'
                         : 'Submit Deliverables'}
                     </span>
                   </button>
@@ -1366,159 +1432,205 @@ export default function DesignerDashboard({
       )}
 
       {/* Submit Work / Revision Deliverables Modal */}
-      {submitModalOpen && selectedTask && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-          <div className="relative w-full max-w-2xl bg-[#0d0d0d] border border-white/20 rounded-3xl p-6 sm:p-8 space-y-6 my-auto shadow-2xl animate-in zoom-in-95">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#FF4D00]/10 border border-[#FF4D00]/40 flex items-center justify-center text-[#FF4D00]">
+      {submissionTask && (
+        <div className="fixed inset-0 z-[60] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+          <div className="relative w-full max-w-2xl max-h-[92vh] bg-[#0d0d0d] border border-white/20 rounded-3xl overflow-hidden flex flex-col shadow-2xl animate-in zoom-in-95">
+            {/* Fixed Modal Header */}
+            <div className="p-5 sm:p-6 flex items-center justify-between border-b border-white/10 bg-[#141414] flex-shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-[#FF4D00]/10 border border-[#FF4D00]/40 flex items-center justify-center text-[#FF4D00] flex-shrink-0">
                   <Send className="w-4 h-4" />
                 </div>
-                <div>
-                  <h3 className="text-lg font-bold text-white">
-                    {selectedTask.status === 'revision_requested'
+                <div className="min-w-0">
+                  <h3 className="text-lg font-bold text-white truncate">
+                    {submissionTask.status === 'revision_requested'
                       ? 'Submit Revised Deliverables'
+                      : submissionTask.status === 'submitted' || submissionTask.status === 'resubmitted'
+                      ? 'Upload Updated Work Package'
                       : 'Submit Work Package'}
                   </h3>
-                  <p className="text-[11px] text-[#A3A3A3]">{selectedTask.title}</p>
+                  <p className="text-[11px] text-[#A3A3A3] truncate">
+                    {submissionTask.title} • {submissionTask.client}
+                  </p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setSubmitModalOpen(false)}
-                className="p-1.5 rounded-full bg-white/5 text-[#A3A3A3] hover:text-white"
+                onClick={() => setSubmissionTask(null)}
+                className="p-1.5 rounded-full bg-white/5 text-[#A3A3A3] hover:text-white flex-shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmitDeliverables} className="space-y-4">
-              {/* Deliverable File Upload Box */}
-              <div className="space-y-2 p-5 rounded-2xl bg-[#141414] border border-white/10">
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs uppercase font-bold text-[#FF4D00]">
-                    Upload Deliverable Files *
-                  </label>
-                  <span className="text-[10px] text-[#A3A3A3]">Max 100MB per file</span>
-                </div>
+            <form onSubmit={handleSubmitDeliverables} className="flex-1 flex flex-col min-h-0">
+              {/* Scrollable Form Body */}
+              <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
+                {/* Deliverable File Upload Box */}
+                <div className="space-y-2 p-5 rounded-2xl bg-[#141414] border border-white/10">
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs uppercase font-bold text-[#FF4D00]">
+                      Upload Work / Deliverable Files
+                    </label>
+                    <span className="text-[10px] text-[#A3A3A3]">Max 100MB per file</span>
+                  </div>
 
-                {/* Drag and Drop Zone */}
-                <label
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (!isDragging) setIsDragging(true);
-                  }}
-                  onDragEnter={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setIsDragging(true);
-                  }}
-                  onDragLeave={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setIsDragging(false);
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setIsDragging(false);
-                    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                      handleUploadDeliverables(e.dataTransfer.files);
-                    }
-                  }}
-                  className={`border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 select-none ${
-                    isDragging
-                      ? 'border-[#FF4D00] bg-[#FF4D00]/10 scale-[1.01] shadow-[0_0_20px_rgba(255,77,0,0.25)]'
-                      : 'border-white/20 hover:border-[#FF4D00] bg-[#0a0a0a]'
-                  }`}
-                >
-                  <Upload
-                    className={`w-8 h-8 text-[#FF4D00] mb-2 ${
-                      uploadingFiles ? 'animate-bounce' : isDragging ? 'scale-125 transition-transform' : ''
-                    }`}
-                  />
-                  <p className="text-xs font-bold text-white">
-                    {isDragging ? 'Release to drop & attach files' : 'Click to select files or drag & drop here'}
-                  </p>
-                  <p className="text-[11px] text-[#737373] mt-1">
-                    Supports PNG, JPG, PDF, PSD, AI, EPS, INDD, ZIP, RAR, MP4, and all project source files.
-                  </p>
-                  <input
-                    type="file"
-                    multiple
-                    className="hidden"
-                    onChange={(e) => {
-                      if (e.target.files && e.target.files.length > 0) {
-                        handleUploadDeliverables(e.target.files);
-                        e.target.value = '';
+                  {/* Drag and Drop Zone */}
+                  <label
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      if (!isDragging) setIsDragging(true);
+                    }}
+                    onDragEnter={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setIsDragging(true);
+                    }}
+                    onDragLeave={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setIsDragging(false);
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setIsDragging(false);
+                      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                        handleUploadDeliverables(e.dataTransfer.files);
                       }
                     }}
-                  />
-                </label>
-
-                {uploadingFiles && (
-                  <p className="text-xs text-[#FF4D00] animate-pulse text-center pt-2 font-medium">
-                    Uploading deliverable files at original quality...
-                  </p>
-                )}
-
-                {/* Uploaded Files List */}
-                {uploadedFiles.length > 0 && (
-                  <div className="space-y-2 pt-3">
-                    <p className="text-[11px] uppercase tracking-wider font-bold text-white">
-                      Attached Deliverables ({uploadedFiles.length})
+                    className={`border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 select-none ${
+                      isDragging
+                        ? 'border-[#FF4D00] bg-[#FF4D00]/10 scale-[1.01] shadow-[0_0_20px_rgba(255,77,0,0.25)]'
+                        : 'border-white/20 hover:border-[#FF4D00] bg-[#0a0a0a]'
+                    }`}
+                  >
+                    <Upload
+                      className={`w-8 h-8 text-[#FF4D00] mb-2 ${
+                        uploadingFiles ? 'animate-bounce' : isDragging ? 'scale-125 transition-transform' : ''
+                      }`}
+                    />
+                    <p className="text-xs font-bold text-white">
+                      {isDragging ? 'Release to drop & attach files' : 'Click to select files or drag & drop here'}
                     </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {uploadedFiles.map((file, idx) => (
-                        <FileAttachmentCard
-                          key={file.id || idx}
-                          file={file}
-                          onRemove={() =>
-                            setUploadedFiles((prev) => prev.filter((_, i) => i !== idx))
-                          }
-                        />
-                      ))}
+                    <p className="text-[11px] text-[#737373] mt-1">
+                      Supports PNG, JPG, PDF, PSD, AI, EPS, INDD, ZIP, RAR, MP4, and all project source files.
+                    </p>
+                    <input
+                      type="file"
+                      multiple
+                      className="hidden"
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files.length > 0) {
+                          handleUploadDeliverables(e.target.files);
+                          e.target.value = '';
+                        }
+                      }}
+                    />
+                  </label>
+
+                  {uploadingFiles && (
+                    <p className="text-xs text-[#FF4D00] animate-pulse text-center pt-2 font-medium">
+                      Uploading deliverable files at original quality...
+                    </p>
+                  )}
+
+                  {/* Uploaded Files List */}
+                  {uploadedFiles.length > 0 && (
+                    <div className="space-y-2 pt-3">
+                      <p className="text-[11px] uppercase tracking-wider font-bold text-white">
+                        Attached Deliverables ({uploadedFiles.length})
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {uploadedFiles.map((file, idx) => (
+                          <FileAttachmentCard
+                            key={file.id || idx}
+                            file={file}
+                            onRemove={() =>
+                              setUploadedFiles((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                          />
+                        ))}
+                      </div>
                     </div>
+                  )}
+                </div>
+
+                {/* Work Details Summary & External Work Link */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="block text-xs uppercase font-semibold text-[#A3A3A3]">
+                      Work Title / Deliverable Summary
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Final Poster Set + Print PDF"
+                      value={submissionWorkSummary}
+                      onChange={(e) => setSubmissionWorkSummary(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#FF4D00]"
+                    />
                   </div>
-                )}
+
+                  <div className="space-y-1.5">
+                    <label className="block text-xs uppercase font-semibold text-[#A3A3A3]">
+                      Work / Source Link (Drive, Figma, etc.)
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://drive.google.com/... or Figma link"
+                      value={submissionDeliverableLink}
+                      onChange={(e) => setSubmissionDeliverableLink(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#FF4D00]"
+                    />
+                  </div>
+                </div>
+
+                {/* Submission Notes / Work Details */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs uppercase font-semibold text-[#A3A3A3]">
+                    Work Details & Submission Notes
+                  </label>
+                  <textarea
+                    rows={4}
+                    placeholder="Explain your design execution, revisions made, dimensions/formats included, color codes, or details for the review team..."
+                    value={submissionNotes}
+                    onChange={(e) => setSubmissionNotes(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#FF4D00]"
+                  />
+                </div>
+
+                {/* Voice Walkthrough & Audio Explanation */}
+                <div className="p-4 rounded-2xl bg-[#141414] border border-white/10 space-y-2">
+                  <AudioVoiceControl
+                    currentAudio={submissionVoiceNote}
+                    onAudioChange={setSubmissionVoiceNote}
+                    label="Voice Walkthrough / Audio Explanation (Optional)"
+                    description="Record a voice note or upload an audio walkthrough explaining your design decisions and revisions"
+                  />
+                </div>
               </div>
 
-              {/* Submission Notes */}
-              <div className="space-y-1.5">
-                <label className="block text-xs uppercase font-semibold text-[#A3A3A3]">
-                  Submission Notes & Deliverable Overview
-                </label>
-                <textarea
-                  rows={4}
-                  placeholder="Explain your design execution, revisions made, specific color codes, typography choices, or details for the review team..."
-                  value={submissionNotes}
-                  onChange={(e) => setSubmissionNotes(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#FF4D00]"
-                />
-              </div>
-
-              {/* Voice Walkthrough & Audio Explanation */}
-              <div className="p-4 rounded-2xl bg-[#141414] border border-white/10 space-y-2">
-                <AudioVoiceControl
-                  currentAudio={submissionVoiceNote}
-                  onAudioChange={setSubmissionVoiceNote}
-                  label="Voice Walkthrough / Audio Explanation (Optional)"
-                  description="Record a voice note or upload an audio walkthrough explaining your design decisions and revisions"
-                />
-              </div>
-
-              <div className="pt-4 border-t border-white/10 flex items-center justify-end gap-3">
+              {/* Fixed Modal Footer */}
+              <div className="p-5 sm:p-6 border-t border-white/10 bg-[#141414] flex items-center justify-end gap-3 flex-shrink-0">
                 <button
                   type="button"
-                  onClick={() => setSubmitModalOpen(false)}
+                  onClick={() => setSubmissionTask(null)}
                   className="px-5 py-2.5 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={submittingWork || uploadingFiles || uploadedFiles.length === 0}
+                  disabled={
+                    submittingWork ||
+                    uploadingFiles ||
+                    (uploadedFiles.length === 0 &&
+                      !submissionWorkSummary.trim() &&
+                      !submissionDeliverableLink.trim() &&
+                      !submissionNotes.trim() &&
+                      !submissionVoiceNote)
+                  }
                   className="px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-[#FF4D00] hover:bg-[#FF7A00] transition-all shadow-[0_0_20px_rgba(255,77,0,0.4)] disabled:opacity-50"
                 >
                   {submittingWork ? 'Submitting...' : 'Submit Deliverables for Review'}

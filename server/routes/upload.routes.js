@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const { upload } = require('../middleware/upload');
-const { isCloudinaryConfigured, uploadToCloudinary } = require('../config/cloudinary');
+const { cloudinary, isCloudinaryConfigured, uploadToCloudinary } = require('../config/cloudinary');
 
 const PUBLIC_UPLOADS = path.join(__dirname, '..', 'public', 'uploads');
 
@@ -61,6 +61,31 @@ async function processSingleFile(file) {
     storage: 'inline',
   };
 }
+
+// POST /api/upload/signature (Signed direct-to-Cloudinary upload for large files > 4.5MB)
+router.post('/signature', (req, res) => {
+  try {
+    if (!isCloudinaryConfigured()) {
+      return res.status(503).json({ error: 'Cloudinary is not configured.' });
+    }
+    const timestamp = Math.round(Date.now() / 1000);
+    const folder = (req.body && req.body.folder) || 'sktbranding/tasks';
+    const paramsToSign = { timestamp, folder };
+    const signature = cloudinary.utils.api_sign_request(
+      paramsToSign,
+      process.env.CLOUDINARY_API_SECRET
+    );
+    return res.json({
+      cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+      apiKey: process.env.CLOUDINARY_API_KEY,
+      timestamp,
+      signature,
+      folder,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Failed to generate upload signature.' });
+  }
+});
 
 // POST /api/upload (Single file)
 router.post('/', upload.single('file'), async (req, res) => {

@@ -440,6 +440,20 @@ router.post('/:id/claim', requireDesigner, async (req, res) => {
   }
 });
 
+function isDesignerAssignedToTask(task, designer) {
+  if (!task || !designer) return false;
+  if (!task.assignedDesignerId) return true;
+  if (task.assignedDesignerId === designer.id) return true;
+  if (task.assignedDesignerName && designer.name) {
+    const taskName = task.assignedDesignerName.trim().toLowerCase();
+    const desName = designer.name.trim().toLowerCase();
+    if (taskName === desName || desName.includes(taskName) || taskName.includes(desName)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // ==========================================
 // POST /api/tasks/:id/start (Designer Start Work)
 // ==========================================
@@ -450,8 +464,13 @@ router.post('/:id/start', requireDesigner, async (req, res) => {
     if (isMongoConnected()) {
       try {
         const task = await Task.findOne({ id: req.params.id });
-        if (!task || task.assignedDesignerId !== req.designer.id) {
+        if (!task || !isDesignerAssignedToTask(task, req.designer)) {
           return res.status(403).json({ error: 'Task not found or unauthorized' });
+        }
+        task.assignedDesignerId = req.designer.id;
+        task.assignedDesignerName = req.designer.name;
+        if (!task.assignedAt) {
+          task.assignedAt = new Date().toISOString();
         }
         task.status = 'in_progress';
         await task.save();
@@ -465,7 +484,12 @@ router.post('/:id/start', requireDesigner, async (req, res) => {
     saveJsonDb((db) => {
       if (!Array.isArray(db.tasks)) db.tasks = [];
       const idx = db.tasks.findIndex((t) => t.id === req.params.id);
-      if (idx !== -1 && db.tasks[idx].assignedDesignerId === req.designer.id) {
+      if (idx !== -1 && isDesignerAssignedToTask(db.tasks[idx], req.designer)) {
+        db.tasks[idx].assignedDesignerId = req.designer.id;
+        db.tasks[idx].assignedDesignerName = req.designer.name;
+        if (!db.tasks[idx].assignedAt) {
+          db.tasks[idx].assignedAt = new Date().toISOString();
+        }
         db.tasks[idx].status = 'in_progress';
         updated = db.tasks[idx];
       }
@@ -1006,14 +1030,64 @@ async function recordApprovedTaskToClientReport(task) {
 // ==========================================
 // POST /api/tasks/:id/submit (Designer Submit Deliverables & Voice Walkthrough)
 // ==========================================
+const ALLOWED_ATTACHMENT_CATEGORIES = new Set([
+  'image',
+  'pdf',
+  'model',
+  'audio',
+  'archive',
+  'video',
+  'design',
+  'doc',
+  'document',
+  'other',
+]);
+
+function normalizeAttachment(file, idx) {
+  if (!file || typeof file !== 'object') return null;
+  const rawCategory = file.category || getFileCategory(file.name || '', file.type || '');
+  const category = ALLOWED_ATTACHMENT_CATEGORIES.has(rawCategory) ? rawCategory : 'other';
+  return {
+    id: file.id || `att-${Date.now()}-${idx}`,
+    name: file.name || `Deliverable_${idx + 1}`,
+    url: file.url || '',
+    size: Number(file.size) || 0,
+    type: file.type || file.mimeType || 'application/octet-stream',
+    uploadedAt: file.uploadedAt || new Date().toISOString(),
+    category,
+    duration: Number(file.duration) || 0,
+  };
+}
+
 router.post('/:id/submit', requireDesigner, async (req, res) => {
   try {
     if (rejectIfNoMongoInServerless(res)) return;
 
-    const { notes = '', files = [], designerVoiceNote = null } = req.body;
+    const {
+      workSummary = '',
+      deliverableLink = '',
+      notes = '',
+      files = [],
+      designerVoiceNote = null,
+    } = req.body;
 
-    if (!Array.isArray(files) || files.length === 0) {
-      return res.status(400).json({ error: 'At least one deliverable file must be uploaded before submitting.' });
+    const normalizedFiles = Array.isArray(files)
+      ? files.map(normalizeAttachment).filter((f) => f && f.url)
+      : [];
+    const trimmedNotes = String(notes || '').trim();
+    const trimmedSummary = String(workSummary || '').trim();
+    const trimmedLink = String(deliverableLink || '').trim();
+
+    if (
+      normalizedFiles.length === 0 &&
+      !trimmedNotes &&
+      !trimmedSummary &&
+      !trimmedLink &&
+      !designerVoiceNote
+    ) {
+      return res.status(400).json({
+        error: 'Please upload at least one deliverable file, provide a work link, or enter submission work details.',
+      });
     }
 
     const newSubmission = {
@@ -1023,8 +1097,10 @@ router.post('/:id/submit', requireDesigner, async (req, res) => {
       submittedAt: new Date().toISOString(),
       designerId: req.designer.id,
       designerName: req.designer.name,
-      notes: notes.trim(),
-      files,
+      workSummary: trimmedSummary,
+      deliverableLink: trimmedLink,
+      notes: trimmedNotes,
+      files: normalizedFiles,
       designerVoiceNote: designerVoiceNote || null,
       reviewStatus: 'pending',
     };
@@ -1034,13 +1110,7 @@ router.post('/:id/submit', requireDesigner, async (req, res) => {
         const task = await Task.findOne({ id: req.params.id });
         if (!task) return res.status(404).json({ error: 'Task not found' });
 
-        const isAssigned =
-          !task.assignedDesignerId ||
-          task.assignedDesignerId === req.designer.id ||
-          task.assignedDesignerName === req.designer.name ||
-          (task.assignedDesignerName && req.designer.name && req.designer.name.toLowerCase().includes(task.assignedDesignerName.toLowerCase()));
-
-        if (!isAssigned) {
+        if (!isDesignerAssignedToTask(task, req.designer)) {
           return res.status(403).json({ error: 'Forbidden: You are not assigned to this work.' });
         }
 
@@ -1073,13 +1143,7 @@ router.post('/:id/submit', requireDesigner, async (req, res) => {
       const idx = db.tasks.findIndex((t) => t.id === req.params.id);
       if (idx !== -1) {
         const t = db.tasks[idx];
-        const isAssigned =
-          !t.assignedDesignerId ||
-          t.assignedDesignerId === req.designer.id ||
-          t.assignedDesignerName === req.designer.name ||
-          (t.assignedDesignerName && req.designer.name && req.designer.name.toLowerCase().includes(t.assignedDesignerName.toLowerCase()));
-
-        if (isAssigned) {
+        if (isDesignerAssignedToTask(t, req.designer)) {
           t.assignedDesignerId = req.designer.id;
           t.assignedDesignerName = req.designer.name;
           const versionNumber = (t.submissions?.length || 0) + 1;

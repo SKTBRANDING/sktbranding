@@ -120,6 +120,8 @@ router.get('/verify', async (req, res) => {
         email: designer.email,
         specialty: designer.specialty,
         avatar: designer.avatar,
+        companyCode: designer.companyCode || '',
+        token: designer.token,
         status: designer.status,
       },
     });
@@ -165,6 +167,8 @@ router.post('/auth', async (req, res) => {
         email: designer.email,
         specialty: designer.specialty,
         avatar: designer.avatar,
+        companyCode: designer.companyCode || '',
+        token: designer.token,
         status: designer.status,
       },
     });
@@ -196,6 +200,8 @@ router.get('/me', async (req, res) => {
         email: designer.email,
         specialty: designer.specialty,
         avatar: designer.avatar,
+        companyCode: designer.companyCode || '',
+        token: designer.token,
         status: designer.status,
       },
     });

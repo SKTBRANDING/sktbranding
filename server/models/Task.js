@@ -10,7 +10,7 @@ const TaskAttachmentSchema = new mongoose.Schema(
     uploadedAt: { type: String, default: () => new Date().toISOString() },
     category: {
       type: String,
-      enum: ['image', 'pdf', 'model', 'audio', 'archive', 'design', 'doc', 'other'],
+      enum: ['image', 'pdf', 'model', 'audio', 'archive', 'video', 'design', 'doc', 'document', 'other'],
       default: 'doc',
     },
     duration: { type: Number, default: 0 },
@@ -26,6 +26,8 @@ const TaskSubmissionSchema = new mongoose.Schema(
     submittedAt: { type: String, default: () => new Date().toISOString() },
     designerId: { type: String, required: true },
     designerName: { type: String, required: true },
+    workSummary: { type: String, default: '' },
+    deliverableLink: { type: String, default: '' },
     notes: { type: String, default: '' },
     files: [TaskAttachmentSchema],
     designerVoiceNote: { type: TaskAttachmentSchema, default: null },
