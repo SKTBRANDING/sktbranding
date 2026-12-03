@@ -3,7 +3,14 @@ const router = express.Router();
 const crypto = require('crypto');
 const Designer = require('../models/Designer');
 const { requireAdmin } = require('../middleware/auth');
-const { isMongoConnected, getJsonDb, saveJsonDb, findDesignerFromMemory } = require('../utils/dbFallback');
+const {
+  isMongoConnected,
+  rejectIfNoMongoInServerless,
+  sendMongoError,
+  getJsonDb,
+  saveJsonDb,
+  findDesignerFromMemory,
+} = require('../utils/dbFallback');
 
 function generateDesignerToken(name) {
   const clean = (name || 'designer').toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 10);
@@ -141,10 +148,11 @@ router.post('/auth', async (req, res) => {
       await designer.save();
     }
 
+    const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
     res.cookie('skt_designer_session', designer.token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      secure: isProd,
+      sameSite: isProd ? 'none' : 'lax',
       maxAge: 30 * 24 * 60 * 60 * 1000,
     });
 
@@ -200,7 +208,12 @@ router.get('/me', async (req, res) => {
 // DELETE /api/designer/auth (Logout)
 // ==========================================
 router.delete('/auth', (req, res) => {
-  res.clearCookie('skt_designer_session');
+  const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+  res.clearCookie('skt_designer_session', {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
+  });
   return res.json({ success: true, message: 'Designer session terminated.' });
 });
 
@@ -210,15 +223,10 @@ router.delete('/auth', (req, res) => {
 router.get('/', requireAdmin, async (req, res) => {
   try {
     if (isMongoConnected()) {
-      try {
-        const designers = await Designer.find().sort({ createdAt: -1 });
-        if (designers && designers.length) {
-          return res.json(designers);
-        }
-      } catch (e) {
-        console.warn('[Designer Route] Mongo find error:', e.message);
-      }
+      const designers = await Designer.find().sort({ createdAt: -1 });
+      return res.json(designers);
     }
+    if (rejectIfNoMongoInServerless(res)) return;
     const db = getJsonDb();
     return res.json(db.designers || []);
   } catch (err) {
@@ -231,6 +239,8 @@ router.get('/', requireAdmin, async (req, res) => {
 // ==========================================
 router.post('/', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const {
       name,
       email,
@@ -285,7 +295,7 @@ router.post('/', requireAdmin, async (req, res) => {
         await newDesigner.save();
         return res.status(201).json(newDesigner);
       } catch (e) {
-        console.warn('[Designer Route] Mongo save failed, falling back to db.json:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -307,6 +317,8 @@ router.post('/', requireAdmin, async (req, res) => {
 // ==========================================
 router.put('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const {
       name,
       email,
@@ -330,27 +342,28 @@ router.put('/:id', requireAdmin, async (req, res) => {
     if (isMongoConnected()) {
       try {
         const designer = await Designer.findOne({ id: req.params.id });
-        if (designer) {
-          if (name !== undefined) designer.name = name.trim();
-          if (email !== undefined) designer.email = email.trim().toLowerCase();
-          if (specialty !== undefined) designer.specialty = specialty.trim();
-          if (avatar !== undefined) designer.avatar = avatar.trim();
-          if (status !== undefined) designer.status = status;
-          if (notes !== undefined) designer.notes = notes.trim();
-          if (effectiveToken) designer.token = effectiveToken;
-          if (instagram !== undefined) designer.instagram = String(instagram).trim();
-          if (phone !== undefined) designer.phone = String(phone).trim();
-          if (accountDetails !== undefined) designer.accountDetails = String(accountDetails).trim();
-          if (dateOfBirth !== undefined) designer.dateOfBirth = String(dateOfBirth).trim();
-          if (joiningDate !== undefined) designer.joiningDate = String(joiningDate).trim();
-          if (experienceYears !== undefined) designer.experienceYears = String(experienceYears).trim();
-          if (companyCode !== undefined) designer.companyCode = String(companyCode).trim();
-          if (address !== undefined) designer.address = String(address).trim();
-          await designer.save();
-          return res.json(designer);
+        if (!designer) {
+          return res.status(404).json({ error: 'Designer not found' });
         }
+        if (name !== undefined) designer.name = name.trim();
+        if (email !== undefined) designer.email = email.trim().toLowerCase();
+        if (specialty !== undefined) designer.specialty = specialty.trim();
+        if (avatar !== undefined) designer.avatar = avatar.trim();
+        if (status !== undefined) designer.status = status;
+        if (notes !== undefined) designer.notes = notes.trim();
+        if (effectiveToken) designer.token = effectiveToken;
+        if (instagram !== undefined) designer.instagram = String(instagram).trim();
+        if (phone !== undefined) designer.phone = String(phone).trim();
+        if (accountDetails !== undefined) designer.accountDetails = String(accountDetails).trim();
+        if (dateOfBirth !== undefined) designer.dateOfBirth = String(dateOfBirth).trim();
+        if (joiningDate !== undefined) designer.joiningDate = String(joiningDate).trim();
+        if (experienceYears !== undefined) designer.experienceYears = String(experienceYears).trim();
+        if (companyCode !== undefined) designer.companyCode = String(companyCode).trim();
+        if (address !== undefined) designer.address = String(address).trim();
+        await designer.save();
+        return res.json(designer);
       } catch (e) {
-        console.warn('[Designer Route] Mongo put error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -396,6 +409,8 @@ router.put('/:id', requireAdmin, async (req, res) => {
 // ==========================================
 router.post(['/:id/token', '/:id/regenerate-token'], requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const id = req.params.id;
     const { customToken, token, password } = req.body;
     const requestedToken = (customToken || token || password)?.trim();
@@ -403,19 +418,20 @@ router.post(['/:id/token', '/:id/regenerate-token'], requireAdmin, async (req, r
     if (isMongoConnected()) {
       try {
         const designer = await Designer.findOne({ id });
-        if (designer) {
-          designer.token = requestedToken || generateDesignerToken(designer.name);
-          designer.status = 'active';
-          await designer.save();
-          return res.json({
-            success: true,
-            message: requestedToken ? 'Designer access password customized successfully.' : 'Access link regenerated successfully.',
-            token: designer.token,
-            designer,
-          });
+        if (!designer) {
+          return res.status(404).json({ error: 'Designer not found' });
         }
+        designer.token = requestedToken || generateDesignerToken(designer.name);
+        designer.status = 'active';
+        await designer.save();
+        return res.json({
+          success: true,
+          message: requestedToken ? 'Designer access password customized successfully.' : 'Access link regenerated successfully.',
+          token: designer.token,
+          designer,
+        });
       } catch (e) {
-        console.warn('[Designer Route] Mongo token regen error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -452,15 +468,14 @@ router.post(['/:id/token', '/:id/regenerate-token'], requireAdmin, async (req, r
 // ==========================================
 router.delete('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     if (isMongoConnected()) {
-      try {
-        const deleted = await Designer.findOneAndDelete({ id: req.params.id });
-        if (deleted) {
-          return res.json({ success: true, message: 'Designer removed successfully.' });
-        }
-      } catch (e) {
-        console.warn('[Designer Route] Mongo delete error:', e.message);
+      const deleted = await Designer.findOneAndDelete({ id: req.params.id });
+      if (!deleted) {
+        return res.status(404).json({ error: 'Designer not found' });
       }
+      return res.json({ success: true, message: 'Designer removed successfully.' });
     }
 
     let found = false;

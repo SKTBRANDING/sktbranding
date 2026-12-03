@@ -14,6 +14,7 @@ export async function apiRequest(endpoint, options = {}) {
   }
 
   const res = await fetch(url, {
+    cache: 'no-store',
     ...options,
     headers,
     credentials: 'include',

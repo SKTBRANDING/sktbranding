@@ -3,19 +3,22 @@ const router = express.Router();
 const crypto = require('crypto');
 const Inquiry = require('../models/Inquiry');
 const { requireAdmin } = require('../middleware/auth');
-const { isMongoConnected, getJsonDb, saveJsonDb } = require('../utils/dbFallback');
+const {
+  isMongoConnected,
+  rejectIfNoMongoInServerless,
+  sendMongoError,
+  getJsonDb,
+  saveJsonDb,
+} = require('../utils/dbFallback');
 
 // GET /api/inquiries (Admin only)
 router.get('/', requireAdmin, async (req, res) => {
   try {
     if (isMongoConnected()) {
-      try {
-        const inquiries = await Inquiry.find().sort({ createdAt: -1 });
-        if (inquiries && inquiries.length) return res.json(inquiries);
-      } catch (e) {
-        console.warn('[Inquiry Route] Mongo find error:', e.message);
-      }
+      const inquiries = await Inquiry.find().sort({ createdAt: -1 });
+      return res.json(inquiries);
     }
+    if (rejectIfNoMongoInServerless(res)) return;
     const db = getJsonDb();
     return res.json(db.inquiries || []);
   } catch (err) {
@@ -26,6 +29,8 @@ router.get('/', requireAdmin, async (req, res) => {
 // POST /api/inquiries (Public commission form)
 router.post('/', async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const { name, email, phone = '', company = '', service = 'General Commission', description } = req.body;
 
     if (!name || !email || !description) {
@@ -50,7 +55,7 @@ router.post('/', async (req, res) => {
         await newInquiry.save();
         return res.status(201).json({ success: true, message: 'Your commission inquiry has been received.', inquiry: newInquiry });
       } catch (e) {
-        console.warn('[Inquiry Route] Mongo save error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -69,19 +74,20 @@ router.post('/', async (req, res) => {
 // PUT /api/inquiries/:id (Update status / notes)
 router.put('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const { status, notes } = req.body;
 
     if (isMongoConnected()) {
       try {
         const inquiry = await Inquiry.findOne({ id: req.params.id });
-        if (inquiry) {
-          if (status !== undefined) inquiry.status = status;
-          if (notes !== undefined) inquiry.notes = notes;
-          await inquiry.save();
-          return res.json(inquiry);
-        }
+        if (!inquiry) return res.status(404).json({ error: 'Inquiry not found' });
+        if (status !== undefined) inquiry.status = status;
+        if (notes !== undefined) inquiry.notes = notes;
+        await inquiry.save();
+        return res.json(inquiry);
       } catch (e) {
-        console.warn('[Inquiry Route] Mongo put error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -107,13 +113,12 @@ router.put('/:id', requireAdmin, async (req, res) => {
 // DELETE /api/inquiries/:id
 router.delete('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     if (isMongoConnected()) {
-      try {
-        const deleted = await Inquiry.findOneAndDelete({ id: req.params.id });
-        if (deleted) return res.json({ success: true, message: 'Inquiry deleted' });
-      } catch (e) {
-        console.warn('[Inquiry Route] Mongo delete error:', e.message);
-      }
+      const deleted = await Inquiry.findOneAndDelete({ id: req.params.id });
+      if (!deleted) return res.status(404).json({ error: 'Inquiry not found' });
+      return res.json({ success: true, message: 'Inquiry deleted' });
     }
 
     let found = false;

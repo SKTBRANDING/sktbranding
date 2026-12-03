@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const { ADMIN_PASSWORD, JWT_SECRET, requireAdmin, getAdminPassword } = require('../middleware/auth');
-const { isMongoConnected, saveJsonDb } = require('../utils/dbFallback');
+const { isMongoConnected, rejectIfNoMongoInServerless, sendMongoError, saveJsonDb } = require('../utils/dbFallback');
 const Setting = require('../models/Setting');
 
 // POST /api/auth/login
@@ -32,6 +32,8 @@ router.post('/login', async (req, res) => {
 // POST /api/auth/change-password
 router.post('/change-password', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const { newPassword } = req.body;
     if (!newPassword || newPassword.trim().length < 4) {
       return res.status(400).json({ error: 'Password must be at least 4 characters long.' });
@@ -48,8 +50,12 @@ router.post('/change-password', requireAdmin, async (req, res) => {
           setting.adminPassword = trimmed;
         }
         await setting.save();
+        return res.json({
+          success: true,
+          message: 'Admin Studio password updated successfully!',
+        });
       } catch (e) {
-        console.warn('[Auth] Mongo password save failed, using db.json:', e.message);
+        return sendMongoError(res, e);
       }
     }
 

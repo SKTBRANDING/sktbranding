@@ -11,6 +11,7 @@ const ClientServiceRateSchema = new mongoose.Schema(
 
 const ClientSchema = new mongoose.Schema(
   {
+    id: { type: String, index: true },
     name: { type: String, required: true, trim: true, index: true },
     logo: { type: String, default: '', trim: true },
     company: { type: String, default: '', trim: true },

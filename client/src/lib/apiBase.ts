@@ -27,5 +27,8 @@ export function resolveApiUrl(path: string): string {
 }
 
 export function apiFetch(input: string, init?: RequestInit): Promise<Response> {
-  return fetch(resolveApiUrl(input), init);
+  return fetch(resolveApiUrl(input), {
+    cache: 'no-store',
+    ...init,
+  });
 }

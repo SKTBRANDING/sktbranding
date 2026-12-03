@@ -6,7 +6,17 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 // instead of hanging for 10000ms
 mongoose.set('bufferCommands', false);
 
+const globalCache = globalThis.__sktMongooseCache || {
+  conn: null,
+  promise: null,
+  lastError: null,
+  autoSeedAttempted: false,
+};
+globalThis.__sktMongooseCache = globalCache;
+
 async function autoSeedIfEmpty() {
+  if (globalCache.autoSeedAttempted) return;
+  globalCache.autoSeedAttempted = true;
   try {
     const Designer = require('../models/Designer');
     const designerCount = await Designer.countDocuments().catch(() => 0);
@@ -26,24 +36,54 @@ async function autoSeedIfEmpty() {
 }
 
 async function connectDB() {
+  if (mongoose.connection && mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
   const uri = process.env.MONGODB_URI;
   if (!uri) {
+    globalCache.lastError = 'MONGODB_URI environment variable is not set';
     console.warn('[MongoDB] MONGODB_URI not set. Running in resilient JSON dataset fallback mode.');
     return null;
   }
-  
-  try {
-    const conn = await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 3000,
-    });
-    console.log(`[MongoDB] Connected successfully to: ${conn.connection.host}/${conn.connection.name}`);
-    // Non-blocking auto seed
-    autoSeedIfEmpty().catch(() => {});
-    return conn;
-  } catch (err) {
-    console.warn(`[MongoDB] Connection failed (${err.message}). Seamlessly utilizing resilient JSON fallback dataset.`);
-    return null;
+
+  if (!globalCache.promise) {
+    globalCache.promise = mongoose
+      .connect(uri, {
+        serverSelectionTimeoutMS: 10000,
+        connectTimeoutMS: 10000,
+        maxPoolSize: 10,
+      })
+      .then((conn) => {
+        globalCache.conn = conn;
+        globalCache.lastError = null;
+        console.log(`[MongoDB] Connected successfully to: ${conn.connection.host}/${conn.connection.name}`);
+        autoSeedIfEmpty().catch(() => {});
+        return conn;
+      })
+      .catch((err) => {
+        globalCache.promise = null;
+        globalCache.conn = null;
+        globalCache.lastError = err.message;
+        console.warn(`[MongoDB] Connection failed (${err.message}).`);
+        return null;
+      });
   }
+
+  return globalCache.promise;
 }
+
+function getDbStatus() {
+  const readyState = mongoose.connection ? mongoose.connection.readyState : 0;
+  return {
+    connected: readyState === 1,
+    readyState,
+    hasUri: Boolean(process.env.MONGODB_URI),
+    dbName: mongoose.connection?.name || null,
+    lastError: globalCache.lastError,
+  };
+}
+
+connectDB.getDbStatus = getDbStatus;
 
 module.exports = connectDB;

@@ -5,7 +5,14 @@ const ClientReport = require('../models/ClientReport');
 const Client = require('../models/Client');
 const Task = require('../models/Task');
 const { requireAdmin } = require('../middleware/auth');
-const { isMongoConnected, getJsonDb, saveJsonDb } = require('../utils/dbFallback');
+const {
+  isMongoConnected,
+  rejectIfNoMongoInServerless,
+  stripImmutableFields,
+  sendMongoError,
+  getJsonDb,
+  saveJsonDb,
+} = require('../utils/dbFallback');
 
 function cleanStringKey(str) {
   return (str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -40,16 +47,14 @@ router.get('/', async (req, res) => {
     const { client, month } = req.query;
 
     if (isMongoConnected()) {
-      try {
-        const query = {};
-        if (client) query.clientName = new RegExp(client, 'i');
-        if (month) query.reportMonth = new RegExp(month, 'i');
-        const reports = await ClientReport.find(query).sort({ updatedAt: -1 });
-        if (reports.length > 0) return res.json(reports);
-      } catch (mongoErr) {
-        console.warn('[Report Route] Mongo get error:', mongoErr.message);
-      }
+      const query = {};
+      if (client) query.clientName = new RegExp(client, 'i');
+      if (month) query.reportMonth = new RegExp(month, 'i');
+      const reports = await ClientReport.find(query).sort({ updatedAt: -1 });
+      return res.json(reports);
     }
+
+    if (rejectIfNoMongoInServerless(res)) return;
 
     const db = getJsonDb();
     let reports = Array.isArray(db.reports) ? db.reports : [];
@@ -73,11 +78,12 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     if (isMongoConnected()) {
-      try {
-        const report = await ClientReport.findOne({ id: req.params.id });
-        if (report) return res.json(report);
-      } catch (err) {}
+      const report = await ClientReport.findOne({ id: req.params.id });
+      if (!report) return res.status(404).json({ error: 'Report not found' });
+      return res.json(report);
     }
+
+    if (rejectIfNoMongoInServerless(res)) return;
 
     const db = getJsonDb();
     const reports = Array.isArray(db.reports) ? db.reports : [];
@@ -92,6 +98,8 @@ router.get('/:id', async (req, res) => {
 // POST /api/reports
 router.post('/', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const {
       clientName,
       clientId = '',
@@ -141,8 +149,9 @@ router.post('/', requireAdmin, async (req, res) => {
       try {
         const doc = new ClientReport(newReport);
         await doc.save();
+        return res.status(201).json(doc);
       } catch (err) {
-        console.warn('[Report Route] Mongo create error:', err.message);
+        return sendMongoError(res, err);
       }
     }
 
@@ -161,7 +170,9 @@ router.post('/', requireAdmin, async (req, res) => {
 // PUT /api/reports/:id
 router.put('/:id', requireAdmin, async (req, res) => {
   try {
-    const body = req.body;
+    if (rejectIfNoMongoInServerless(res)) return;
+
+    const body = stripImmutableFields(req.body);
     body.updatedAt = new Date().toISOString();
 
     if (isMongoConnected()) {
@@ -171,9 +182,10 @@ router.put('/:id', requireAdmin, async (req, res) => {
           { $set: body },
           { new: true }
         );
-        if (updatedDoc) return res.json(updatedDoc);
+        if (!updatedDoc) return res.status(404).json({ error: 'Report not found' });
+        return res.json(updatedDoc);
       } catch (err) {
-        console.warn('[Report Route] Mongo update error:', err.message);
+        return sendMongoError(res, err);
       }
     }
 
@@ -198,10 +210,12 @@ router.put('/:id', requireAdmin, async (req, res) => {
 // DELETE /api/reports/:id
 router.delete('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     if (isMongoConnected()) {
-      try {
-        await ClientReport.findOneAndDelete({ id: req.params.id });
-      } catch (err) {}
+      const deleted = await ClientReport.findOneAndDelete({ id: req.params.id });
+      if (!deleted) return res.status(404).json({ error: 'Report not found' });
+      return res.json({ success: true, message: 'Report deleted successfully' });
     }
 
     saveJsonDb((db) => {
@@ -219,12 +233,31 @@ router.delete('/:id', requireAdmin, async (req, res) => {
 // POST /api/reports/sync-tasks (Compile approved tasks into report)
 router.post('/sync-tasks', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const { clientName, reportMonth } = req.body;
     if (!clientName) return res.status(400).json({ error: 'clientName required' });
 
     const cKey = cleanStringKey(clientName);
-    const db = getJsonDb();
-    const tasks = (db.tasks || []).filter((t) => {
+
+    let allTasks = [];
+    let allReports = [];
+    let allClients = [];
+
+    if (isMongoConnected()) {
+      [allTasks, allReports, allClients] = await Promise.all([
+        Task.find({ status: 'completed' }),
+        ClientReport.find().sort({ updatedAt: -1 }),
+        Client.find(),
+      ]);
+    } else {
+      const db = getJsonDb();
+      allTasks = (db.tasks || []).filter((t) => t.status === 'completed');
+      allReports = db.reports || [];
+      allClients = db.clients || [];
+    }
+
+    const tasks = allTasks.filter((t) => {
       if (t.status !== 'completed') return false;
       const tKey = cleanStringKey(t.client);
       return tKey === cKey || tKey.includes(cKey) || cKey.includes(tKey);
@@ -256,7 +289,7 @@ router.post('/sync-tasks', requireAdmin, async (req, res) => {
     });
 
     // Find or create report
-    let report = (db.reports || []).find((r) => {
+    let report = allReports.find((r) => {
       const rKey = cleanStringKey(r.clientName);
       return rKey === cKey || rKey.includes(cKey) || cKey.includes(rKey);
     });
@@ -265,11 +298,10 @@ router.post('/sync-tasks', requireAdmin, async (req, res) => {
     const month = reportMonth || (report ? report.reportMonth : now.toLocaleString('en-US', { month: 'long', year: 'numeric' }));
 
     if (!report) {
-      // Find client logo if available
-      const clientObj = (db.clients || []).find((c) => cleanStringKey(c.name) === cKey);
-      report = {
+      const clientObj = allClients.find((c) => cleanStringKey(c.name) === cKey);
+      const baseReport = {
         id: `rep-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
-        clientId: clientObj?.id || '',
+        clientId: clientObj?.id || (clientObj?._id ? String(clientObj._id) : ''),
         clientName: clientObj?.name || clientName.toUpperCase(),
         clientLogo: clientObj?.logo || '',
         reportMonth: month,
@@ -288,8 +320,14 @@ router.post('/sync-tasks', requireAdmin, async (req, res) => {
         createdAt: now.toISOString(),
         updatedAt: now.toISOString(),
       };
-      if (!Array.isArray(db.reports)) db.reports = [];
-      db.reports.unshift(report);
+      if (isMongoConnected()) {
+        report = new ClientReport(baseReport);
+      } else {
+        report = baseReport;
+        const db = getJsonDb();
+        if (!Array.isArray(db.reports)) db.reports = [];
+        db.reports.unshift(report);
+      }
     }
 
     // Merge new items into report sections without duplicating service titles
@@ -314,8 +352,12 @@ router.post('/sync-tasks', requireAdmin, async (req, res) => {
       }
     });
 
-    report.updatedAt = new Date().toISOString();
-    saveJsonDb(db);
+    if (isMongoConnected()) {
+      await report.save();
+    } else {
+      report.updatedAt = new Date().toISOString();
+      saveJsonDb((db) => db);
+    }
 
     return res.json({ success: true, report });
   } catch (err) {

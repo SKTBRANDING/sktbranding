@@ -46,6 +46,37 @@ function isMongoConnected() {
   return mongoose.connection && mongoose.connection.readyState === 1;
 }
 
+function isReadOnlyDeployment() {
+  return Boolean(process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME);
+}
+
+function rejectIfNoMongoInServerless(res) {
+  if (!isMongoConnected() && isReadOnlyDeployment()) {
+    res.status(503).json({
+      error:
+        'Database unavailable: MongoDB is not connected in production. Verify MONGODB_URI and MongoDB Atlas Network Access (0.0.0.0/0).',
+    });
+    return true;
+  }
+  return false;
+}
+
+function stripImmutableFields(body) {
+  if (!body || typeof body !== 'object') return {};
+  const { _id, __v, createdAt, updatedAt, ...rest } = body;
+  return rest;
+}
+
+function sendMongoError(res, err, fallbackStatus = 500) {
+  if (err && err.code === 11000) {
+    return res.status(409).json({ error: 'A record with that unique value already exists.' });
+  }
+  if (err && err.name === 'ValidationError') {
+    return res.status(400).json({ error: err.message });
+  }
+  return res.status(fallbackStatus).json({ error: err?.message || 'Database operation failed.' });
+}
+
 function getJsonDb() {
   if (memoryDb && Array.isArray(memoryDb.designers) && memoryDb.designers.length > 0) {
     return memoryDb;
@@ -204,6 +235,10 @@ function findDesignerFromMemory(rawInput) {
 
 module.exports = {
   isMongoConnected,
+  isReadOnlyDeployment,
+  rejectIfNoMongoInServerless,
+  stripImmutableFields,
+  sendMongoError,
   getJsonDb,
   saveJsonDb,
   findDesignerFromMemory,

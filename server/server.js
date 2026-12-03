@@ -26,8 +26,8 @@ const app = express();
 const PORT = process.env.PORT || 5001;
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:3000';
 
-// Connect to MongoDB
-connectDB();
+// Warm up MongoDB connection on startup (also awaited per-request in serverless)
+connectDB().catch(() => {});
 
 const allowedOrigins = new Set(
   [
@@ -92,11 +92,23 @@ app.use(
   })
 );
 
+// Ensure MongoDB connection is established before any API route runs (critical for Vercel serverless cold starts)
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+  } catch {
+    // Individual routes handle disconnected state explicitly
+  }
+  next();
+});
+
 // Healthcheck
 app.get('/api/health', (req, res) => {
+  const db = connectDB.getDbStatus ? connectDB.getDbStatus() : { connected: false };
   res.json({
     status: 'online',
     framework: 'MERN Stack (Express + MongoDB + Node)',
+    db,
     timestamp: new Date().toISOString(),
   });
 });

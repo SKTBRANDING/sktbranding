@@ -65,7 +65,7 @@ const TaskSchema = new mongoose.Schema(
       enum: ['low', 'medium', 'high', 'urgent'],
       default: 'medium',
     },
-    deadline: { type: String, required: true },
+    deadline: { type: String, default: '' },
     status: {
       type: String,
       enum: [

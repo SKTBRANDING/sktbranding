@@ -3,7 +3,14 @@ const router = express.Router();
 const crypto = require('crypto');
 const Testimonial = require('../models/Testimonial');
 const { requireAdmin } = require('../middleware/auth');
-const { isMongoConnected, getJsonDb, saveJsonDb } = require('../utils/dbFallback');
+const {
+  isMongoConnected,
+  rejectIfNoMongoInServerless,
+  stripImmutableFields,
+  sendMongoError,
+  getJsonDb,
+  saveJsonDb,
+} = require('../utils/dbFallback');
 
 // GET /api/testimonials
 router.get('/', async (req, res) => {
@@ -11,13 +18,9 @@ router.get('/', async (req, res) => {
     const { all } = req.query;
 
     if (isMongoConnected()) {
-      try {
-        const filter = all === 'true' ? {} : { published: true };
-        const testimonials = await Testimonial.find(filter).sort({ createdAt: -1 });
-        if (testimonials && testimonials.length) return res.json(testimonials);
-      } catch (e) {
-        console.warn('[Testimonial Route] Mongo find error:', e.message);
-      }
+      const filter = all === 'true' ? {} : { published: true };
+      const testimonials = await Testimonial.find(filter).sort({ createdAt: -1 });
+      return res.json(testimonials);
     }
 
     const db = getJsonDb();
@@ -34,6 +37,8 @@ router.get('/', async (req, res) => {
 // POST /api/testimonials
 router.post('/', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const { quote, author, role = '', company = '', avatar = '', rating = 5, published = true } = req.body;
     if (!quote || !author) {
       return res.status(400).json({ error: 'Quote and author name are required.' });
@@ -57,7 +62,7 @@ router.post('/', requireAdmin, async (req, res) => {
         await newTestimonial.save();
         return res.status(201).json(newTestimonial);
       } catch (e) {
-        console.warn('[Testimonial Route] Mongo save error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -76,16 +81,17 @@ router.post('/', requireAdmin, async (req, res) => {
 // PUT /api/testimonials/:id
 router.put('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     if (isMongoConnected()) {
       try {
         const item = await Testimonial.findOne({ id: req.params.id });
-        if (item) {
-          Object.assign(item, req.body);
-          await item.save();
-          return res.json(item);
-        }
+        if (!item) return res.status(404).json({ error: 'Testimonial not found' });
+        Object.assign(item, stripImmutableFields(req.body));
+        await item.save();
+        return res.json(item);
       } catch (e) {
-        console.warn('[Testimonial Route] Mongo put error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -110,13 +116,12 @@ router.put('/:id', requireAdmin, async (req, res) => {
 // DELETE /api/testimonials/:id
 router.delete('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     if (isMongoConnected()) {
-      try {
-        const deleted = await Testimonial.findOneAndDelete({ id: req.params.id });
-        if (deleted) return res.json({ success: true, message: 'Testimonial deleted' });
-      } catch (e) {
-        console.warn('[Testimonial Route] Mongo delete error:', e.message);
-      }
+      const deleted = await Testimonial.findOneAndDelete({ id: req.params.id });
+      if (!deleted) return res.status(404).json({ error: 'Testimonial not found' });
+      return res.json({ success: true, message: 'Testimonial deleted' });
     }
 
     let found = false;

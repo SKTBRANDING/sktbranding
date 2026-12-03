@@ -722,26 +722,83 @@
           "id": "item-1795720562305",
           "description": "POSTER DESIGN",
           "category": "Poster Design",
-          "quantity": 2,
+          "quantity": 30,
           "rate": 300,
+          "amount": 9000
+        },
+        {
+          "id": "item-1796225309359",
+          "description": "WEBSITE  PRODUCT  POSTER",
+          "category": "Social Media",
+          "quantity": 10,
+          "rate": 100,
+          "amount": 1000
+        },
+        {
+          "id": "item-1796225350728",
+          "description": "SCREEN  PRINT  POSTER",
+          "category": "Social Media",
+          "quantity": 1,
+          "rate": 300,
+          "amount": 300
+        },
+        {
+          "id": "item-1796225369481",
+          "description": "MENU CARD DESIGN",
+          "category": "Social Media",
+          "quantity": 4,
+          "rate": 500,
+          "amount": 2000
+        },
+        {
+          "id": "item-1796225386177",
+          "description": "SCANER TWO SIDE DESIGN",
+          "category": "Social Media",
+          "quantity": 1,
+          "rate": 300,
+          "amount": 300
+        },
+        {
+          "id": "item-1796225402754",
+          "description": "COVER  IMAGE  WEBSITE DESIGN",
+          "category": "Social Media",
+          "quantity": 1,
+          "rate": 300,
+          "amount": 300
+        },
+        {
+          "id": "item-1796225423394",
+          "description": "SOCIAL MEDIA HANDLING",
+          "category": "Social Media",
+          "quantity": 1,
+          "rate": 500,
+          "amount": 500
+        },
+        {
+          "id": "item-1796225554149",
+          "description": "STICKER DESIGN",
+          "category": "Social Media",
+          "quantity": 6,
+          "rate": 100,
           "amount": 600
         }
       ],
-      "subtotal": 600,
+      "subtotal": 14000,
       "taxRate": 0,
       "taxAmount": 0,
       "discountRate": 0,
       "discountAmount": 0,
-      "total": 600,
+      "total": 14000,
       "amountPaid": 0,
-      "balanceDue": 600,
+      "balanceDue": 14000,
       "status": "pending",
       "currency": "INR",
       "paymentMethod": "bank_transfer",
       "paymentDetails": "SKT BRANDING AGENCY • Wire / UPI / Bank Transfer",
       "notes": "Monthly consolidated billing invoice for November 2026. Includes all approved creative deliverables.",
       "createdAt": "2026-11-26T19:16:02.305Z",
-      "updatedAt": "2026-11-26T19:16:02.305Z"
+      "updatedAt": "2026-12-02T15:33:31.101Z",
+      "paidAt": null
     }
   ],
   "clients": [

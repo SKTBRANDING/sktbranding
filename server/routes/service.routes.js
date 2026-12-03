@@ -3,7 +3,14 @@ const router = express.Router();
 const crypto = require('crypto');
 const Service = require('../models/Service');
 const { requireAdmin } = require('../middleware/auth');
-const { isMongoConnected, getJsonDb, saveJsonDb } = require('../utils/dbFallback');
+const {
+  isMongoConnected,
+  rejectIfNoMongoInServerless,
+  stripImmutableFields,
+  sendMongoError,
+  getJsonDb,
+  saveJsonDb,
+} = require('../utils/dbFallback');
 
 // GET /api/services
 router.get('/', async (req, res) => {
@@ -11,13 +18,9 @@ router.get('/', async (req, res) => {
     const { all } = req.query;
 
     if (isMongoConnected()) {
-      try {
-        const filter = all === 'true' ? {} : { published: true };
-        const services = await Service.find(filter).sort({ order: 1 });
-        if (services && services.length) return res.json(services);
-      } catch (e) {
-        console.warn('[Service Route] Mongo find error:', e.message);
-      }
+      const filter = all === 'true' ? {} : { published: true };
+      const services = await Service.find(filter).sort({ order: 1 });
+      return res.json(services);
     }
 
     const db = getJsonDb();
@@ -35,6 +38,8 @@ router.get('/', async (req, res) => {
 // POST /api/services
 router.post('/', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const { title, description, icon = 'Sparkles', deliverables = [], order = 0, published = true } = req.body;
     if (!title || !description) {
       return res.status(400).json({ error: 'Title and description are required.' });
@@ -56,7 +61,7 @@ router.post('/', requireAdmin, async (req, res) => {
         await newService.save();
         return res.status(201).json(newService);
       } catch (e) {
-        console.warn('[Service Route] Mongo save error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -75,16 +80,17 @@ router.post('/', requireAdmin, async (req, res) => {
 // PUT /api/services/:id
 router.put('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     if (isMongoConnected()) {
       try {
         const service = await Service.findOne({ id: req.params.id });
-        if (service) {
-          Object.assign(service, req.body);
-          await service.save();
-          return res.json(service);
-        }
+        if (!service) return res.status(404).json({ error: 'Service not found' });
+        Object.assign(service, stripImmutableFields(req.body));
+        await service.save();
+        return res.json(service);
       } catch (e) {
-        console.warn('[Service Route] Mongo put error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -109,13 +115,12 @@ router.put('/:id', requireAdmin, async (req, res) => {
 // DELETE /api/services/:id
 router.delete('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     if (isMongoConnected()) {
-      try {
-        const deleted = await Service.findOneAndDelete({ id: req.params.id });
-        if (deleted) return res.json({ success: true, message: 'Service deleted' });
-      } catch (e) {
-        console.warn('[Service Route] Mongo delete error:', e.message);
-      }
+      const deleted = await Service.findOneAndDelete({ id: req.params.id });
+      if (!deleted) return res.status(404).json({ error: 'Service not found' });
+      return res.json({ success: true, message: 'Service deleted' });
     }
 
     let found = false;

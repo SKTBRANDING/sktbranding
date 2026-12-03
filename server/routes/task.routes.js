@@ -11,7 +11,13 @@ const ClientReport = require('../models/ClientReport');
 const { requireAdmin, requireDesigner, requireAnyAuth } = require('../middleware/auth');
 const { upload, getFileCategory } = require('../middleware/upload');
 const { isCloudinaryConfigured, uploadToCloudinary } = require('../config/cloudinary');
-const { isMongoConnected, getJsonDb, saveJsonDb } = require('../utils/dbFallback');
+const {
+  isMongoConnected,
+  rejectIfNoMongoInServerless,
+  sendMongoError,
+  getJsonDb,
+  saveJsonDb,
+} = require('../utils/dbFallback');
 
 // ==========================================
 // File Upload Endpoint (Audio, 3D models, PDF, PNG, etc.)
@@ -83,30 +89,28 @@ router.get('/', async (req, res) => {
     const { status, priority, designerId } = req.query;
 
     if (isMongoConnected()) {
-      try {
-        const filter = {};
-        if (status && status !== 'all') {
-          if (status === 'in_progress') {
-            filter.status = { $in: ['assigned', 'in_progress'] };
-          } else if (status === 'awaiting_review') {
-            filter.status = { $in: ['submitted', 'resubmitted'] };
-          } else {
-            filter.status = status;
-          }
+      const filter = {};
+      if (status && status !== 'all') {
+        if (status === 'in_progress') {
+          filter.status = { $in: ['assigned', 'in_progress'] };
+        } else if (status === 'awaiting_review') {
+          filter.status = { $in: ['submitted', 'resubmitted'] };
+        } else {
+          filter.status = status;
         }
-        if (priority && priority !== 'all') {
-          filter.priority = priority;
-        }
-        if (designerId && designerId !== 'all') {
-          filter.assignedDesignerId = designerId === 'unassigned' ? null : designerId;
-        }
-
-        const tasks = await Task.find(filter).sort({ createdAt: -1 });
-        if (tasks && tasks.length) return res.json(tasks);
-      } catch (e) {
-        console.warn('[Task Route] Mongo find error:', e.message);
       }
+      if (priority && priority !== 'all') {
+        filter.priority = priority;
+      }
+      if (designerId && designerId !== 'all') {
+        filter.assignedDesignerId = designerId === 'unassigned' ? null : designerId;
+      }
+
+      const tasks = await Task.find(filter).sort({ createdAt: -1 });
+      return res.json(tasks);
     }
+
+    if (rejectIfNoMongoInServerless(res)) return;
 
     const db = getJsonDb();
     let tasks = Array.isArray(db.tasks) ? [...db.tasks] : [];
@@ -138,6 +142,8 @@ router.get('/', async (req, res) => {
 // ==========================================
 router.post('/', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const {
       title,
       client,
@@ -168,11 +174,16 @@ router.post('/', requireAdmin, async (req, res) => {
     let assignedAt = req.body.assignedAt ? new Date(req.body.assignedAt).toISOString() : undefined;
 
     if (assignedDesignerId) {
-      const db = getJsonDb();
-      const designers = Array.isArray(db.designers) ? db.designers : [];
-      const d = designers.find((x) => x.id === assignedDesignerId);
-      if (d) {
-        assignedDesignerName = d.name;
+      let matchedDesigner = null;
+      if (isMongoConnected()) {
+        matchedDesigner = await Designer.findOne({ id: assignedDesignerId });
+      } else {
+        const db = getJsonDb();
+        const designers = Array.isArray(db.designers) ? db.designers : [];
+        matchedDesigner = designers.find((x) => x.id === assignedDesignerId);
+      }
+      if (matchedDesigner) {
+        assignedDesignerName = matchedDesigner.name;
         initialStatus = 'assigned';
         assignedAt = req.body.assignedAt ? new Date(req.body.assignedAt).toISOString() : new Date().toISOString();
       }
@@ -202,7 +213,7 @@ router.post('/', requireAdmin, async (req, res) => {
       assignedDesignerId: assignedDesignerId || null,
       assignedDesignerName,
       assignedAt,
-      deadline: deadline || null,
+      deadline: deadline || '',
       referenceFiles: Array.isArray(referenceFiles) ? referenceFiles : [],
       submissions: [],
       createdAt: new Date().toISOString(),
@@ -214,7 +225,7 @@ router.post('/', requireAdmin, async (req, res) => {
         await newTask.save();
         return res.status(201).json(newTask);
       } catch (e) {
-        console.warn('[Task Route] Mongo save error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -236,13 +247,12 @@ router.post('/', requireAdmin, async (req, res) => {
 router.get('/:id', requireAnyAuth, async (req, res) => {
   try {
     if (isMongoConnected()) {
-      try {
-        const task = await Task.findOne({ id: req.params.id });
-        if (task) return res.json(task);
-      } catch (e) {
-        console.warn('[Task Route] Mongo findOne error:', e.message);
-      }
+      const task = await Task.findOne({ id: req.params.id });
+      if (!task) return res.status(404).json({ error: 'Task not found' });
+      return res.json(task);
     }
+
+    if (rejectIfNoMongoInServerless(res)) return;
 
     const db = getJsonDb();
     const tasks = Array.isArray(db.tasks) ? db.tasks : [];
@@ -259,44 +269,71 @@ router.get('/:id', requireAnyAuth, async (req, res) => {
 // ==========================================
 router.put('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const body = req.body;
 
     if (isMongoConnected()) {
       try {
         const task = await Task.findOne({ id: req.params.id });
-        if (task) {
-          if (body.title !== undefined) task.title = body.title.trim();
-          if (body.client !== undefined) task.client = body.client.trim();
-          if (body.clientCompany !== undefined) task.clientCompany = String(body.clientCompany).trim();
-          if (body.clientPhone !== undefined) task.clientPhone = String(body.clientPhone).trim();
-          if (body.clientEmail !== undefined) task.clientEmail = String(body.clientEmail).trim();
-          if (body.clientAddress !== undefined) task.clientAddress = String(body.clientAddress).trim();
-          if (body.serviceCategory !== undefined) task.serviceCategory = String(body.serviceCategory).trim();
-          if (body.serviceName !== undefined) task.serviceName = String(body.serviceName).trim();
-          if (body.brief !== undefined) task.brief = body.brief.trim();
-          if (body.textContent !== undefined) task.textContent = body.textContent.trim();
-          if (body.voiceBrief !== undefined) task.voiceBrief = body.voiceBrief;
-          if (body.deliverables !== undefined) task.deliverables = body.deliverables.trim();
-          if (body.dimensions !== undefined) task.dimensions = body.dimensions.trim();
-          if (body.fileFormats !== undefined) task.fileFormats = body.fileFormats.trim();
-          if (body.rate !== undefined) task.rate = Math.max(0, Number(body.rate));
-          if (body.priority !== undefined) task.priority = body.priority;
-          if (body.deadline !== undefined) task.deadline = body.deadline;
-          const wasCompleted = task.status === 'completed';
-          if (body.assignedAt !== undefined) task.assignedAt = body.assignedAt;
-          if (body.status !== undefined) task.status = body.status;
-          if (body.referenceFiles !== undefined) task.referenceFiles = body.referenceFiles;
-          await task.save();
+        if (!task) return res.status(404).json({ error: 'Task not found' });
 
-          if (task.status === 'completed' && !wasCompleted) {
-            await recordApprovedTaskToClientInvoice(task);
-            await recordApprovedTaskToClientReport(task);
+        if (body.title !== undefined) task.title = body.title.trim();
+        if (body.client !== undefined) task.client = body.client.trim();
+        if (body.clientCompany !== undefined) task.clientCompany = String(body.clientCompany).trim();
+        if (body.clientPhone !== undefined) task.clientPhone = String(body.clientPhone).trim();
+        if (body.clientEmail !== undefined) task.clientEmail = String(body.clientEmail).trim();
+        if (body.clientAddress !== undefined) task.clientAddress = String(body.clientAddress).trim();
+        if (body.serviceCategory !== undefined) task.serviceCategory = String(body.serviceCategory).trim();
+        if (body.serviceName !== undefined) task.serviceName = String(body.serviceName).trim();
+        if (body.brief !== undefined) task.brief = body.brief.trim();
+        if (body.textContent !== undefined) task.textContent = body.textContent.trim();
+        if (body.voiceBrief !== undefined) task.voiceBrief = body.voiceBrief;
+        if (body.deliverables !== undefined) task.deliverables = body.deliverables.trim();
+        if (body.dimensions !== undefined) task.dimensions = body.dimensions.trim();
+        if (body.fileFormats !== undefined) task.fileFormats = body.fileFormats.trim();
+        if (body.rate !== undefined) task.rate = Math.max(0, Number(body.rate));
+        if (body.priority !== undefined) task.priority = body.priority;
+        if (body.deadline !== undefined) task.deadline = body.deadline || '';
+
+        const wasCompleted = task.status === 'completed';
+
+        if (body.assignedDesignerId !== undefined) {
+          const nextDesignerId = body.assignedDesignerId ? String(body.assignedDesignerId).trim() : '';
+          if (nextDesignerId) {
+            const matchedDesigner = await Designer.findOne({ id: nextDesignerId });
+            task.assignedDesignerId = nextDesignerId;
+            task.assignedDesignerName = matchedDesigner
+              ? matchedDesigner.name
+              : (body.assignedDesignerName || task.assignedDesignerName || null);
+            if (!task.assignedAt && body.assignedAt === undefined) {
+              task.assignedAt = new Date().toISOString();
+            }
+            if (task.status === 'available' && body.status === undefined) {
+              task.status = 'assigned';
+            }
+          } else {
+            task.assignedDesignerId = null;
+            task.assignedDesignerName = null;
+            if (task.status === 'assigned' && body.status === undefined) {
+              task.status = 'available';
+            }
           }
-
-          return res.json(task);
         }
+
+        if (body.assignedAt !== undefined) task.assignedAt = body.assignedAt;
+        if (body.status !== undefined) task.status = body.status;
+        if (body.referenceFiles !== undefined) task.referenceFiles = body.referenceFiles;
+        await task.save();
+
+        if (task.status === 'completed' && !wasCompleted) {
+          await recordApprovedTaskToClientInvoice(task);
+          await recordApprovedTaskToClientReport(task);
+        }
+
+        return res.json(task);
       } catch (e) {
-        console.warn('[Task Route] Mongo put error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -332,13 +369,12 @@ router.put('/:id', requireAdmin, async (req, res) => {
 // ==========================================
 router.delete('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     if (isMongoConnected()) {
-      try {
-        const deleted = await Task.findOneAndDelete({ id: req.params.id });
-        if (deleted) return res.json({ success: true, message: 'Task deleted successfully' });
-      } catch (e) {
-        console.warn('[Task Route] Mongo delete error:', e.message);
-      }
+      const deleted = await Task.findOneAndDelete({ id: req.params.id });
+      if (!deleted) return res.status(404).json({ error: 'Task not found' });
+      return res.json({ success: true, message: 'Task deleted successfully' });
     }
 
     let found = false;
@@ -362,21 +398,24 @@ router.delete('/:id', requireAdmin, async (req, res) => {
 // ==========================================
 router.post('/:id/claim', requireDesigner, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const designer = req.designer;
 
     if (isMongoConnected()) {
       try {
         const task = await Task.findOne({ id: req.params.id });
-        if (task && (task.status === 'available' || !task.assignedDesignerId)) {
-          task.assignedDesignerId = designer.id;
-          task.assignedDesignerName = designer.name;
-          task.assignedAt = new Date().toISOString();
-          task.status = 'assigned';
-          await task.save();
-          return res.json({ success: true, message: `Task successfully claimed by ${designer.name}`, task });
+        if (!task || (task.status !== 'available' && task.assignedDesignerId)) {
+          return res.status(404).json({ error: 'Task not found or unavailable' });
         }
+        task.assignedDesignerId = designer.id;
+        task.assignedDesignerName = designer.name;
+        task.assignedAt = new Date().toISOString();
+        task.status = 'assigned';
+        await task.save();
+        return res.json({ success: true, message: `Task successfully claimed by ${designer.name}`, task });
       } catch (e) {
-        console.warn('[Task Route] Mongo claim error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -406,16 +445,19 @@ router.post('/:id/claim', requireDesigner, async (req, res) => {
 // ==========================================
 router.post('/:id/start', requireDesigner, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     if (isMongoConnected()) {
       try {
         const task = await Task.findOne({ id: req.params.id });
-        if (task && task.assignedDesignerId === req.designer.id) {
-          task.status = 'in_progress';
-          await task.save();
-          return res.json({ success: true, message: 'Task is now in progress', task });
+        if (!task || task.assignedDesignerId !== req.designer.id) {
+          return res.status(403).json({ error: 'Task not found or unauthorized' });
         }
+        task.status = 'in_progress';
+        await task.save();
+        return res.json({ success: true, message: 'Task is now in progress', task });
       } catch (e) {
-        console.warn('[Task Route] Mongo start error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -647,12 +689,25 @@ async function recordApprovedTaskToClientInvoice(task) {
           });
           await newInv.save();
         }
+        await Task.updateOne(
+          { id: task.id },
+          {
+            $set: {
+              billedAt: new Date().toISOString(),
+              billedToInvoiceId: assignedInvoiceId,
+              billedInvoiceNumber: assignedInvoiceNumber,
+            },
+          }
+        );
+        console.log(`[Billing Success] Task "${task.title}" billed to invoice ${assignedInvoiceNumber} for client ${canonicalClientName} (Service: ${standardServiceName}, Qty incremented).`);
+        return;
       } catch (mongoErr) {
         console.warn('[Task Route] Error recording invoice in Mongo:', mongoErr.message);
+        return;
       }
     }
 
-    // 2. Always sync to JSON DB fallback (data/db.json)
+    // 2. JSON DB fallback (local non-Mongo mode)
     saveJsonDb((db) => {
       if (!Array.isArray(db.invoices)) db.invoices = [];
 
@@ -879,12 +934,15 @@ async function recordApprovedTaskToClientReport(task) {
         }
 
         await report.save();
+        console.log(`[Report Ingestion Success] Added ${newDeliverableItems.length} deliverable(s) for task "${task.title}" to client report for ${canonicalClientName} under section "${serviceTitle}".`);
+        return;
       } catch (mongoErr) {
         console.warn('[Task Route] Error recording report in Mongo:', mongoErr.message);
+        return;
       }
     }
 
-    // Always sync to JSON DB fallback
+    // JSON DB fallback (local non-Mongo mode)
     saveJsonDb((db) => {
       if (!Array.isArray(db.reports)) db.reports = [];
       let report = db.reports.find(isMatchingReport);
@@ -950,6 +1008,8 @@ async function recordApprovedTaskToClientReport(task) {
 // ==========================================
 router.post('/:id/submit', requireDesigner, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const { notes = '', files = [], designerVoiceNote = null } = req.body;
 
     if (!Array.isArray(files) || files.length === 0) {
@@ -972,36 +1032,38 @@ router.post('/:id/submit', requireDesigner, async (req, res) => {
     if (isMongoConnected()) {
       try {
         const task = await Task.findOne({ id: req.params.id });
-        if (task) {
-          const isAssigned =
-            !task.assignedDesignerId ||
-            task.assignedDesignerId === req.designer.id ||
-            task.assignedDesignerName === req.designer.name ||
-            (task.assignedDesignerName && req.designer.name && req.designer.name.toLowerCase().includes(task.assignedDesignerName.toLowerCase()));
+        if (!task) return res.status(404).json({ error: 'Task not found' });
 
-          if (isAssigned) {
-            task.assignedDesignerId = req.designer.id;
-            task.assignedDesignerName = req.designer.name;
-            const versionNumber = (task.submissions?.length || 0) + 1;
-            newSubmission.version = versionNumber;
-            newSubmission.versionLabel = versionNumber === 1 ? 'Original Submission' : `Revision ${versionNumber - 1}`;
-            const newStatus = versionNumber === 1 ? 'submitted' : 'resubmitted';
+        const isAssigned =
+          !task.assignedDesignerId ||
+          task.assignedDesignerId === req.designer.id ||
+          task.assignedDesignerName === req.designer.name ||
+          (task.assignedDesignerName && req.designer.name && req.designer.name.toLowerCase().includes(task.assignedDesignerName.toLowerCase()));
 
-            if (!Array.isArray(task.submissions)) task.submissions = [];
-            task.submissions.unshift(newSubmission);
-            task.status = newStatus;
-            await task.save();
-
-            return res.json({
-              success: true,
-              message: `${newSubmission.versionLabel} successfully submitted for admin review!`,
-              submission: newSubmission,
-              task,
-            });
-          }
+        if (!isAssigned) {
+          return res.status(403).json({ error: 'Forbidden: You are not assigned to this work.' });
         }
+
+        task.assignedDesignerId = req.designer.id;
+        task.assignedDesignerName = req.designer.name;
+        const versionNumber = (task.submissions?.length || 0) + 1;
+        newSubmission.version = versionNumber;
+        newSubmission.versionLabel = versionNumber === 1 ? 'Original Submission' : `Revision ${versionNumber - 1}`;
+        const newStatus = versionNumber === 1 ? 'submitted' : 'resubmitted';
+
+        if (!Array.isArray(task.submissions)) task.submissions = [];
+        task.submissions.unshift(newSubmission);
+        task.status = newStatus;
+        await task.save();
+
+        return res.json({
+          success: true,
+          message: `${newSubmission.versionLabel} successfully submitted for admin review!`,
+          submission: newSubmission,
+          task,
+        });
       } catch (e) {
-        console.warn('[Task Route] Mongo submit error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -1050,6 +1112,8 @@ router.post('/:id/submit', requireDesigner, async (req, res) => {
 // ==========================================
 router.post('/:id/review', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const { action, feedback = '', voiceFeedback = null, attachments = [] } = req.body;
 
     if (!action || (action !== 'request_revision' && action !== 'approve')) {
@@ -1059,38 +1123,40 @@ router.post('/:id/review', requireAdmin, async (req, res) => {
     if (isMongoConnected()) {
       try {
         const task = await Task.findOne({ id: req.params.id });
-        if (task && task.submissions && task.submissions.length > 0) {
-          const latestSubmission = task.submissions[0];
-          if (action === 'request_revision') {
-            latestSubmission.reviewStatus = 'revision_requested';
-            latestSubmission.adminFeedback = feedback.trim() || 'Please check requested revisions.';
-            latestSubmission.adminVoiceFeedback = voiceFeedback || null;
-            latestSubmission.adminFeedbackAttachments = Array.isArray(attachments) ? attachments : [];
-            latestSubmission.reviewedAt = new Date().toISOString();
-            task.status = 'revision_requested';
-          } else {
-            latestSubmission.reviewStatus = 'approved';
-            latestSubmission.adminFeedback = feedback.trim() || 'Work approved without modifications!';
-            if (voiceFeedback) latestSubmission.adminVoiceFeedback = voiceFeedback;
-            if (attachments?.length) latestSubmission.adminFeedbackAttachments = attachments;
-            latestSubmission.reviewedAt = new Date().toISOString();
-            task.status = 'completed';
-          }
-          await task.save();
-
-          if (action === 'approve') {
-            await recordApprovedTaskToClientInvoice(task);
-            await recordApprovedTaskToClientReport(task);
-          }
-
-          return res.json({
-            success: true,
-            message: action === 'approve' ? 'Work approved!' : 'Revisions requested.',
-            task,
-          });
+        if (!task || !task.submissions || task.submissions.length === 0) {
+          return res.status(404).json({ error: 'Task or submissions not found' });
         }
+
+        const latestSubmission = task.submissions[0];
+        if (action === 'request_revision') {
+          latestSubmission.reviewStatus = 'revision_requested';
+          latestSubmission.adminFeedback = feedback.trim() || 'Please check requested revisions.';
+          latestSubmission.adminVoiceFeedback = voiceFeedback || null;
+          latestSubmission.adminFeedbackAttachments = Array.isArray(attachments) ? attachments : [];
+          latestSubmission.reviewedAt = new Date().toISOString();
+          task.status = 'revision_requested';
+        } else {
+          latestSubmission.reviewStatus = 'approved';
+          latestSubmission.adminFeedback = feedback.trim() || 'Work approved without modifications!';
+          if (voiceFeedback) latestSubmission.adminVoiceFeedback = voiceFeedback;
+          if (attachments?.length) latestSubmission.adminFeedbackAttachments = attachments;
+          latestSubmission.reviewedAt = new Date().toISOString();
+          task.status = 'completed';
+        }
+        await task.save();
+
+        if (action === 'approve') {
+          await recordApprovedTaskToClientInvoice(task);
+          await recordApprovedTaskToClientReport(task);
+        }
+
+        return res.json({
+          success: true,
+          message: action === 'approve' ? 'Work approved!' : 'Revisions requested.',
+          task,
+        });
       } catch (e) {
-        console.warn('[Task Route] Mongo review error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 

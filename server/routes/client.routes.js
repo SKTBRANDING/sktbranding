@@ -1,8 +1,23 @@
 const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
+const mongoose = require('mongoose');
 const Client = require('../models/Client');
-const { isMongoConnected, getJsonDb, saveJsonDb } = require('../utils/dbFallback');
+const { requireAdmin } = require('../middleware/auth');
+const {
+  isMongoConnected,
+  rejectIfNoMongoInServerless,
+  sendMongoError,
+  getJsonDb,
+  saveJsonDb,
+} = require('../utils/dbFallback');
+
+function buildClientIdQuery(id) {
+  if (mongoose.Types.ObjectId.isValid(id)) {
+    return { $or: [{ _id: id }, { id }] };
+  }
+  return { id };
+}
 
 const DEFAULT_CLIENTS = [
   {
@@ -30,16 +45,14 @@ const DEFAULT_CLIENTS = [
 router.get('/', async (req, res) => {
   try {
     if (isMongoConnected()) {
-      try {
-        let clients = await Client.find().sort({ name: 1 });
-        if (clients.length === 0) {
-          clients = await Client.insertMany(DEFAULT_CLIENTS);
-        }
-        return res.json(clients);
-      } catch (err) {
-        console.warn('[MongoDB clients error, fallback to JSON db]:', err.message);
+      let clients = await Client.find().sort({ name: 1 });
+      if (clients.length === 0) {
+        clients = await Client.insertMany(DEFAULT_CLIENTS);
       }
+      return res.json(clients);
     }
+
+    if (rejectIfNoMongoInServerless(res)) return;
 
     const db = getJsonDb();
     if (!Array.isArray(db.clients) || db.clients.length === 0) {
@@ -54,14 +67,17 @@ router.get('/', async (req, res) => {
 });
 
 // POST /api/clients
-router.post('/', async (req, res) => {
+router.post('/', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const { name, logo, company, phone, email, address, notes, serviceRates } = req.body;
     if (!name || !name.trim()) {
       return res.status(400).json({ error: 'Client name is required.' });
     }
 
     const clientPayload = {
+      id: `client-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
       name: name.trim(),
       logo: (logo || '').trim(),
       company: (company || '').trim(),
@@ -86,14 +102,13 @@ router.post('/', async (req, res) => {
         const created = await Client.create(clientPayload);
         return res.status(201).json(created);
       } catch (err) {
-        console.warn('[MongoDB Client create fallback]:', err.message);
+        return sendMongoError(res, err);
       }
     }
 
     const db = getJsonDb();
     if (!Array.isArray(db.clients)) db.clients = [];
     const newClient = {
-      id: `client-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
       ...clientPayload,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -108,8 +123,10 @@ router.post('/', async (req, res) => {
 });
 
 // PUT /api/clients/:id
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const { id } = req.params;
     const { name, logo, company, phone, email, address, notes, serviceRates } = req.body;
 
@@ -135,10 +152,15 @@ router.put('/:id', async (req, res) => {
 
     if (isMongoConnected()) {
       try {
-        const updated = await Client.findByIdAndUpdate(id, updatePayload, { new: true });
-        if (updated) return res.json(updated);
+        const updated = await Client.findOneAndUpdate(
+          buildClientIdQuery(id),
+          { $set: updatePayload },
+          { new: true }
+        );
+        if (!updated) return res.status(404).json({ error: 'Client not found' });
+        return res.json(updated);
       } catch (err) {
-        console.warn('[MongoDB Client update fallback]:', err.message);
+        return sendMongoError(res, err);
       }
     }
 
@@ -162,15 +184,15 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE /api/clients/:id
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const { id } = req.params;
     if (isMongoConnected()) {
-      try {
-        await Client.findByIdAndDelete(id);
-      } catch (err) {
-        console.warn('[MongoDB Client delete fallback]:', err.message);
-      }
+      const deleted = await Client.findOneAndDelete(buildClientIdQuery(id));
+      if (!deleted) return res.status(404).json({ error: 'Client not found' });
+      return res.json({ success: true, message: 'Client removed' });
     }
 
     const db = getJsonDb();

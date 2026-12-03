@@ -74,7 +74,7 @@ function AdminPage() {
         }
 
         // Fetch current studio dataset
-        const [projects, services, content, settings, testimonials, inquiries, tasks, designers, invoices, clients] =
+        const [projects, services, content, settings, testimonials, inquiries, tasks, designers, invoices, clients, reports] =
           await Promise.all([
             apiFetch('/api/projects?all=true', { credentials: 'include', headers: authHeaders }).then((r) => r.json()).catch(() => null),
             apiFetch('/api/services?all=true', { credentials: 'include', headers: authHeaders }).then((r) => r.json()).catch(() => null),
@@ -86,6 +86,7 @@ function AdminPage() {
             apiFetch('/api/designers', { credentials: 'include', headers: authHeaders }).then((r) => r.json()).catch(() => null),
             apiFetch('/api/invoices', { credentials: 'include', headers: authHeaders }).then((r) => r.json()).catch(() => null),
             apiFetch('/api/clients', { credentials: 'include', headers: authHeaders }).then((r) => r.json()).catch(() => null),
+            apiFetch('/api/reports', { credentials: 'include', headers: authHeaders }).then((r) => r.json()).catch(() => null),
           ]);
 
         if (isMounted) {
@@ -100,6 +101,7 @@ function AdminPage() {
             designers: Array.isArray(designers) ? designers : prev.designers || [],
             invoices: Array.isArray(invoices) ? invoices : prev.invoices || [],
             clients: Array.isArray(clients) ? clients : prev.clients || [],
+            reports: Array.isArray(reports) ? reports : prev.reports || [],
           }));
         }
       } catch (err) {

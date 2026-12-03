@@ -3,7 +3,13 @@ const router = express.Router();
 const crypto = require('crypto');
 const Invoice = require('../models/Invoice');
 const { requireAdmin } = require('../middleware/auth');
-const { isMongoConnected, getJsonDb, saveJsonDb } = require('../utils/dbFallback');
+const {
+  isMongoConnected,
+  rejectIfNoMongoInServerless,
+  sendMongoError,
+  getJsonDb,
+  saveJsonDb,
+} = require('../utils/dbFallback');
 
 function generateInvoiceNumber(existingCount = 0) {
   const year = new Date().getFullYear();
@@ -62,25 +68,23 @@ router.get('/', async (req, res) => {
     const { status, client, search } = req.query;
 
     if (isMongoConnected()) {
-      try {
-        const filter = {};
-        if (status && status !== 'all') filter.status = status;
-        if (client) filter.clientName = { $regex: client, $options: 'i' };
-        if (search) {
-          filter.$or = [
-            { invoiceNumber: { $regex: search, $options: 'i' } },
-            { clientName: { $regex: search, $options: 'i' } },
-            { clientCompany: { $regex: search, $options: 'i' } },
-            { projectName: { $regex: search, $options: 'i' } },
-          ];
-        }
-
-        const invoices = await Invoice.find(filter).sort({ issueDate: -1, createdAt: -1 });
-        if (invoices && invoices.length) return res.json(invoices);
-      } catch (e) {
-        console.warn('[Invoice Route] Mongo query error, reading json fallback:', e.message);
+      const filter = {};
+      if (status && status !== 'all') filter.status = status;
+      if (client) filter.clientName = { $regex: client, $options: 'i' };
+      if (search) {
+        filter.$or = [
+          { invoiceNumber: { $regex: search, $options: 'i' } },
+          { clientName: { $regex: search, $options: 'i' } },
+          { clientCompany: { $regex: search, $options: 'i' } },
+          { projectName: { $regex: search, $options: 'i' } },
+        ];
       }
+
+      const invoices = await Invoice.find(filter).sort({ issueDate: -1, createdAt: -1 });
+      return res.json(invoices);
     }
+
+    if (rejectIfNoMongoInServerless(res)) return;
 
     const db = getJsonDb();
     let invoices = Array.isArray(db.invoices) ? [...db.invoices] : [];
@@ -118,15 +122,14 @@ router.get('/:id', async (req, res) => {
     const { id } = req.params;
 
     if (isMongoConnected()) {
-      try {
-        const invoice = await Invoice.findOne({
-          $or: [{ id }, { invoiceNumber: id }],
-        });
-        if (invoice) return res.json(invoice);
-      } catch (e) {
-        console.warn('[Invoice Route] Mongo findOne error:', e.message);
-      }
+      const invoice = await Invoice.findOne({
+        $or: [{ id }, { invoiceNumber: id }],
+      });
+      if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
+      return res.json(invoice);
     }
+
+    if (rejectIfNoMongoInServerless(res)) return;
 
     const db = getJsonDb();
     const invoices = Array.isArray(db.invoices) ? db.invoices : [];
@@ -145,13 +148,16 @@ router.get('/:id', async (req, res) => {
 // ==========================================
 router.post('/', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const body = req.body || {};
     if (!body.clientName || !body.clientName.trim()) {
       return res.status(400).json({ error: 'Client name is required.' });
     }
 
-    const db = getJsonDb();
-    const existingCount = Array.isArray(db.invoices) ? db.invoices.length : 0;
+    const existingCount = isMongoConnected()
+      ? await Invoice.countDocuments()
+      : (Array.isArray(getJsonDb().invoices) ? getJsonDb().invoices.length : 0);
 
     const id = body.id || `inv-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
     const invoiceNumber = (body.invoiceNumber && body.invoiceNumber.trim()) || generateInvoiceNumber(existingCount);
@@ -197,14 +203,9 @@ router.post('/', requireAdmin, async (req, res) => {
     if (isMongoConnected()) {
       try {
         const created = await Invoice.create(newInvoiceData);
-        saveJsonDb((currentDb) => {
-          if (!Array.isArray(currentDb.invoices)) currentDb.invoices = [];
-          currentDb.invoices.unshift(created.toObject ? created.toObject() : newInvoiceData);
-          return currentDb;
-        });
         return res.status(201).json(created);
       } catch (e) {
-        console.warn('[Invoice Route] Mongo create failed, saving to json:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -225,6 +226,8 @@ router.post('/', requireAdmin, async (req, res) => {
 // ==========================================
 router.put('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const { id } = req.params;
     const body = req.body || {};
 
@@ -267,36 +270,15 @@ router.put('/:id', requireAdmin, async (req, res) => {
 
     if (isMongoConnected()) {
       try {
-        let updated = await Invoice.findOneAndUpdate(
+        const updated = await Invoice.findOneAndUpdate(
           { $or: [{ id }, { invoiceNumber: id }] },
           { $set: updates },
           { new: true }
         );
-        if (!updated) {
-          const currentDb = getJsonDb();
-          const fallbackInv = (currentDb.invoices || []).find((inv) => inv.id === id || inv.invoiceNumber === id);
-          if (fallbackInv) {
-            const merged = { ...fallbackInv, ...updates, id: fallbackInv.id || id };
-            updated = await Invoice.findOneAndUpdate(
-              { id: merged.id },
-              { $set: merged },
-              { new: true, upsert: true }
-            );
-          }
-        }
-        if (updated) {
-          saveJsonDb((currentDb) => {
-            if (!Array.isArray(currentDb.invoices)) currentDb.invoices = [];
-            const idx = currentDb.invoices.findIndex((inv) => inv.id === id || inv.invoiceNumber === id);
-            if (idx !== -1) {
-              currentDb.invoices[idx] = updated.toObject ? updated.toObject() : { ...currentDb.invoices[idx], ...updates };
-            }
-            return currentDb;
-          });
-          return res.json(updated);
-        }
+        if (!updated) return res.status(404).json({ error: 'Invoice not found' });
+        return res.json(updated);
       } catch (e) {
-        console.warn('[Invoice Route] Mongo update error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -329,6 +311,8 @@ router.put('/:id', requireAdmin, async (req, res) => {
 // ==========================================
 router.patch('/:id/payment', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const { id } = req.params;
     const { amount, paymentMethod, paymentDetails, date, notes } = req.body || {};
 
@@ -337,17 +321,13 @@ router.patch('/:id/payment', requireAdmin, async (req, res) => {
       return res.status(400).json({ error: 'A valid positive payment amount is required.' });
     }
 
-    const db = getJsonDb();
-    const invoices = Array.isArray(db.invoices) ? db.invoices : [];
-    let existing = invoices.find((inv) => inv.id === id || inv.invoiceNumber === id);
-
+    let existing = null;
     if (isMongoConnected()) {
-      try {
-        const mongoInv = await Invoice.findOne({ $or: [{ id }, { invoiceNumber: id }] });
-        if (mongoInv) existing = mongoInv;
-      } catch (e) {
-        console.warn('[Invoice Route] Mongo lookup error:', e.message);
-      }
+      existing = await Invoice.findOne({ $or: [{ id }, { invoiceNumber: id }] });
+    } else {
+      const db = getJsonDb();
+      const invoices = Array.isArray(db.invoices) ? db.invoices : [];
+      existing = invoices.find((inv) => inv.id === id || inv.invoiceNumber === id);
     }
 
     if (!existing) {
@@ -378,31 +358,15 @@ router.patch('/:id/payment', requireAdmin, async (req, res) => {
 
     if (isMongoConnected()) {
       try {
-        let updated = await Invoice.findOneAndUpdate(
+        const updated = await Invoice.findOneAndUpdate(
           { $or: [{ id }, { invoiceNumber: id }] },
           { $set: updates },
           { new: true }
         );
-        if (!updated && existing) {
-          const base = existing.toObject ? existing.toObject() : existing;
-          const merged = { ...base, ...updates, id: base.id || id };
-          updated = await Invoice.findOneAndUpdate(
-            { id: merged.id },
-            { $set: merged },
-            { new: true, upsert: true }
-          );
-        }
-        if (updated) {
-          saveJsonDb((currentDb) => {
-            if (!Array.isArray(currentDb.invoices)) currentDb.invoices = [];
-            const idx = currentDb.invoices.findIndex((inv) => inv.id === id || inv.invoiceNumber === id);
-            if (idx !== -1) currentDb.invoices[idx] = updated.toObject ? updated.toObject() : { ...currentDb.invoices[idx], ...updates };
-            return currentDb;
-          });
-          return res.json(updated);
-        }
+        if (!updated) return res.status(404).json({ error: 'Invoice not found' });
+        return res.json(updated);
       } catch (e) {
-        console.warn('[Invoice Route] Mongo payment error:', e.message);
+        return sendMongoError(res, e);
       }
     }
 
@@ -431,14 +395,14 @@ router.patch('/:id/payment', requireAdmin, async (req, res) => {
 // ==========================================
 router.delete('/:id', requireAdmin, async (req, res) => {
   try {
+    if (rejectIfNoMongoInServerless(res)) return;
+
     const { id } = req.params;
 
     if (isMongoConnected()) {
-      try {
-        await Invoice.findOneAndDelete({ $or: [{ id }, { invoiceNumber: id }] });
-      } catch (e) {
-        console.warn('[Invoice Route] Mongo delete error:', e.message);
-      }
+      const deleted = await Invoice.findOneAndDelete({ $or: [{ id }, { invoiceNumber: id }] });
+      if (!deleted) return res.status(404).json({ error: 'Invoice not found' });
+      return res.json({ success: true, message: 'Invoice removed successfully.' });
     }
 
     let found = false;
