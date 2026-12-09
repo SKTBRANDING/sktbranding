@@ -200,6 +200,7 @@ export interface TaskSubmission {
   submittedAt: string;
   designerId: string;
   designerName: string;
+  workCategory?: string;
   workSummary?: string;
   deliverableLink?: string;
   notes: string;

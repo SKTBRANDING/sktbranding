@@ -264,23 +264,21 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
     }
   };
 
-  // Sync approved works from Work Management
+  // Sync approved designer-submitted works from Work Management across every client
   const handleSyncApprovedTasks = async () => {
-    if (!currentReport) return;
     try {
       setSyncingTasks(true);
       const res = await adminFetch('/api/reports/sync-tasks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          clientName: currentReport.clientName,
-          reportMonth: currentReport.reportMonth,
+          syncAll: true,
         }),
       });
 
       if (!res.ok) throw new Error('Failed to synchronize approved deliverables');
       const result = await res.json();
-      showToast('Approved designer deliverables synchronized into report!');
+      showToast(result.message || 'Approved designer deliverables synchronized into client reports!');
       await onRefresh();
       if (result.report?.id) {
         setSelectedReportId(result.report.id);
@@ -410,9 +408,9 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
           <button
             type="button"
             onClick={handleSyncApprovedTasks}
-            disabled={syncingTasks || !currentReport}
+            disabled={syncingTasks}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-white border border-white/10 transition-all hover:border-[#FF4D00]/40 disabled:opacity-50"
-            title="Automatically pull newly approved works from Work Management into this report"
+            title="Automatically pull designer-submitted & admin-approved works per client into separate reports"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-[#FF4D00] ${syncingTasks ? 'animate-spin' : ''}`} />
             <span>Sync Approved Works</span>
@@ -542,14 +540,25 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
               Start a new monthly report for a client. When designer submissions are approved in Work Management, they will automatically appear here!
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleOpenCreateModal}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF4D00] text-black font-bold text-xs shadow-[0_0_20px_rgba(255,77,0,0.4)] hover:brightness-110"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Create Client Report</span>
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={handleSyncApprovedTasks}
+              disabled={syncingTasks}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs border border-white/15 disabled:opacity-50"
+            >
+              <RefreshCw className={`w-4 h-4 text-[#FF4D00] ${syncingTasks ? 'animate-spin' : ''}`} />
+              <span>Sync Approved Works</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenCreateModal}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF4D00] text-black font-bold text-xs shadow-[0_0_20px_rgba(255,77,0,0.4)] hover:brightness-110"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Create Client Report</span>
+            </button>
+          </div>
         </div>
       )}
 
@@ -1130,7 +1139,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                       type="text"
                       value={newSectionTitle}
                       onChange={(e) => setNewSectionTitle(e.target.value)}
-                      placeholder="New Section Title (e.g. SOCIAL MEDIA CREATIVE POSTERS, RATE STICKER)"
+                      placeholder="New Section Title (e.g. POSTER DESIGN, CAROUSEL DESIGN, RATE STICKER)"
                       className="flex-1 bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
                     />
                     <button

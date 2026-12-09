@@ -18,6 +18,17 @@ const {
   getJsonDb,
   saveJsonDb,
 } = require('../utils/dbFallback');
+const {
+  cleanStringKey,
+  escapeRegex,
+  getBillingServiceName,
+  extractApprovedDesignerDeliverables,
+  findMatchingClient,
+  formatReportMonth,
+  createBaseReport,
+  isMatchingReportForClientAndMonth,
+  appendTaskDeliverablesToReport,
+} = require('../utils/reportHelper');
 
 // ==========================================
 // File Upload Endpoint (Audio, 3D models, PDF, PNG, etc.)
@@ -137,6 +148,169 @@ router.get('/', async (req, res) => {
   }
 });
 
+function getDefaultRateForService(serviceName) {
+  const s = String(serviceName || '').toLowerCase();
+  if (/video|motion|reel/i.test(s)) return 500;
+  if (/carousel|slide/i.test(s)) return 500;
+  if (/logo|monogram/i.test(s)) return 1500;
+  if (/brand|identity|guideline/i.test(s)) return 3500;
+  if (/packag|label/i.test(s)) return 2000;
+  if (/web|ui/i.test(s)) return 4000;
+  if (/brochure|lookbook|print/i.test(s)) return 1200;
+  if (/3d|mockup/i.test(s)) return 1000;
+  return 300;
+}
+
+/**
+ * Automatically creates or updates the client profile and service rate in
+ * Clients & Rates whenever a task is assigned for a client.
+ */
+async function ensureClientRecordedFromTask(taskData) {
+  try {
+    if (!taskData || !taskData.client) return { created: false, client: null };
+    const rawName = String(taskData.client).trim();
+    if (!rawName) return { created: false, client: null };
+
+    const serviceName = String(taskData.serviceCategory || taskData.serviceName || 'Poster Design').trim();
+    const serviceRate = Math.max(
+      0,
+      Number(taskData.rate !== undefined ? taskData.rate : getDefaultRateForService(serviceName)) || 0
+    );
+
+    const defaultPresets = [
+      { serviceName, rate: serviceRate, category: serviceName },
+      { serviceName: 'Poster Design', rate: 300, category: 'Poster Design' },
+      { serviceName: 'Carousel Design', rate: 500, category: 'Carousel Design' },
+      { serviceName: 'Video / Motion Graphics', rate: 500, category: 'Video' },
+    ];
+    const dedupedRates = [];
+    const seenServices = new Set();
+    defaultPresets.forEach((sr) => {
+      const key = cleanStringKey(sr.serviceName);
+      if (key && !seenServices.has(key)) {
+        seenServices.add(key);
+        dedupedRates.push(sr);
+      }
+    });
+
+    if (isMongoConnected()) {
+      const allClients = await Client.find();
+      let existing = findMatchingClient(allClients, rawName);
+      if (!existing) {
+        const created = await Client.create({
+          id: `client-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+          name: rawName,
+          logo: '',
+          company: String(taskData.clientCompany || '').trim() || rawName,
+          phone: String(taskData.clientPhone || '').trim(),
+          email: String(taskData.clientEmail || '').trim().toLowerCase(),
+          address: String(taskData.clientAddress || '').trim(),
+          notes: 'Auto-added when assigning work',
+          serviceRates: dedupedRates,
+        });
+        return { created: true, client: created };
+      }
+
+      let modified = false;
+      if (!existing.company && taskData.clientCompany) {
+        existing.company = String(taskData.clientCompany).trim();
+        modified = true;
+      }
+      if (!existing.phone && taskData.clientPhone) {
+        existing.phone = String(taskData.clientPhone).trim();
+        modified = true;
+      }
+      if (!existing.email && taskData.clientEmail) {
+        existing.email = String(taskData.clientEmail).trim().toLowerCase();
+        modified = true;
+      }
+      if (!existing.address && taskData.clientAddress) {
+        existing.address = String(taskData.clientAddress).trim();
+        modified = true;
+      }
+      if (!Array.isArray(existing.serviceRates)) existing.serviceRates = [];
+      const hasService = existing.serviceRates.some(
+        (sr) => cleanStringKey(sr.serviceName) === cleanStringKey(serviceName)
+      );
+      if (!hasService && serviceName) {
+        existing.serviceRates.push({
+          serviceName,
+          rate: serviceRate,
+          category: serviceName,
+        });
+        modified = true;
+      }
+      if (modified) {
+        await existing.save();
+      }
+      return { created: false, client: existing };
+    }
+
+    let result = { created: false, client: null };
+    saveJsonDb((db) => {
+      if (!Array.isArray(db.clients)) db.clients = [];
+      const existing = findMatchingClient(db.clients, rawName);
+      if (!existing) {
+        const nowIso = new Date().toISOString();
+        const newClient = {
+          id: `client-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+          name: rawName,
+          logo: '',
+          company: String(taskData.clientCompany || '').trim() || rawName,
+          phone: String(taskData.clientPhone || '').trim(),
+          email: String(taskData.clientEmail || '').trim().toLowerCase(),
+          address: String(taskData.clientAddress || '').trim(),
+          notes: 'Auto-added when assigning work',
+          serviceRates: dedupedRates,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+        db.clients.unshift(newClient);
+        result = { created: true, client: newClient };
+      } else {
+        let modified = false;
+        if (!existing.company && taskData.clientCompany) {
+          existing.company = String(taskData.clientCompany).trim();
+          modified = true;
+        }
+        if (!existing.phone && taskData.clientPhone) {
+          existing.phone = String(taskData.clientPhone).trim();
+          modified = true;
+        }
+        if (!existing.email && taskData.clientEmail) {
+          existing.email = String(taskData.clientEmail).trim().toLowerCase();
+          modified = true;
+        }
+        if (!existing.address && taskData.clientAddress) {
+          existing.address = String(taskData.clientAddress).trim();
+          modified = true;
+        }
+        if (!Array.isArray(existing.serviceRates)) existing.serviceRates = [];
+        const hasService = existing.serviceRates.some(
+          (sr) => cleanStringKey(sr.serviceName) === cleanStringKey(serviceName)
+        );
+        if (!hasService && serviceName) {
+          existing.serviceRates.push({
+            serviceName,
+            rate: serviceRate,
+            category: serviceName,
+          });
+          modified = true;
+        }
+        if (modified) {
+          existing.updatedAt = new Date().toISOString();
+        }
+        result = { created: false, client: existing };
+      }
+      return db;
+    });
+    return result;
+  } catch (err) {
+    console.warn('[Task Route] ensureClientRecordedFromTask failed:', err.message);
+    return { created: false, client: null };
+  }
+}
+
 // ==========================================
 // POST /api/tasks (Create & Assign Task)
 // ==========================================
@@ -189,7 +363,10 @@ router.post('/', requireAdmin, async (req, res) => {
       }
     }
 
-    const rate = req.body.rate !== undefined ? Math.max(0, Number(req.body.rate)) : 300;
+    const rate =
+      req.body.rate !== undefined
+        ? Math.max(0, Number(req.body.rate))
+        : getDefaultRateForService(serviceCategory || serviceName);
 
     const newTaskData = {
       id: `task-${crypto.randomUUID().slice(0, 8)}`,
@@ -223,6 +400,7 @@ router.post('/', requireAdmin, async (req, res) => {
       try {
         const newTask = new Task(newTaskData);
         await newTask.save();
+        await ensureClientRecordedFromTask(newTaskData);
         return res.status(201).json(newTask);
       } catch (e) {
         return sendMongoError(res, e);
@@ -234,6 +412,7 @@ router.post('/', requireAdmin, async (req, res) => {
       db.tasks.unshift(newTaskData);
       return db;
     });
+    await ensureClientRecordedFromTask(newTaskData);
 
     return res.status(201).json(newTaskData);
   } catch (err) {
@@ -326,6 +505,8 @@ router.put('/:id', requireAdmin, async (req, res) => {
         if (body.referenceFiles !== undefined) task.referenceFiles = body.referenceFiles;
         await task.save();
 
+        await ensureClientRecordedFromTask(task);
+
         if (task.status === 'completed' && !wasCompleted) {
           await recordApprovedTaskToClientInvoice(task);
           await recordApprovedTaskToClientReport(task);
@@ -354,6 +535,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
     });
 
     if (!updated) return res.status(404).json({ error: 'Task not found' });
+    await ensureClientRecordedFromTask(updated);
     if (shouldRecordBilling) {
       await recordApprovedTaskToClientInvoice(updated);
       await recordApprovedTaskToClientReport(updated);
@@ -506,22 +688,6 @@ router.post('/:id/start', requireDesigner, async (req, res) => {
 // ==========================================
 // Helper: Automatically Accumulate Deliverables on One Monthly Client Billing Invoice Upon Admin Approval
 // ==========================================
-function cleanStringKey(str) {
-  return (str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-}
-
-function getStandardServiceName(category, title) {
-  const combined = `${category || ''} ${title || ''}`.toLowerCase();
-  if (/poster/i.test(combined)) return 'POSTER DESIGN';
-  if (/video|motion|reel|animation/i.test(combined)) return 'VIDEO / MOTION GRAPHICS';
-  if (/logo|monogram|icon/i.test(combined)) return 'LOGO DESIGN & MONOGRAM';
-  if (/brand|identity|guideline/i.test(combined)) return 'BRAND IDENTITY & GUIDELINES';
-  if (/packag|label|box/i.test(combined)) return 'PACKAGING & LABEL DESIGN';
-  if (/brochure|catalog|lookbook|print/i.test(combined)) return 'BROCHURE & PRINT DESIGN';
-  if (/social|creative|banner|flyer/i.test(combined)) return 'SOCIAL MEDIA POST & CREATIVES';
-  return (category || title || 'Creative Deliverable').toUpperCase().trim();
-}
-
 async function recordApprovedTaskToClientInvoice(task) {
   try {
     if (!task) return;
@@ -536,29 +702,19 @@ async function recordApprovedTaskToClientInvoice(task) {
 
     const rawKey = cleanStringKey(rawClientName);
     const category = (task.serviceCategory || task.serviceName || 'Design Deliverables').trim();
-    const standardServiceName = getStandardServiceName(category, task.title);
+    const standardServiceName = getBillingServiceName(category, task.title);
 
     // 1. Resolve registered client profile from Mongo or JSON DB for consistent naming & custom rates
     let clientRecord = null;
     if (isMongoConnected()) {
       try {
         const allClients = await Client.find();
-        clientRecord = allClients.find((c) => {
-          const cKey = cleanStringKey(c.name);
-          const compKey = cleanStringKey(c.company);
-          return cKey === rawKey || compKey === rawKey ||
-                 (rawKey.length >= 4 && (cKey.includes(rawKey) || rawKey.includes(cKey)));
-        });
+        clientRecord = findMatchingClient(allClients, rawClientName);
       } catch (err) {}
     }
 
     const jsonDb = getJsonDb();
-    const dbClient = (jsonDb.clients || []).find((c) => {
-      const cKey = cleanStringKey(c.name);
-      const compKey = cleanStringKey(c.company);
-      return cKey === rawKey || compKey === rawKey ||
-             (rawKey.length >= 4 && (cKey.includes(rawKey) || rawKey.includes(cKey)));
-    });
+    const dbClient = findMatchingClient(jsonDb.clients || [], rawClientName);
 
     const canonicalClientName = (clientRecord && clientRecord.name) || (dbClient && dbClient.name) || rawClientName.toUpperCase();
     const canonicalClientId = (clientRecord && clientRecord.id) || (dbClient && dbClient.id) || '';
@@ -572,17 +728,14 @@ async function recordApprovedTaskToClientInvoice(task) {
     if (!rate) {
       const clientRates = (clientRecord && clientRecord.serviceRates) || (dbClient && dbClient.serviceRates) || [];
       const matched = clientRates.find(
-        (r) => getStandardServiceName(r.serviceName, r.category) === standardServiceName
+        (r) => getBillingServiceName(r.serviceName, r.category) === standardServiceName
       );
       if (matched && Number(matched.rate)) {
         rate = Number(matched.rate);
       }
     }
     if (!rate) {
-      if (/video|motion/i.test(standardServiceName)) rate = 500;
-      else if (/logo/i.test(standardServiceName)) rate = 1500;
-      else if (/brand/i.test(standardServiceName)) rate = 3500;
-      else rate = 300;
+      rate = getDefaultRateForService(standardServiceName);
     }
 
     // Monthly billing cycle identification (Year-Month: e.g. "2026-11")
@@ -613,7 +766,7 @@ async function recordApprovedTaskToClientInvoice(task) {
     const applyServiceItemToInvoice = (invoice) => {
       if (!Array.isArray(invoice.items)) invoice.items = [];
       const existingItem = invoice.items.find(
-        (it) => getStandardServiceName(it.category, it.description) === standardServiceName
+        (it) => getBillingServiceName(it.category, it.description) === standardServiceName
       );
 
       if (existingItem) {
@@ -829,6 +982,7 @@ async function recordApprovedTaskToClientInvoice(task) {
 
 // ==========================================
 // Helper: Automatically Accumulate Deliverables on Client Presentation Report Upon Admin Approval
+// Only adds designer-submitted & admin-approved deliverables, creating a separate report per client.
 // ==========================================
 async function recordApprovedTaskToClientReport(task) {
   try {
@@ -836,129 +990,67 @@ async function recordApprovedTaskToClientReport(task) {
     const rawClientName = (task.client || '').trim();
     if (!rawClientName) return;
 
-    // Extract all approved deliverable images
-    const submissionFiles = task.submissions?.[0]?.files || [];
-    const referenceFiles = task.referenceFiles || [];
-    const allFiles = [...submissionFiles, ...referenceFiles];
-    const imageFiles = allFiles.filter((f) => {
-      if (!f || !f.url) return false;
-      return (
-        f.category === 'image' ||
-        (f.type && f.type.includes('image')) ||
-        /\.(png|jpg|jpeg|webp|gif|svg)$/i.test(f.url)
-      );
-    });
+    // Strictly extract ONLY designer-submitted AND admin-approved files (never referenceFiles)
+    const { files: imageFiles, approvedSubmission } = extractApprovedDesignerDeliverables(task);
+    if (imageFiles.length === 0 || !approvedSubmission) return;
 
-    if (imageFiles.length === 0) return;
-
-    const rawKey = cleanStringKey(rawClientName);
-    const category = (task.serviceCategory || task.serviceName || 'Design Deliverables').trim();
-    const serviceTitle = getStandardServiceName(category, task.title);
-
-    // Resolve registered client for name & logo
+    // Resolve registered client for canonical name, id & logo
     let clientRecord = null;
     if (isMongoConnected()) {
       try {
         const allClients = await Client.find();
-        clientRecord = allClients.find((c) => {
-          const cKey = cleanStringKey(c.name);
-          const compKey = cleanStringKey(c.company);
-          return cKey === rawKey || compKey === rawKey ||
-                 (rawKey.length >= 4 && (cKey.includes(rawKey) || rawKey.includes(cKey)));
-        });
+        clientRecord = findMatchingClient(allClients, rawClientName);
       } catch (err) {}
     }
 
     const jsonDb = getJsonDb();
-    const dbClient = (jsonDb.clients || []).find((c) => {
-      const cKey = cleanStringKey(c.name);
-      const compKey = cleanStringKey(c.company);
-      return cKey === rawKey || compKey === rawKey ||
-             (rawKey.length >= 4 && (cKey.includes(rawKey) || rawKey.includes(cKey)));
-    });
+    const dbClient = findMatchingClient(jsonDb.clients || [], rawClientName);
 
-    const canonicalClientName = (clientRecord && clientRecord.name) || (dbClient && dbClient.name) || rawClientName.toUpperCase();
+    const canonicalClientName =
+      (clientRecord && clientRecord.name) || (dbClient && dbClient.name) || rawClientName.toUpperCase();
     const canonicalClientId = (clientRecord && clientRecord.id) || (dbClient && dbClient.id) || '';
     const canonicalClientLogo = (clientRecord && clientRecord.logo) || (dbClient && dbClient.logo) || '';
 
-    const now = new Date();
-    const monthName = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
-    const targetKey = cleanStringKey(canonicalClientName);
-
-    const isMatchingReport = (r) => {
-      if (!r) return false;
-      const rKey = cleanStringKey(r.clientName);
-      return (
-        (canonicalClientId && r.clientId === canonicalClientId) ||
-        rKey === targetKey ||
-        (rKey.length >= 4 && (rKey.includes(targetKey) || targetKey.includes(rKey)))
-      );
-    };
-
-    const newDeliverableItems = imageFiles.map((f) => ({
-      id: `item-${Date.now()}-${crypto.randomUUID().slice(0, 4)}`,
-      taskId: task.id,
-      title: task.title || serviceTitle,
-      imageUrl: f.url,
-      category: category,
-      dimensions: task.dimensions || '',
-    }));
+    const monthName = formatReportMonth(
+      approvedSubmission.reviewedAt || approvedSubmission.submittedAt || new Date().toISOString()
+    );
 
     // Ingest into Mongo
     if (isMongoConnected()) {
       try {
+        const clientOrFilters = [
+          { clientName: new RegExp(`^${escapeRegex(canonicalClientName)}$`, 'i') },
+        ];
+        if (canonicalClientId) {
+          clientOrFilters.unshift({ clientId: canonicalClientId });
+        }
+
         let report = await ClientReport.findOne({
-          $or: [
-            { clientId: canonicalClientId },
-            { clientName: new RegExp(`^${canonicalClientName}$`, 'i') },
-          ],
+          reportMonth: new RegExp(`^${escapeRegex(monthName)}$`, 'i'),
+          $or: clientOrFilters,
         }).sort({ updatedAt: -1 });
 
         if (!report) {
-          report = new ClientReport({
-            id: `rep-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
-            clientId: canonicalClientId,
-            clientName: canonicalClientName,
-            clientLogo: canonicalClientLogo,
-            reportMonth: monthName,
-            reportTitle: `${canonicalClientName} MONTHLY REPORT`,
-            executiveSummaryTitle: `Social Media Report – ${monthName}`,
-            executiveSummaryText: `We take immense pride in presenting the comprehensive visual deliverables and creative campaign progress executed across this billing cycle. Every assignment was strategically developed to elevate brand recall, reinforce market authority, and drive targeted consumer engagement across digital touchpoints.\n\nOur creative trajectory continues to prioritize strategic visual direction, coherent brand aesthetics, and maximum campaign resonance. Consistent aesthetics and high-fidelity typography selections across all creative formats have solidified an unmistakable and polished visual identity. Visual cohesion is paramount in capturing consumer mindshare, and this month's execution guarantees prominent standing against regional competition.`,
-            sections: [],
-            thankYouTitle: 'THANK YOU',
-            status: 'finalized',
-            theme: {
-              coverBackground: 'dark_gradient',
-              pageBackground: '#FAF7F2',
-              primaryColor: '#D60000',
-              textColor: '#1A1A1A',
-            },
-          });
+          report = new ClientReport(
+            createBaseReport({
+              clientId: canonicalClientId,
+              clientName: canonicalClientName,
+              clientLogo: canonicalClientLogo,
+              reportMonth: monthName,
+            })
+          );
         }
 
         if (canonicalClientLogo && !report.clientLogo) {
           report.clientLogo = canonicalClientLogo;
         }
-
-        if (!Array.isArray(report.sections)) report.sections = [];
-        let section = report.sections.find((s) => s.title.toUpperCase() === serviceTitle.toUpperCase());
-        if (section) {
-          newDeliverableItems.forEach((newItem) => {
-            if (!section.items.some((it) => it.imageUrl === newItem.imageUrl)) {
-              section.items.push(newItem);
-            }
-          });
-        } else {
-          report.sections.push({
-            id: `sec-${Date.now()}-${crypto.randomUUID().slice(0, 4)}`,
-            title: serviceTitle,
-            category: category,
-            items: newDeliverableItems,
-          });
+        if (canonicalClientId && !report.clientId) {
+          report.clientId = canonicalClientId;
         }
 
+        appendTaskDeliverablesToReport(report, task, imageFiles, approvedSubmission);
         await report.save();
-        console.log(`[Report Ingestion Success] Added ${newDeliverableItems.length} deliverable(s) for task "${task.title}" to client report for ${canonicalClientName} under section "${serviceTitle}".`);
+        console.log(`[Report Ingestion Success] Added ${imageFiles.length} approved designer deliverable(s) for task "${task.title}" to client report for ${canonicalClientName}.`);
         return;
       } catch (mongoErr) {
         console.warn('[Task Route] Error recording report in Mongo:', mongoErr.message);
@@ -969,59 +1061,37 @@ async function recordApprovedTaskToClientReport(task) {
     // JSON DB fallback (local non-Mongo mode)
     saveJsonDb((db) => {
       if (!Array.isArray(db.reports)) db.reports = [];
-      let report = db.reports.find(isMatchingReport);
+      let report = db.reports.find((r) =>
+        isMatchingReportForClientAndMonth(r, {
+          clientId: canonicalClientId,
+          clientName: canonicalClientName,
+          reportMonth: monthName,
+        })
+      );
 
       if (!report) {
-        report = {
-          id: `rep-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
+        report = createBaseReport({
           clientId: canonicalClientId,
           clientName: canonicalClientName,
           clientLogo: canonicalClientLogo,
           reportMonth: monthName,
-          reportTitle: `${canonicalClientName} MONTHLY REPORT`,
-          executiveSummaryTitle: `Social Media Report – ${monthName}`,
-          executiveSummaryText: `We take immense pride in presenting the comprehensive visual deliverables and creative campaign progress executed across this billing cycle. Every assignment was strategically developed to elevate brand recall, reinforce market authority, and drive targeted consumer engagement across digital touchpoints.\n\nOur creative trajectory continues to prioritize strategic visual direction, coherent brand aesthetics, and maximum campaign resonance. Consistent aesthetics and high-fidelity typography selections across all creative formats have solidified an unmistakable and polished visual identity. Visual cohesion is paramount in capturing consumer mindshare, and this month's execution guarantees prominent standing against regional competition.`,
-          sections: [],
-          thankYouTitle: 'THANK YOU',
-          status: 'finalized',
-          theme: {
-            coverBackground: 'dark_gradient',
-            pageBackground: '#FAF7F2',
-            primaryColor: '#D60000',
-            textColor: '#1A1A1A',
-          },
-          createdAt: now.toISOString(),
-          updatedAt: now.toISOString(),
-        };
+        });
         db.reports.unshift(report);
       }
 
       if (canonicalClientLogo && !report.clientLogo) {
         report.clientLogo = canonicalClientLogo;
       }
-
-      if (!Array.isArray(report.sections)) report.sections = [];
-      let section = report.sections.find((s) => s.title.toUpperCase() === serviceTitle.toUpperCase());
-      if (section) {
-        newDeliverableItems.forEach((newItem) => {
-          if (!section.items.some((it) => it.imageUrl === newItem.imageUrl)) {
-            section.items.push(newItem);
-          }
-        });
-      } else {
-        report.sections.push({
-          id: `sec-${Date.now()}-${crypto.randomUUID().slice(0, 4)}`,
-          title: serviceTitle,
-          category: category,
-          items: newDeliverableItems,
-        });
+      if (canonicalClientId && !report.clientId) {
+        report.clientId = canonicalClientId;
       }
 
+      appendTaskDeliverablesToReport(report, task, imageFiles, approvedSubmission);
       report.updatedAt = new Date().toISOString();
       return db;
     });
 
-    console.log(`[Report Ingestion Success] Added ${newDeliverableItems.length} deliverable(s) for task "${task.title}" to client report for ${canonicalClientName} under section "${serviceTitle}".`);
+    console.log(`[Report Ingestion Success] Added ${imageFiles.length} approved designer deliverable(s) for task "${task.title}" to client report for ${canonicalClientName}.`);
   } catch (err) {
     console.warn('[Task Route] recordApprovedTaskToClientReport error:', err.message);
   }
@@ -1064,6 +1134,7 @@ router.post('/:id/submit', requireDesigner, async (req, res) => {
     if (rejectIfNoMongoInServerless(res)) return;
 
     const {
+      workCategory = '',
       workSummary = '',
       deliverableLink = '',
       notes = '',
@@ -1074,6 +1145,7 @@ router.post('/:id/submit', requireDesigner, async (req, res) => {
     const normalizedFiles = Array.isArray(files)
       ? files.map(normalizeAttachment).filter((f) => f && f.url)
       : [];
+    const trimmedCategory = String(workCategory || '').trim();
     const trimmedNotes = String(notes || '').trim();
     const trimmedSummary = String(workSummary || '').trim();
     const trimmedLink = String(deliverableLink || '').trim();
@@ -1097,6 +1169,7 @@ router.post('/:id/submit', requireDesigner, async (req, res) => {
       submittedAt: new Date().toISOString(),
       designerId: req.designer.id,
       designerName: req.designer.name,
+      workCategory: trimmedCategory,
       workSummary: trimmedSummary,
       deliverableLink: trimmedLink,
       notes: trimmedNotes,

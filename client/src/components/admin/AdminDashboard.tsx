@@ -94,9 +94,11 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
   const [selectedInquiry, setSelectedInquiry] = useState<Inquiry | null>(null);
   const [forceOpenTaskModal, setForceOpenTaskModal] = useState(false);
   const [taskModalPreselectedDesignerId, setTaskModalPreselectedDesignerId] = useState<string | null>(null);
+  const [taskModalPreselectedClient, setTaskModalPreselectedClient] = useState<Client | null>(null);
 
-  const handleOpenUploadAndAssignTask = (designerId?: string) => {
+  const handleOpenUploadAndAssignTask = (designerId?: string, client?: Client) => {
     setTaskModalPreselectedDesignerId(designerId || null);
+    setTaskModalPreselectedClient(client || null);
     setForceOpenTaskModal(true);
     setActiveTab('tasks');
   };
@@ -466,9 +468,11 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
               }}
               initialOpenCreateModal={forceOpenTaskModal}
               preselectedDesignerId={taskModalPreselectedDesignerId}
+              preselectedClient={taskModalPreselectedClient}
               onResetModalTrigger={() => {
                 setForceOpenTaskModal(false);
                 setTaskModalPreselectedDesignerId(null);
+                setTaskModalPreselectedClient(null);
               }}
             />
           )}
@@ -481,7 +485,7 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
               onOpenCreateClient={() => handleOpenClientModal()}
               onEditClient={(client) => handleOpenClientModal(client)}
               onAssignWorkForClient={(client) => {
-                handleOpenUploadAndAssignTask();
+                handleOpenUploadAndAssignTask(undefined, client);
               }}
             />
           )}

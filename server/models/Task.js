@@ -26,6 +26,7 @@ const TaskSubmissionSchema = new mongoose.Schema(
     submittedAt: { type: String, default: () => new Date().toISOString() },
     designerId: { type: String, required: true },
     designerName: { type: String, required: true },
+    workCategory: { type: String, default: '' },
     workSummary: { type: String, default: '' },
     deliverableLink: { type: String, default: '' },
     notes: { type: String, default: '' },

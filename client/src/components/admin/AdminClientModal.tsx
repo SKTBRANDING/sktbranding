@@ -31,6 +31,7 @@ interface AdminClientModalProps {
 
 const PRESET_SERVICES: { name: string; defaultRate: number; category: string }[] = [
   { name: 'Poster Design', defaultRate: 300, category: 'Poster Design' },
+  { name: 'Carousel Design', defaultRate: 500, category: 'Carousel Design' },
   { name: 'Video / Motion Graphics', defaultRate: 500, category: 'Video' },
   { name: 'Instagram Reel / Story Design', defaultRate: 500, category: 'Video' },
   { name: 'Social Media Post & Creatives', defaultRate: 300, category: 'Social Media' },

@@ -13,33 +13,16 @@ const {
   getJsonDb,
   saveJsonDb,
 } = require('../utils/dbFallback');
-
-function cleanStringKey(str) {
-  return (str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-}
-
-function getStandardServiceName(category, title) {
-  const combined = `${category || ''} ${title || ''}`.toLowerCase();
-  if (/poster/i.test(combined)) return 'SOCIAL MEDIA CREATIVE POSTERS';
-  if (/sticker|rate/i.test(combined)) return 'RATE STICKER';
-  if (/menu|card/i.test(combined)) return 'MENU CARD DESIGN';
-  if (/growth|metric|analytic/i.test(combined)) return 'SOCIAL MEDIA GROWTH';
-  if (/video|motion|reel|animation/i.test(combined)) return 'VIDEO & MOTION DELIVERABLES';
-  if (/logo|monogram|icon/i.test(combined)) return 'BRAND IDENTITY & LOGOS';
-  if (/packag|label|box/i.test(combined)) return 'PACKAGING & LABEL DESIGN';
-  if (/brochure|catalog|lookbook|print/i.test(combined)) return 'BROCHURE & PRINT DESIGN';
-  if (/social|creative|banner|flyer/i.test(combined)) return 'SOCIAL MEDIA CREATIVE POSTERS';
-  return (category || title || 'Creative Deliverable').toUpperCase().trim();
-}
-
-// Default luxury narrative text matching reference report
-const DEFAULT_NARRATIVE_TEXT = `We take immense pride in presenting the comprehensive visual deliverables and creative campaign progress executed across this billing cycle. Every assignment was strategically developed to elevate brand recall, reinforce market authority, and drive targeted consumer engagement across digital touchpoints.
-
-Our creative trajectory continues to prioritize strategic visual direction, coherent brand aesthetics, and maximum campaign resonance. Consistent aesthetics and high-fidelity typography selections across all creative formats have solidified an unmistakable and polished visual identity. Visual cohesion is paramount in capturing consumer mindshare, and this month's execution guarantees prominent standing against regional competition.
-
-Through strategic communication architecture, high-impact poster storytelling, and meticulously crafted promotional collateral, we maintained consistent brand visibility and premium market positioning. Every visual asset was engineered to resonate with core demographics, supporting measurable brand growth and sustained customer loyalty.
-
-Moving forward, our studio remains committed to introducing progressive creative assets, refined brand collateral, and forward-looking visual strategies that command lasting attention across every digital and retail medium.`;
+const {
+  DEFAULT_NARRATIVE_TEXT,
+  cleanStringKey,
+  extractApprovedDesignerDeliverables,
+  findMatchingClient,
+  formatReportMonth,
+  createBaseReport,
+  isMatchingReportForClientAndMonth,
+  appendTaskDeliverablesToReport,
+} = require('../utils/reportHelper');
 
 // GET /api/reports
 router.get('/', async (req, res) => {
@@ -230,15 +213,14 @@ router.delete('/:id', requireAdmin, async (req, res) => {
   }
 });
 
-// POST /api/reports/sync-tasks (Compile approved tasks into report)
+// POST /api/reports/sync-tasks (Compile designer-submitted & admin-approved tasks into per-client reports)
 router.post('/sync-tasks', requireAdmin, async (req, res) => {
   try {
     if (rejectIfNoMongoInServerless(res)) return;
 
-    const { clientName, reportMonth } = req.body;
-    if (!clientName) return res.status(400).json({ error: 'clientName required' });
-
-    const cKey = cleanStringKey(clientName);
+    const { clientName = '', reportMonth = '', syncAll = false } = req.body || {};
+    const filterBySingleClient = Boolean(clientName && clientName.trim() && !syncAll);
+    const filterClientKey = cleanStringKey(clientName);
 
     let allTasks = [];
     let allReports = [];
@@ -257,109 +239,149 @@ router.post('/sync-tasks', requireAdmin, async (req, res) => {
       allClients = db.clients || [];
     }
 
-    const tasks = allTasks.filter((t) => {
-      if (t.status !== 'completed') return false;
-      const tKey = cleanStringKey(t.client);
-      return tKey === cKey || tKey.includes(cKey) || cKey.includes(tKey);
-    });
+    // Build lookup of valid approved designer-submitted image URLs per taskId
+    const approvedByTaskId = new Map();
+    const eligibleTasks = [];
 
-    // Extract images from tasks
-    const newItemsByService = {};
-    tasks.forEach((t) => {
-      const serviceTitle = getStandardServiceName(t.serviceCategory, t.title);
-      if (!newItemsByService[serviceTitle]) newItemsByService[serviceTitle] = [];
+    allTasks.forEach((t) => {
+      const { files, approvedSubmission } = extractApprovedDesignerDeliverables(t);
+      if (files.length === 0 || !approvedSubmission) return;
 
-      const submissionFiles = t.submissions?.[0]?.files || [];
-      const referenceFiles = t.referenceFiles || [];
-      const allFiles = [...submissionFiles, ...referenceFiles];
+      approvedByTaskId.set(
+        t.id,
+        new Set(files.map((f) => f.url))
+      );
 
-      allFiles.forEach((f) => {
-        if (f.url && (f.category === 'image' || f.type?.includes('image') || /\.(png|jpg|jpeg|webp)$/i.test(f.url))) {
-          if (!newItemsByService[serviceTitle].some((it) => it.imageUrl === f.url)) {
-            newItemsByService[serviceTitle].push({
-              id: `item-${Date.now()}-${crypto.randomUUID().slice(0, 4)}`,
-              taskId: t.id,
-              title: t.title || serviceTitle,
-              imageUrl: f.url,
-              category: t.serviceCategory || serviceTitle,
-            });
-          }
+      if (filterBySingleClient) {
+        const clientObj = findMatchingClient(allClients, t.client);
+        const tClientName = (clientObj && clientObj.name) || t.client || '';
+        const tKey = cleanStringKey(tClientName);
+        const rawTKey = cleanStringKey(t.client);
+        if (tKey !== filterClientKey && rawTKey !== filterClientKey) {
+          return;
         }
+      }
+
+      eligibleTasks.push({ task: t, files, approvedSubmission });
+    });
+
+    // Clean out any stale task-linked items that are no longer approved designer deliverables
+    const touchedReports = new Set();
+    const pruneReportInvalidTaskItems = (report) => {
+      if (!report || !Array.isArray(report.sections)) return false;
+      let modified = false;
+      report.sections.forEach((sec) => {
+        if (!Array.isArray(sec.items)) return;
+        const beforeLen = sec.items.length;
+        sec.items = sec.items.filter((item) => {
+          if (!item || !item.taskId) return true; // Keep manually uploaded items
+          const validUrls = approvedByTaskId.get(item.taskId);
+          return Boolean(validUrls && validUrls.has(item.imageUrl));
+        });
+        if (sec.items.length !== beforeLen) modified = true;
       });
+      const beforeSecLen = report.sections.length;
+      report.sections = report.sections.filter((sec) => Array.isArray(sec.items) && sec.items.length > 0);
+      if (report.sections.length !== beforeSecLen) modified = true;
+      return modified;
+    };
+
+    allReports.forEach((r) => {
+      if (pruneReportInvalidTaskItems(r)) {
+        touchedReports.add(r);
+      }
     });
 
-    // Find or create report
-    let report = allReports.find((r) => {
-      const rKey = cleanStringKey(r.clientName);
-      return rKey === cKey || rKey.includes(cKey) || cKey.includes(rKey);
-    });
+    // Group eligible approved tasks by client & month, creating a separate report per client
+    const syncedReports = [];
+    for (const { task, files, approvedSubmission } of eligibleTasks) {
+      const rawClientName = (task.client || '').trim();
+      if (!rawClientName) continue;
 
-    const now = new Date();
-    const month = reportMonth || (report ? report.reportMonth : now.toLocaleString('en-US', { month: 'long', year: 'numeric' }));
+      const clientObj = findMatchingClient(allClients, rawClientName);
+      const canonicalClientName = (clientObj && clientObj.name) || rawClientName.toUpperCase();
+      const canonicalClientId = (clientObj && (clientObj.id || (clientObj._id ? String(clientObj._id) : ''))) || '';
+      const canonicalClientLogo = (clientObj && clientObj.logo) || '';
 
-    if (!report) {
-      const clientObj = allClients.find((c) => cleanStringKey(c.name) === cKey);
-      const baseReport = {
-        id: `rep-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
-        clientId: clientObj?.id || (clientObj?._id ? String(clientObj._id) : ''),
-        clientName: clientObj?.name || clientName.toUpperCase(),
-        clientLogo: clientObj?.logo || '',
-        reportMonth: month,
-        reportTitle: `${(clientObj?.name || clientName).toUpperCase()} MONTHLY REPORT`,
-        executiveSummaryTitle: `Social Media Report – ${month}`,
-        executiveSummaryText: DEFAULT_NARRATIVE_TEXT,
-        sections: [],
-        thankYouTitle: 'THANK YOU',
-        status: 'finalized',
-        theme: {
-          coverBackground: 'dark_gradient',
-          pageBackground: '#FAF7F2',
-          primaryColor: '#D60000',
-          textColor: '#1A1A1A',
-        },
-        createdAt: now.toISOString(),
-        updatedAt: now.toISOString(),
-      };
-      if (isMongoConnected()) {
-        report = new ClientReport(baseReport);
-      } else {
-        report = baseReport;
-        const db = getJsonDb();
-        if (!Array.isArray(db.reports)) db.reports = [];
-        db.reports.unshift(report);
+      const month =
+        (filterBySingleClient && reportMonth) ||
+        formatReportMonth(approvedSubmission.reviewedAt || approvedSubmission.submittedAt || new Date().toISOString());
+
+      let report = allReports.find((r) =>
+        isMatchingReportForClientAndMonth(r, {
+          clientId: canonicalClientId,
+          clientName: canonicalClientName,
+          reportMonth: month,
+        })
+      );
+
+      if (!report) {
+        const base = createBaseReport({
+          clientId: canonicalClientId,
+          clientName: canonicalClientName,
+          clientLogo: canonicalClientLogo,
+          reportMonth: month,
+        });
+        report = isMongoConnected() ? new ClientReport(base) : base;
+        allReports.unshift(report);
+        touchedReports.add(report);
+      }
+
+      if (canonicalClientLogo && !report.clientLogo) {
+        report.clientLogo = canonicalClientLogo;
+        touchedReports.add(report);
+      }
+      if (canonicalClientId && !report.clientId) {
+        report.clientId = canonicalClientId;
+        touchedReports.add(report);
+      }
+
+      if (appendTaskDeliverablesToReport(report, task, files, approvedSubmission)) {
+        touchedReports.add(report);
+      }
+      if (!syncedReports.includes(report)) {
+        syncedReports.push(report);
       }
     }
-
-    // Merge new items into report sections without duplicating service titles
-    if (!Array.isArray(report.sections)) report.sections = [];
-    Object.keys(newItemsByService).forEach((serviceTitle) => {
-      let existingSection = report.sections.find(
-        (s) => s.title.toUpperCase() === serviceTitle.toUpperCase()
-      );
-      if (existingSection) {
-        newItemsByService[serviceTitle].forEach((newItem) => {
-          if (!existingSection.items.some((it) => it.imageUrl === newItem.imageUrl)) {
-            existingSection.items.push(newItem);
-          }
-        });
-      } else {
-        report.sections.push({
-          id: `sec-${Date.now()}-${crypto.randomUUID().slice(0, 4)}`,
-          title: serviceTitle,
-          category: serviceTitle,
-          items: newItemsByService[serviceTitle],
-        });
-      }
-    });
 
     if (isMongoConnected()) {
-      await report.save();
+      for (const rep of touchedReports) {
+        await rep.save();
+      }
     } else {
-      report.updatedAt = new Date().toISOString();
-      saveJsonDb((db) => db);
+      const nowIso = new Date().toISOString();
+      touchedReports.forEach((rep) => {
+        rep.updatedAt = nowIso;
+      });
+      saveJsonDb((db) => {
+        db.reports = allReports;
+        return db;
+      });
     }
 
-    return res.json({ success: true, report });
+    const primaryReport =
+      syncedReports[0] ||
+      (filterBySingleClient
+        ? allReports.find((r) =>
+            isMatchingReportForClientAndMonth(r, {
+              clientName,
+              reportMonth,
+            })
+          )
+        : allReports[0]) ||
+      null;
+
+    return res.json({
+      success: true,
+      syncedCount: syncedReports.length,
+      taskCount: eligibleTasks.length,
+      report: primaryReport,
+      reports: syncedReports,
+      message:
+        eligibleTasks.length > 0
+          ? `Synced ${eligibleTasks.length} approved designer work(s) across ${syncedReports.length} client report(s).`
+          : 'No approved designer-submitted deliverables found to sync.',
+    });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to sync tasks: ' + err.message });
   }

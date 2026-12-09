@@ -74,6 +74,7 @@ export default function DesignerDashboard({
 
   // Submit Work / Revision Modal state (independent of detail modal to avoid stacking issues)
   const [submissionTask, setSubmissionTask] = useState<Task | null>(null);
+  const [submissionWorkCategory, setSubmissionWorkCategory] = useState('Poster Design');
   const [submissionWorkSummary, setSubmissionWorkSummary] = useState('');
   const [submissionDeliverableLink, setSubmissionDeliverableLink] = useState('');
   const [submissionNotes, setSubmissionNotes] = useState('');
@@ -433,6 +434,7 @@ export default function DesignerDashboard({
 
   const openSubmissionModal = (task: Task) => {
     setSubmissionTask(task);
+    setSubmissionWorkCategory(task.serviceCategory || task.category || 'Poster Design');
     setSubmissionWorkSummary('');
     setSubmissionDeliverableLink('');
     setSubmissionNotes('');
@@ -470,6 +472,7 @@ export default function DesignerDashboard({
         headers,
         credentials: 'include',
         body: JSON.stringify({
+          workCategory: submissionWorkCategory.trim(),
           workSummary: submissionWorkSummary.trim(),
           deliverableLink: submissionDeliverableLink.trim(),
           notes: submissionNotes.trim(),
@@ -1555,6 +1558,56 @@ export default function DesignerDashboard({
                       </div>
                     </div>
                   )}
+                </div>
+
+                {/* Work Category for Report Sectioning & Deliverable Summary */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs uppercase font-semibold text-[#FF4D00]">
+                    Work Category (Report Section)
+                  </label>
+                  <select
+                    value={submissionWorkCategory}
+                    onChange={(e) => setSubmissionWorkCategory(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                  >
+                    {[
+                      'Poster Design',
+                      'Carousel Design',
+                      'Social Media Post & Creatives',
+                      'Rate Sticker',
+                      'Menu Card Design',
+                      'Logo Design & Monogram',
+                      'Brand Identity & Guidelines',
+                      'Packaging & Label Design',
+                      'Brochure & Editorial Lookbook',
+                      'Website & UI Design',
+                      'Motion Graphics & Story Reel',
+                      '3D Modeling & Product Mockup',
+                    ].map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                    {submissionTask?.serviceCategory &&
+                      ![
+                        'Poster Design',
+                        'Carousel Design',
+                        'Social Media Post & Creatives',
+                        'Rate Sticker',
+                        'Menu Card Design',
+                        'Logo Design & Monogram',
+                        'Brand Identity & Guidelines',
+                        'Packaging & Label Design',
+                        'Brochure & Editorial Lookbook',
+                        'Website & UI Design',
+                        'Motion Graphics & Story Reel',
+                        '3D Modeling & Product Mockup',
+                      ].includes(submissionTask.serviceCategory) && (
+                        <option value={submissionTask.serviceCategory}>
+                          {submissionTask.serviceCategory}
+                        </option>
+                      )}
+                  </select>
                 </div>
 
                 {/* Work Details Summary & External Work Link */}

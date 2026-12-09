@@ -43,7 +43,10 @@ import { adminFetch } from '@/lib/adminApi';
 
 const STUDIO_SERVICES = [
   { name: 'Poster Design', defaultRate: 300, category: 'Poster Design' },
+  { name: 'Carousel Design', defaultRate: 500, category: 'Carousel Design' },
   { name: 'Social Media Post & Creatives', defaultRate: 300, category: 'Social Media' },
+  { name: 'Rate Sticker', defaultRate: 100, category: 'Rate Sticker' },
+  { name: 'Menu Card Design', defaultRate: 500, category: 'Menu Card' },
   { name: 'Logo Design & Monogram', defaultRate: 1500, category: 'Logo Design' },
   { name: 'Brand Identity & Guidelines', defaultRate: 3500, category: 'Branding' },
   { name: 'Packaging & Label Design', defaultRate: 2000, category: 'Packaging' },
@@ -64,6 +67,7 @@ interface AdminTasksProps {
   onPublishToPortfolio?: (task: Task) => void;
   initialOpenCreateModal?: boolean;
   preselectedDesignerId?: string | null;
+  preselectedClient?: Client | null;
   onResetModalTrigger?: () => void;
 }
 
@@ -77,6 +81,7 @@ export default function AdminTasks({
   onPublishToPortfolio,
   initialOpenCreateModal = false,
   preselectedDesignerId = null,
+  preselectedClient = null,
   onResetModalTrigger,
 }: AdminTasksProps) {
   const [search, setSearch] = useState('');
@@ -176,10 +181,10 @@ export default function AdminTasks({
   // Trigger open modal if requested via prop
   useEffect(() => {
     if (initialOpenCreateModal) {
-      openCreateModal(preselectedDesignerId);
+      openCreateModal(preselectedDesignerId, preselectedClient);
       if (onResetModalTrigger) onResetModalTrigger();
     }
-  }, [initialOpenCreateModal, preselectedDesignerId]);
+  }, [initialOpenCreateModal, preselectedDesignerId, preselectedClient]);
 
   // Filter tasks
   const filteredTasks = (tasks || []).filter((task) => {
@@ -276,21 +281,25 @@ export default function AdminTasks({
     }
   };
 
-  const openCreateModal = (preselectId?: string | null) => {
+  const openCreateModal = (preselectId?: string | null, preselectClient?: Client | null) => {
     setEditingTask(null);
+    const defaultService = 'Poster Design';
+    const matchedClientRate = preselectClient?.serviceRates?.find(
+      (sr) => sr.serviceName.toLowerCase() === defaultService.toLowerCase()
+    );
     setFormData({
       title: '',
-      client: '',
-      clientCompany: '',
-      clientPhone: '',
-      clientEmail: '',
-      clientAddress: '',
-      serviceCategory: 'Poster Design',
+      client: preselectClient?.name || '',
+      clientCompany: preselectClient?.company || '',
+      clientPhone: preselectClient?.phone || '',
+      clientEmail: preselectClient?.email || '',
+      clientAddress: preselectClient?.address || '',
+      serviceCategory: defaultService,
       brief: '',
       textContent: '',
       voiceBrief: null,
       deliverables: '',
-      rate: 300,
+      rate: matchedClientRate ? matchedClientRate.rate : 300,
       dimensions: '1080x1920 (9:16)',
       fileFormats: 'AI, PSD, PDF, High-Res PNG',
       priority: 'medium',
@@ -343,7 +352,12 @@ export default function AdminTasks({
       const matchedServiceRate = matchedClient?.serviceRates?.find(
         (sr) => sr.serviceName.toLowerCase() === formData.serviceCategory.toLowerCase()
       );
-      const effectiveRate = matchedServiceRate ? matchedServiceRate.rate : (formData.rate || 300);
+      const effectiveRate =
+        formData.rate !== undefined && formData.rate >= 0
+          ? Number(formData.rate)
+          : matchedServiceRate
+          ? matchedServiceRate.rate
+          : 300;
       const payload = {
         ...formData,
         rate: effectiveRate,
@@ -357,7 +371,11 @@ export default function AdminTasks({
         });
         const json = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(json.error || 'Failed to update task');
-        showToast('Task updated successfully!');
+        showToast(
+          !matchedClient
+            ? 'Task updated & new client details added to Clients & Rates!'
+            : 'Task updated successfully!'
+        );
       } else {
         const res = await adminFetch('/api/tasks', {
           method: 'POST',
@@ -366,10 +384,11 @@ export default function AdminTasks({
         });
         const json = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(json.error || 'Failed to create task');
+        const autoClientSuffix = !matchedClient ? ' Client details & rate added to Clients & Rates.' : '';
         showToast(
-          formData.assignedDesignerId
+          (formData.assignedDesignerId
             ? 'Task created and assigned to designer!'
-            : 'Task created and published to Available Works!'
+            : 'Task created and published to Available Works!') + autoClientSuffix
         );
       }
 
@@ -1281,34 +1300,41 @@ export default function AdminTasks({
                   <select
                     value={formData.serviceCategory}
                     onChange={(e) => {
-                      setFormData({
-                        ...formData,
-                        serviceCategory: e.target.value,
-                      });
+                      const nextCategory = e.target.value;
+                      const selectedService = availableServices.find((s) => s.name === nextCategory);
+                      setFormData((prev) => ({
+                        ...prev,
+                        serviceCategory: nextCategory,
+                        rate: selectedService ? selectedService.defaultRate : prev.rate,
+                      }));
                     }}
                     className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
                   >
                     {availableServices.map((s) => (
                       <option key={s.name} value={s.name}>
-                        {s.name}
+                        {s.name} (₹{s.defaultRate})
                       </option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              {/* Client / Brand Name Selection (Simplified: Only Client Name) */}
-              <div className="p-4 rounded-2xl bg-[#141414] border border-white/10 space-y-2">
+              {/* Client / Brand Name Selection & Auto-Record New Client Details */}
+              <div className="p-4 rounded-2xl bg-[#141414] border border-white/10 space-y-3">
                 <label className="block text-xs uppercase font-bold text-white flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5 text-[#FF4D00]" />
                     <span>Client / Brand Name *</span>
                   </span>
-                  {currentClient && (
+                  {currentClient ? (
                     <span className="text-[10px] text-emerald-400 font-mono font-medium">
                       ✓ Profile Linked ({currentClient.company || currentClient.name})
                     </span>
-                  )}
+                  ) : formData.client.trim() ? (
+                    <span className="text-[10px] text-[#FF4D00] font-mono font-medium">
+                      + New Client (Will auto-save to Clients & Rates)
+                    </span>
+                  ) : null}
                 </label>
 
                 <div className="flex flex-col sm:flex-row items-center gap-2">
@@ -1323,6 +1349,9 @@ export default function AdminTasks({
                         const matched = clients.find(
                           (c) => c.name.toLowerCase() === val.trim().toLowerCase()
                         );
+                        const matchedRate = matched?.serviceRates?.find(
+                          (sr) => sr.serviceName.toLowerCase() === formData.serviceCategory.toLowerCase()
+                        );
                         setFormData((prev) => ({
                           ...prev,
                           client: val,
@@ -1330,6 +1359,7 @@ export default function AdminTasks({
                           clientPhone: matched ? matched.phone || '' : prev.clientPhone,
                           clientEmail: matched ? matched.email || '' : prev.clientEmail,
                           clientAddress: matched ? matched.address || '' : prev.clientAddress,
+                          rate: matchedRate ? matchedRate.rate : prev.rate,
                         }));
                       }}
                       className="w-full px-4 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00]"
@@ -1342,6 +1372,9 @@ export default function AdminTasks({
                       onChange={(e) => {
                         const cl = clients.find((c) => c.name === e.target.value);
                         if (cl) {
+                          const matchedRate = cl.serviceRates?.find(
+                            (sr) => sr.serviceName.toLowerCase() === formData.serviceCategory.toLowerCase()
+                          );
                           setFormData((prev) => ({
                             ...prev,
                             client: cl.name,
@@ -1349,6 +1382,7 @@ export default function AdminTasks({
                             clientPhone: cl.phone || '',
                             clientEmail: cl.email || '',
                             clientAddress: cl.address || '',
+                            rate: matchedRate ? matchedRate.rate : prev.rate,
                           }));
                         }
                       }}
@@ -1361,6 +1395,78 @@ export default function AdminTasks({
                         </option>
                       ))}
                     </select>
+                  )}
+                </div>
+
+                {/* Service Rate & Optional New Client Details */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-white/5">
+                  <div className="space-y-1">
+                    <label className="block text-[10px] uppercase font-semibold text-[#A3A3A3]">
+                      Service Rate (INR ₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="50"
+                      value={formData.rate}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, rate: Math.max(0, Number(e.target.value) || 0) }))
+                      }
+                      className="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/10 text-xs text-emerald-400 font-mono font-bold focus:outline-none focus:border-[#FF4D00]"
+                    />
+                  </div>
+
+                  {!currentClient && (
+                    <>
+                      <div className="space-y-1">
+                        <label className="block text-[10px] uppercase font-semibold text-[#A3A3A3]">
+                          Company Name (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Business / Brand Entity"
+                          value={formData.clientCompany}
+                          onChange={(e) => setFormData((prev) => ({ ...prev, clientCompany: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00]"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="block text-[10px] uppercase font-semibold text-[#A3A3A3]">
+                          Client Phone (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="+91 ..."
+                          value={formData.clientPhone}
+                          onChange={(e) => setFormData((prev) => ({ ...prev, clientPhone: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00]"
+                        />
+                      </div>
+                      <div className="space-y-1 sm:col-span-1">
+                        <label className="block text-[10px] uppercase font-semibold text-[#A3A3A3]">
+                          Client Email (Optional)
+                        </label>
+                        <input
+                          type="email"
+                          placeholder="client@company.com"
+                          value={formData.clientEmail}
+                          onChange={(e) => setFormData((prev) => ({ ...prev, clientEmail: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00]"
+                        />
+                      </div>
+                      <div className="space-y-1 sm:col-span-2">
+                        <label className="block text-[10px] uppercase font-semibold text-[#A3A3A3]">
+                          Client Address (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Billing address"
+                          value={formData.clientAddress}
+                          onChange={(e) => setFormData((prev) => ({ ...prev, clientAddress: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00]"
+                        />
+                      </div>
+                    </>
                   )}
                 </div>
               </div>
