@@ -25,6 +25,7 @@ import {
   Building,
   FileBarChart,
   UploadCloud,
+  KeyRound,
 } from 'lucide-react';
 import { DatabaseSchema, Inquiry, Client } from '@/types';
 import { clearAdminToken, adminFetch } from '@/lib/adminApi';
@@ -216,6 +217,11 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
       id: 'product-uploads',
       label: 'Client Products',
       icon: UploadCloud,
+    },
+    {
+      id: 'client-logins',
+      label: 'Client ID & Password',
+      icon: KeyRound,
     },
     {
       id: 'clients',
@@ -530,7 +536,11 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
           )}
 
           {activeTab === 'product-uploads' && (
-            <AdminProductUploads showToast={showToast} />
+            <AdminProductUploads showToast={showToast} initialSubTab="products" />
+          )}
+
+          {activeTab === 'client-logins' && (
+            <AdminProductUploads showToast={showToast} initialSubTab="logins" />
           )}
 
           {activeTab === 'projects' && (

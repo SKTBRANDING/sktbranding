@@ -858,13 +858,17 @@ router.patch('/admin/users/:id', requireAdmin, async (req, res) => {
     }
 
     if (isMongoConnected()) {
-      const doc = await ProductPortalUser.findOneAndUpdate(
-        { id },
-        { $set: updates },
-        { new: true }
-      );
-      if (!doc) return res.status(404).json({ error: 'Account not found.' });
-      return res.json({ user: publicUser(doc) });
+      try {
+        const doc = await ProductPortalUser.findOneAndUpdate(
+          { id },
+          { $set: updates },
+          { new: true }
+        );
+        if (!doc) return res.status(404).json({ error: 'Account not found.' });
+        return res.json({ user: publicUser(doc) });
+      } catch (err) {
+        return sendMongoError(res, err);
+      }
     }
 
     const db = getJsonDb();

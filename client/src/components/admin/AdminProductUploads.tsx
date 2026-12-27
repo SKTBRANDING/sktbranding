@@ -19,6 +19,8 @@ import {
   Loader2,
   Phone,
   User,
+  RefreshCw,
+  AlertCircle,
 } from 'lucide-react';
 import { adminFetch } from '@/lib/adminApi';
 import {
@@ -36,6 +38,7 @@ import type {
 
 interface AdminProductUploadsProps {
   showToast: (message: string, type?: 'success' | 'error') => void;
+  initialSubTab?: 'products' | 'design' | 'logins';
 }
 
 const DEFAULT_CONFIG: ProductPortalConfig = {
@@ -75,8 +78,15 @@ function fmtDate(iso?: string) {
   }
 }
 
-export default function AdminProductUploads({ showToast }: AdminProductUploadsProps) {
-  const [subTab, setSubTab] = useState<'products' | 'design' | 'logins'>('products');
+export default function AdminProductUploads({
+  showToast,
+  initialSubTab = 'products',
+}: AdminProductUploadsProps) {
+  const [subTab, setSubTab] = useState<'products' | 'design' | 'logins'>(initialSubTab);
+
+  useEffect(() => {
+    setSubTab(initialSubTab);
+  }, [initialSubTab]);
 
   // Products state
   const [submissions, setSubmissions] = useState<ProductSubmission[]>([]);
@@ -112,6 +122,8 @@ export default function AdminProductUploads({ showToast }: AdminProductUploadsPr
 
   // Client Logins
   const [users, setUsers] = useState<ProductPortalUser[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [usersError, setUsersError] = useState('');
   const [newUserDisplay, setNewUserDisplay] = useState('');
   const [newUserId, setNewUserId] = useState('');
   const [newUserPw, setNewUserPw] = useState('');
@@ -121,7 +133,17 @@ export default function AdminProductUploads({ showToast }: AdminProductUploadsPr
   const [euUsername, setEuUsername] = useState('');
   const [euPassword, setEuPassword] = useState('');
   const [euActive, setEuActive] = useState(true);
+  const [savingUser, setSavingUser] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const generatePassword = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789@#';
+    let out = '';
+    for (let i = 0; i < 10; i++) {
+      out += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return out;
+  };
 
   const portalUrl =
     typeof window !== 'undefined'
@@ -156,11 +178,20 @@ export default function AdminProductUploads({ showToast }: AdminProductUploadsPr
   };
 
   const loadUsers = async () => {
+    setLoadingUsers(true);
+    setUsersError('');
     try {
       const res = await adminFetch('/api/product-portal/admin/users');
       const json = await res.json().catch(() => ({}));
-      if (res.ok && Array.isArray(json.users)) setUsers(json.users);
-    } catch {}
+      if (!res.ok) {
+        throw new Error(json.error || `Failed to load client logins (${res.status})`);
+      }
+      setUsers(Array.isArray(json.users) ? json.users : []);
+    } catch (err: any) {
+      setUsersError(err?.message || 'Unable to load client logins. Please check server connection.');
+    } finally {
+      setLoadingUsers(false);
+    }
   };
 
   useEffect(() => {
@@ -323,13 +354,15 @@ export default function AdminProductUploads({ showToast }: AdminProductUploadsPr
   const handleUpdateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingUser) return;
+    setSavingUser(true);
     try {
       const payload: Record<string, any> = {
         displayName: euDisplay.trim(),
         username: euUsername.trim(),
         active: euActive,
       };
-      if (euPassword.trim()) payload.password = euPassword;
+      const newPw = euPassword.trim();
+      if (newPw) payload.password = newPw;
       const res = await adminFetch(`/api/product-portal/admin/users/${editingUser.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -337,12 +370,22 @@ export default function AdminProductUploads({ showToast }: AdminProductUploadsPr
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || 'Failed to update login');
+      if (newPw) {
+        copyShareInfo(
+          `Product Upload Link: ${portalUrl}\nUser ID: ${json.user.username}\nPassword: ${newPw}`,
+          'updated-login'
+        );
+        showToast('User ID & Password updated and copied to clipboard!');
+      } else {
+        showToast('Client login updated!');
+      }
       setEditingUser(null);
       setEuPassword('');
-      showToast('Client login updated!');
       loadUsers();
     } catch (err: any) {
       showToast(err?.message || 'Update failed', 'error');
+    } finally {
+      setSavingUser(false);
     }
   };
 
@@ -409,6 +452,17 @@ export default function AdminProductUploads({ showToast }: AdminProductUploadsPr
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => {
+              setSubTab('logins');
+              loadUsers();
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer"
+          >
+            <KeyRound className="w-3.5 h-3.5 text-[#FF4D00]" />
+            Change Client ID &amp; PW
+          </button>
           <button
             type="button"
             onClick={() => copyShareInfo(portalUrl, 'portal-url')}
@@ -904,140 +958,189 @@ export default function AdminProductUploads({ showToast }: AdminProductUploadsPr
 
       {/* ================== SUB-TAB 3: CLIENT LOGINS ================== */}
       {subTab === 'logins' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 overflow-x-auto rounded-2xl border border-white/10 bg-[#0e0e0e]">
-            <table className="w-full min-w-[460px] text-left">
-              <thead>
-                <tr className="border-b border-white/[0.08] text-[10px] uppercase tracking-wider text-[#737373]">
-                  <th className="p-3.5">User ID</th>
-                  <th className="p-3.5">Status</th>
-                  <th className="p-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((u) => (
-                  <tr
-                    key={u.id}
-                    className="border-b border-white/[0.06] last:border-0"
-                  >
-                    <td className="p-3.5">
-                      <div className="text-sm font-bold text-white">{u.username}</div>
-                      <div className="text-[11px] text-[#888]">{u.displayName || 'Client Account'}</div>
-                    </td>
-                    <td className="p-3.5">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                          u.active
-                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
-                            : 'bg-white/10 text-[#999] border-white/15'
-                        }`}
-                      >
-                        {u.active ? 'Active' : 'Disabled'}
-                      </span>
-                    </td>
-                    <td className="p-3.5 text-right">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            copyShareInfo(
-                              `Product Upload Link: ${portalUrl}\nUser ID: ${u.username}`,
-                              u.id
-                            )
-                          }
-                          className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-white cursor-pointer"
-                          title="Copy upload link & User ID"
-                        >
-                          {copiedId === u.id ? 'Copied' : 'Copy'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingUser(u);
-                            setEuDisplay(u.displayName || '');
-                            setEuUsername(u.username);
-                            setEuPassword('');
-                            setEuActive(u.active !== false);
-                          }}
-                          className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-[#FF4D00] cursor-pointer"
-                        >
-                          Edit / PW
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteUser(u)}
-                          className="p-1.5 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 cursor-pointer"
-                          title="Delete account"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {users.length === 0 && (
-                  <tr>
-                    <td colSpan={3} className="p-8 text-center text-xs text-[#737373]">
-                      No client logins found yet. Create one on the right.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+        <div className="space-y-4">
+          {usersError && (
+            <div className="p-4 rounded-2xl bg-red-950/50 border border-red-500/40 text-red-200 text-xs flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0" />
+                <span>{usersError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={loadUsers}
+                className="px-3 py-1.5 rounded-lg bg-red-900/50 hover:bg-red-900/80 text-white font-bold cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          )}
 
-          <form
-            onSubmit={handleCreateUser}
-            className="lg:col-span-5 p-6 rounded-3xl bg-[#0e0e0e] border border-white/10 space-y-4"
-          >
-            <div>
-              <h3 className="text-base font-black text-white">Create Client Login</h3>
-              <p className="text-xs text-[#888]">
-                Give clients their own User ID &amp; Password to upload products at /product-upload.
-              </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-7 overflow-x-auto rounded-2xl border border-white/10 bg-[#0e0e0e]">
+              <div className="px-4 py-3 border-b border-white/[0.08] flex items-center justify-between">
+                <div className="text-xs font-bold text-white">
+                  Client Upload Accounts ({users.length})
+                </div>
+                <button
+                  type="button"
+                  onClick={loadUsers}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-[#D4D4D4] cursor-pointer"
+                >
+                  <RefreshCw className={`w-3 h-3 ${loadingUsers ? 'animate-spin' : ''}`} />
+                  Refresh
+                </button>
+              </div>
+              <table className="w-full min-w-[460px] text-left">
+                <thead>
+                  <tr className="border-b border-white/[0.08] text-[10px] uppercase tracking-wider text-[#737373]">
+                    <th className="p-3.5">User ID</th>
+                    <th className="p-3.5">Status</th>
+                    <th className="p-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loadingUsers && users.length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="p-8 text-center text-xs text-[#737373]">
+                        <Loader2 className="w-5 h-5 animate-spin text-[#FF4D00] mx-auto mb-2" />
+                        Loading client logins...
+                      </td>
+                    </tr>
+                  ) : (
+                    users.map((u) => (
+                      <tr
+                        key={u.id}
+                        className="border-b border-white/[0.06] last:border-0"
+                      >
+                        <td className="p-3.5">
+                          <div className="text-sm font-bold text-white">{u.username}</div>
+                          <div className="text-[11px] text-[#888]">{u.displayName || 'Client Account'}</div>
+                        </td>
+                        <td className="p-3.5">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                              u.active
+                                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                                : 'bg-white/10 text-[#999] border-white/15'
+                            }`}
+                          >
+                            {u.active ? 'Active' : 'Disabled'}
+                          </span>
+                        </td>
+                        <td className="p-3.5 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                copyShareInfo(
+                                  `Product Upload Link: ${portalUrl}\nUser ID: ${u.username}`,
+                                  u.id
+                                )
+                              }
+                              className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-white cursor-pointer"
+                              title="Copy upload link & User ID"
+                            >
+                              {copiedId === u.id ? 'Copied' : 'Copy Link'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingUser(u);
+                                setEuDisplay(u.displayName || '');
+                                setEuUsername(u.username);
+                                setEuPassword('');
+                                setEuActive(u.active !== false);
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-[#FF4D00]/15 hover:bg-[#FF4D00] border border-[#FF4D00]/40 text-[11px] font-bold text-[#FF4D00] hover:text-black transition-colors cursor-pointer"
+                            >
+                              Change ID &amp; Password
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteUser(u)}
+                              className="p-1.5 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 cursor-pointer"
+                              title="Delete account"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                  {!loadingUsers && users.length === 0 && (
+                    <tr>
+                      <td colSpan={3} className="p-8 text-center text-xs text-[#737373]">
+                        No client logins found yet. Create one on the right.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#D4D4D4]">Client / Label Name</label>
-              <input
-                type="text"
-                value={newUserDisplay}
-                onChange={(e) => setNewUserDisplay(e.target.value)}
-                placeholder="e.g., Baithulrasa Client"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050505] border border-white/15 text-sm text-white"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#D4D4D4]">User ID *</label>
-              <input
-                type="text"
-                required
-                minLength={3}
-                value={newUserId}
-                onChange={(e) => setNewUserId(e.target.value)}
-                placeholder="e.g., client2"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050505] border border-white/15 text-sm text-white"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#D4D4D4]">Password *</label>
-              <input
-                type="text"
-                required
-                minLength={6}
-                value={newUserPw}
-                onChange={(e) => setNewUserPw(e.target.value)}
-                placeholder="Minimum 6 characters"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050505] border border-white/15 text-sm text-white"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={creatingUser}
-              className="w-full py-3 rounded-xl bg-[#FF4D00] hover:bg-[#ff6624] text-black text-xs font-extrabold cursor-pointer disabled:opacity-60"
+
+            <form
+              onSubmit={handleCreateUser}
+              className="lg:col-span-5 p-6 rounded-3xl bg-[#0e0e0e] border border-white/10 space-y-4"
             >
-              {creatingUser ? 'Creating...' : 'Create Client User ID & Password'}
-            </button>
-          </form>
+              <div>
+                <h3 className="text-base font-black text-white">Create Client Login</h3>
+                <p className="text-xs text-[#888]">
+                  Give clients their own User ID &amp; Password to upload products at /product-upload.
+                </p>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#D4D4D4]">Client / Label Name</label>
+                <input
+                  type="text"
+                  value={newUserDisplay}
+                  onChange={(e) => setNewUserDisplay(e.target.value)}
+                  placeholder="e.g., Baithulrasa Client"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050505] border border-white/15 text-sm text-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#D4D4D4]">User ID *</label>
+                <input
+                  type="text"
+                  required
+                  minLength={3}
+                  value={newUserId}
+                  onChange={(e) => setNewUserId(e.target.value)}
+                  placeholder="e.g., client2"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050505] border border-white/15 text-sm text-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-[#D4D4D4]">Password *</label>
+                  <button
+                    type="button"
+                    onClick={() => setNewUserPw(generatePassword())}
+                    className="text-[11px] font-bold text-[#FF4D00] hover:underline cursor-pointer"
+                  >
+                    Generate Password
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  required
+                  minLength={6}
+                  value={newUserPw}
+                  onChange={(e) => setNewUserPw(e.target.value)}
+                  placeholder="Minimum 6 characters"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050505] border border-white/15 text-sm text-white"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={creatingUser}
+                className="w-full py-3 rounded-xl bg-[#FF4D00] hover:bg-[#ff6624] text-black text-xs font-extrabold cursor-pointer disabled:opacity-60"
+              >
+                {creatingUser ? 'Creating...' : 'Create Client User ID & Password'}
+              </button>
+            </form>
+          </div>
         </div>
       )}
 
@@ -1269,15 +1372,24 @@ export default function AdminProductUploads({ showToast }: AdminProductUploadsPr
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#D4D4D4]">
-                New Password <span className="text-[#737373] font-normal">(blank keeps current)</span>
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-[#D4D4D4]">
+                  New Password <span className="text-[#737373] font-normal">(blank keeps current)</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setEuPassword(generatePassword())}
+                  className="text-[11px] font-bold text-[#FF4D00] hover:underline cursor-pointer"
+                >
+                  Generate
+                </button>
+              </div>
               <input
                 type="text"
                 minLength={6}
                 value={euPassword}
                 onChange={(e) => setEuPassword(e.target.value)}
-                placeholder="Min 6 characters"
+                placeholder="Enter new password (min 6 chars)"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#050505] border border-white/15 text-sm text-white"
               />
             </div>
@@ -1300,9 +1412,10 @@ export default function AdminProductUploads({ showToast }: AdminProductUploadsPr
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-[#FF4D00] text-black text-xs font-extrabold cursor-pointer"
+                disabled={savingUser}
+                className="px-5 py-2 rounded-xl bg-[#FF4D00] text-black text-xs font-extrabold cursor-pointer disabled:opacity-60"
               >
-                Update Login
+                {savingUser ? 'Saving...' : 'Save ID & Password'}
               </button>
             </div>
           </form>
