@@ -466,18 +466,18 @@ export default function Portfolio({ projects }: PortfolioProps) {
             }`}
           />
 
-          {/* 3D Rotating Transparent Glass Cube — button physically lives INSIDE the 6 panes */}
+          {/* 3D Rotating Clear Outline Glass Cube — zero blur, zero white shade */}
           <div className="glass-cube-stage">
             <div className={`glass-cube ${boxHover ? 'cube-hover' : ''}`}>
               <div className="glass-face glass-back" />
-              <div className="glass-face glass-bottom" />
+              <div className={`glass-face glass-bottom ${activeButton ? 'has-item' : ''}`} />
               <div className="glass-face glass-left" />
               <div className="glass-face glass-right" />
 
-              {/* Center slot physically INSIDE the rotating 3D glass cube (counter-rotated to stay upright!) */}
+              {/* Center slot physically INSIDE the rotating 3D glass cube (sharp, unblurred!) */}
               <div className="glass-cube-inner">
                 {boxHover ? (
-                  <div className="btn-3d-red is-active w-[96px] h-[96px] sm:w-[112px] sm:h-[112px] rounded-full flex items-center justify-center text-center p-2.5 text-[11px] sm:text-xs font-extrabold text-white opacity-90">
+                  <div className="btn-3d-red is-active w-[96px] h-[96px] sm:w-[112px] sm:h-[112px] rounded-full flex items-center justify-center text-center p-2.5 text-[11px] sm:text-xs font-extrabold text-white">
                     <span className="relative z-10">Drop {draggingLabel}</span>
                   </div>
                 ) : activeButton ? (
@@ -498,7 +498,7 @@ export default function Portfolio({ projects }: PortfolioProps) {
                 )}
               </div>
 
-              {/* Front & Top glass panes rendered AFTER the button so they genuinely glaze in front of it */}
+              {/* Front & Top glass outline panes */}
               <div className="glass-face glass-front" />
               <div className="glass-face glass-top" />
             </div>
