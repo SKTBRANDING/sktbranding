@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUp, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Inbox, X } from 'lucide-react';
 import { Project } from '@/types';
 import { getMediaFallbackUrl, resolveMediaUrl } from '@/lib/apiBase';
 
@@ -151,32 +151,47 @@ function collectMedia(projects: Project[], key: WorkKey): MediaItem[] {
 }
 
 /**
- * Tactile Rounded Swipe-Up Button:
- * - Drag/swipe UP past 36px lifts the pill button and opens its category page.
- * - Tapping/clicking also opens its category page smoothly.
- * - Horizontal touch scrolling remains effortless (`touch-action: pan-x`).
+ * Draggable Rounded Pill Button:
+ * - Does NOT open page on tap/click!
+ * - Must be swiped/dragged and dropped into the Basket Box above to open its page.
  */
-function SwipeCategoryButton({
-  label,
-  selected,
-  compact,
-  buttonRef,
-  onOpen,
+function DraggablePillButton({
+  btn,
+  isActive,
+  basketRef,
+  onDragHover,
+  onDropInBasket,
+  onNudgeHint,
 }: {
-  label: string;
-  selected: boolean;
-  compact: boolean;
-  buttonRef?: React.Ref<HTMLButtonElement>;
-  onOpen: () => void;
+  btn: WorkButton;
+  isActive: boolean;
+  basketRef: React.RefObject<HTMLDivElement | null>;
+  onDragHover: (over: boolean, label: string | null) => void;
+  onDropInBasket: (key: WorkKey) => void;
+  onNudgeHint: () => void;
 }) {
-  const startRef = useRef<{ x: number; y: number } | null>(null);
+  const originRef = useRef<{ x: number; y: number } | null>(null);
   const movedRef = useRef(false);
-  const [dragY, setDragY] = useState(0);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
+  const [overBasket, setOverBasket] = useState(false);
+  const [nudging, setNudging] = useState(false);
+
+  const isPointInsideBasket = (clientX: number, clientY: number) => {
+    const el = basketRef.current;
+    if (!el) return false;
+    const rect = el.getBoundingClientRect();
+    const pad = 22; // generous drop tolerance
+    return (
+      clientX >= rect.left - pad &&
+      clientX <= rect.right + pad &&
+      clientY >= rect.top - pad &&
+      clientY <= rect.bottom + pad
+    );
+  };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (compact) return;
-    startRef.current = { x: e.clientX, y: e.clientY };
+    originRef.current = { x: e.clientX, y: e.clientY };
     movedRef.current = false;
     setDragging(true);
     try {
@@ -185,29 +200,29 @@ function SwipeCategoryButton({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (compact || !startRef.current) return;
-    const dx = e.clientX - startRef.current.x;
-    const dy = e.clientY - startRef.current.y;
-
-    // Only track upward drag when motion is mostly vertical
-    if (Math.abs(dy) > Math.abs(dx) && dy < 0) {
+    if (!originRef.current) return;
+    const dx = e.clientX - originRef.current.x;
+    const dy = e.clientY - originRef.current.y;
+    if (Math.hypot(dx, dy) > 6) {
       movedRef.current = true;
-      setDragY(Math.max(-96, dy));
-    } else if (Math.abs(dx) > 10) {
-      // Horizontal swipe to browse buttons — cancel vertical drag
-      startRef.current = null;
-      setDragY(0);
-      setDragging(false);
     }
+    setOffset({ x: dx, y: dy });
+
+    const inside = isPointInsideBasket(e.clientX, e.clientY);
+    setOverBasket(inside);
+    onDragHover(inside, btn.label);
   };
 
-  const finishDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (compact) return;
-    const finalY = dragY;
-    const didDrag = movedRef.current;
-    startRef.current = null;
+  const handlePointerEnd = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!originRef.current) return;
+    const didMove = movedRef.current;
+    const inside = didMove && isPointInsideBasket(e.clientX, e.clientY);
+
+    originRef.current = null;
     setDragging(false);
-    setDragY(0);
+    setOverBasket(false);
+    setOffset({ x: 0, y: 0 });
+    onDragHover(false, null);
 
     try {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) {
@@ -215,55 +230,45 @@ function SwipeCategoryButton({
       }
     } catch {}
 
-    // Swipe UP threshold opens the category page immediately
-    if (didDrag && finalY <= -36) {
-      onOpen();
+    if (inside) {
+      onDropInBasket(btn.key);
+    } else if (!didMove) {
+      // Tap/click does NOT open page — gently nudge pill upward to show it must be dragged to the basket!
+      setNudging(true);
+      onNudgeHint();
+      setTimeout(() => setNudging(false), 450);
     }
   };
 
-  const readyToOpen = dragY <= -36;
-
   return (
     <button
-      ref={buttonRef}
       type="button"
-      role="tab"
-      aria-selected={selected}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
-      onPointerUp={finishDrag}
-      onPointerCancel={finishDrag}
-      onClick={() => {
-        if (!movedRef.current) onOpen();
-        movedRef.current = false;
-      }}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
       style={{
-        transform: compact
-          ? undefined
-          : `translate3d(0, ${dragY}px, 0) scale(${readyToOpen ? 1.06 : 1})`,
+        transform: dragging
+          ? `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${overBasket ? 1.09 : 1.05})`
+          : nudging
+          ? 'translate3d(0, -14px, 0)'
+          : 'translate3d(0, 0, 0)',
         transition: dragging
           ? 'none'
-          : 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease',
-        touchAction: compact ? 'manipulation' : 'pan-x',
+          : 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease',
+        zIndex: dragging ? 60 : isActive ? 10 : 1,
+        touchAction: 'none',
+        position: 'relative',
       }}
-      className={`snap-start flex-shrink-0 inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-wide cursor-pointer whitespace-nowrap border select-none ${
-        compact
-          ? 'px-5 py-2.5 text-xs sm:text-sm'
-          : 'px-7 py-4 text-sm sm:text-base'
+      className={`flex-shrink-0 inline-flex items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold tracking-wide whitespace-nowrap border select-none ${
+        dragging ? 'cursor-grabbing' : 'cursor-grab'
       } ${
-        selected || readyToOpen
-          ? 'bg-gradient-to-r from-[#EF4444] via-[#DC2626] to-[#991B1B] text-white border-red-200/60 shadow-[0_0_28px_rgba(239,68,68,0.58)]'
-          : 'bg-[#3d050a]/80 text-white/95 border-red-300/25 hover:bg-gradient-to-r hover:from-[#dc2626] hover:to-[#7f1d1d] hover:border-red-200/55 shadow-[0_8px_24px_rgba(18,0,2,0.35)]'
+        dragging || isActive
+          ? 'bg-gradient-to-r from-[#EF4444] via-[#DC2626] to-[#991B1B] text-white border-red-200/70 shadow-[0_10px_32px_rgba(239,68,68,0.58)]'
+          : 'bg-[#3d050a]/85 text-white/95 border-red-300/25 hover:bg-gradient-to-r hover:from-[#dc2626] hover:to-[#7f1d1d] hover:border-red-200/55 shadow-[0_6px_20px_rgba(18,0,2,0.38)]'
       }`}
     >
-      <span>{label}</span>
-      {!compact && (
-        <ArrowUp
-          className={`w-4 h-4 transition-transform duration-200 ${
-            readyToOpen ? '-translate-y-1 text-white' : 'text-red-200/75'
-          }`}
-        />
-      )}
+      {btn.label}
     </button>
   );
 }
@@ -372,8 +377,12 @@ function SmartWorkVideo({ item }: { item: MediaItem }) {
 export default function Portfolio({ projects }: PortfolioProps) {
   const [activeKey, setActiveKey] = useState<WorkKey | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const activeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const [basketHover, setBasketHover] = useState(false);
+  const [draggingLabel, setDraggingLabel] = useState<string | null>(null);
+  const [hintFlash, setHintFlash] = useState(false);
+
+  const basketRef = useRef<HTMLDivElement | null>(null);
+  const galleryRef = useRef<HTMLDivElement | null>(null);
 
   const visibleButtons = useMemo(
     () =>
@@ -381,6 +390,11 @@ export default function Portfolio({ projects }: PortfolioProps) {
         (b) => collectMedia(projects, b.key).length > 0 || b.key !== 'carousels'
       ),
     [projects]
+  );
+
+  const activeButton = useMemo(
+    () => visibleButtons.find((b) => b.key === activeKey) || null,
+    [visibleButtons, activeKey]
   );
 
   const activeMedia = useMemo(
@@ -393,21 +407,21 @@ export default function Portfolio({ projects }: PortfolioProps) {
     [activeMedia]
   );
 
-  const handleSelect = (key: WorkKey) => {
+  const handleDropInBasket = (key: WorkKey) => {
     setActiveKey(key);
     setLightboxIndex(null);
-    requestAnimationFrame(() => {
-      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    setBasketHover(false);
+    setDraggingLabel(null);
+    setHintFlash(false);
+    setTimeout(() => {
+      galleryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
   };
 
-  useEffect(() => {
-    activeBtnRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      inline: 'center',
-      block: 'nearest',
-    });
-  }, [activeKey]);
+  const handleNudgeHint = () => {
+    setHintFlash(true);
+    setTimeout(() => setHintFlash(false), 1600);
+  };
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -436,70 +450,112 @@ export default function Portfolio({ projects }: PortfolioProps) {
   return (
     <section
       id="works"
-      ref={sectionRef}
-      className={`relative bg-transparent border-b border-red-300/15 transition-all duration-300 scroll-mt-16 ${
-        activeKey ? 'py-10 sm:py-14 min-h-[75vh]' : 'py-24 sm:py-32'
-      }`}
+      className="relative bg-transparent border-b border-red-300/15 py-20 sm:py-28 scroll-mt-16"
     >
-      {/* Subtle helper cue before any button is swiped up */}
-      {!activeKey && (
-        <div className="text-center mb-6 px-5">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.26em] text-red-200/75">
-            <ArrowUp className="w-3.5 h-3.5 animate-bounce" />
-            Swipe up or tap to open
-          </span>
-        </div>
-      )}
-
-      {/* Rounded Swipeable Buttons — swipe up to move to top & open that page */}
-      <div
-        className={
-          activeKey
-            ? 'sticky top-16 z-30 bg-[#46050a]/90 backdrop-blur-md border-y border-red-300/20 py-3 mb-8'
-            : 'max-w-5xl mx-auto px-5 sm:px-8'
-        }
-      >
+      <div className="max-w-5xl mx-auto px-5 sm:px-8 space-y-8">
+        {/* BASKET BOX — Drop Target (Swipe / Drag any rounded button into this box) */}
         <div
-          className={`flex items-center gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory ${
-            activeKey
-              ? 'max-w-7xl mx-auto px-4 sm:px-8 justify-start'
-              : 'justify-start sm:justify-center flex-nowrap sm:flex-wrap py-3'
+          ref={basketRef}
+          className={`relative mx-auto max-w-xl rounded-[2rem] border-2 border-dashed px-6 py-9 sm:py-11 flex flex-col items-center justify-center text-center transition-all duration-300 ${
+            basketHover
+              ? 'scale-[1.03] border-red-300 bg-gradient-to-br from-[#dc2626]/50 via-[#7f1d1d]/55 to-[#2b0306]/85 shadow-[0_0_50px_rgba(239,68,68,0.55)]'
+              : activeButton
+              ? 'border-red-300/45 bg-gradient-to-br from-[#7f1d1d]/35 to-[#240205]/80 shadow-[0_12px_40px_rgba(20,0,2,0.45)]'
+              : hintFlash
+              ? 'border-red-300 bg-[#5c080f]/60 shadow-[0_0_32px_rgba(239,68,68,0.45)]'
+              : 'border-red-300/30 bg-gradient-to-b from-[#3d050a]/55 to-[#1f0204]/75'
           }`}
-          role="tablist"
-          aria-label="Work Categories"
         >
-          {activeKey && (
-            <button
-              type="button"
-              onClick={() => {
-                setActiveKey(null);
-                setLightboxIndex(null);
-              }}
-              aria-label="Back to category buttons"
-              className="snap-start flex-shrink-0 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border border-red-200/25 cursor-pointer transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
+          {/* Decorative basket rim curves */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-2 inset-x-10 h-1.5 rounded-full bg-red-300/20"
+          />
 
+          {basketHover ? (
+            <div className="space-y-1.5">
+              <div className="text-sm sm:text-base font-bold text-white">
+                Release to open {draggingLabel}
+              </div>
+              <div className="text-[11px] font-mono uppercase tracking-widest text-red-100/80">
+                Drop into basket
+              </div>
+            </div>
+          ) : activeButton ? (
+            <div className="flex flex-col items-center gap-3">
+              <span className="text-[10px] font-mono uppercase tracking-[0.26em] text-red-200/75">
+                Inside Basket
+              </span>
+              <div className="inline-flex items-center gap-2.5 pl-6 pr-2.5 py-2 rounded-full bg-gradient-to-r from-[#EF4444] via-[#DC2626] to-[#991B1B] text-white font-bold text-sm sm:text-base shadow-[0_0_24px_rgba(239,68,68,0.45)] border border-red-200/40">
+                <span>{activeButton.label}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveKey(null);
+                    setLightboxIndex(null);
+                  }}
+                  aria-label="Remove from basket"
+                  className="w-7 h-7 rounded-full bg-black/25 hover:bg-black/45 text-white flex items-center justify-center cursor-pointer transition-colors"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <span className="text-[11px] text-red-100/65">
+                Swipe another rounded button into this box to switch
+              </span>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              <div className="w-12 h-12 rounded-2xl bg-red-500/15 border border-red-300/25 flex items-center justify-center mx-auto text-red-200">
+                <Inbox className="w-6 h-6" />
+              </div>
+              <div
+                className={`text-sm sm:text-base font-bold transition-colors ${
+                  hintFlash ? 'text-white' : 'text-red-50'
+                }`}
+              >
+                {hintFlash
+                  ? 'Swipe & drop a button into this box ↑'
+                  : 'Swipe a button into this basket box'}
+              </div>
+              <div className="text-[11px] text-red-200/65">
+                Only works when dropped inside — tapping won’t open
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Rounded Draggable Category Buttons */}
+        <div
+          className="flex flex-wrap items-center justify-center gap-3 pt-2 overflow-visible"
+          role="list"
+          aria-label="Draggable Work Category Buttons"
+        >
           {visibleButtons.map((btn) => (
-            <SwipeCategoryButton
+            <DraggablePillButton
               key={btn.key}
-              label={btn.label}
-              selected={activeKey === btn.key}
-              compact={Boolean(activeKey)}
-              buttonRef={activeKey === btn.key ? activeBtnRef : undefined}
-              onOpen={() => handleSelect(btn.key)}
+              btn={btn}
+              isActive={activeKey === btn.key}
+              basketRef={basketRef}
+              onDragHover={(over, label) => {
+                setBasketHover(over);
+                setDraggingLabel(label);
+              }}
+              onDropInBasket={handleDropInBasket}
+              onNudgeHint={handleNudgeHint}
             />
           ))}
         </div>
       </div>
 
-      {/* Category Page — ONLY designs images/videos at their EXACT natural uploaded size */}
+      {/* Category Page — ONLY shown when a rounded button is dropped into the Basket Box */}
       {activeKey && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div
+          ref={galleryRef}
+          className="max-w-7xl mx-auto px-4 sm:px-8 pt-14 scroll-mt-20"
+        >
           {activeMedia.length === 0 ? (
-            <p className="text-center py-20 text-sm text-red-100/70">
+            <p className="text-center py-16 text-sm text-red-100/70">
               No designs uploaded in this category yet.
             </p>
           ) : (
