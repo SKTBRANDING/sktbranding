@@ -30,7 +30,7 @@ function ProjectCardImage({ src, alt }: { src: string; alt: string }) {
   }, [resolvedSrc]);
 
   return (
-    <div className="relative w-full h-full bg-[#0a0a0a]">
+    <div className="relative w-full h-full bg-[#240306]">
       {/* Luxury shimmer placeholder while image loads */}
       {!isLoaded && !hasError && (
         <div className="absolute inset-0 bg-gradient-to-r from-white/[0.02] via-white/[0.08] to-white/[0.02] animate-pulse" />
@@ -104,8 +104,8 @@ export default function Portfolio({ projects }: PortfolioProps) {
                 onClick={() => setActiveCategory(category)}
                 className={`whitespace-nowrap px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#DC2626] ${
                   isActive
-                    ? 'bg-[#DC2626] text-white shadow-[0_0_20px_rgba(220, 38, 38,0.4)]'
-                    : 'bg-[#141414] text-[#A3A3A3] hover:text-white hover:bg-[#1a1a1a] border border-white/5'
+                    ? 'bg-gradient-to-r from-[#EF4444] via-[#DC2626] to-[#991B1B] text-white shadow-[0_0_24px_rgba(239,68,68,0.45)]'
+                    : 'bg-[#3b0509]/80 text-[#E7C9CC] hover:text-white hover:bg-[#59080f] border border-red-300/15'
                 }`}
               >
                 {category}

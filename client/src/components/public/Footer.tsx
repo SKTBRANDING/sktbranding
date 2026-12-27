@@ -19,7 +19,7 @@ export default function Footer({ settings }: FooterProps) {
   const social = settings?.socialLinks || {};
 
   return (
-    <footer className="bg-black/60 border-t border-white/[0.08] text-[#B8B0B1] text-xs pt-16 pb-12">
+    <footer className="bg-gradient-to-b from-[#200205]/90 to-[#110102] border-t border-red-300/15 text-[#E7C9CC] text-xs pt-16 pb-12">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
         {/* Top Footer Row */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start justify-between">

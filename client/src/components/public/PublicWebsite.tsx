@@ -27,7 +27,7 @@ export default function PublicWebsite({ initialData }: PublicWebsiteProps) {
   const publishedTestimonials = (initialData.testimonials || []).filter((t) => t.published);
 
   return (
-    <main className="min-h-screen bg-transparent text-[#F5F5F5] flex flex-col selection:bg-[#DC2626] selection:text-white overflow-x-clip">
+    <main className="public-red-theme min-h-screen text-white flex flex-col selection:bg-[#DC2626] selection:text-white overflow-x-clip">
       {/* 1. Minimal Transparent Navigation */}
       <Navbar settings={initialData.settings} />
 

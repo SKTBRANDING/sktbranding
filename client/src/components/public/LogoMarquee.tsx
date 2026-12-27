@@ -69,13 +69,13 @@ export default function LogoMarquee({
         {/* Left gradient fade mask */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 bottom-0 w-20 sm:w-36 bg-gradient-to-r from-[#090203] to-transparent z-10"
+          className="pointer-events-none absolute left-0 top-0 bottom-0 w-20 sm:w-36 bg-gradient-to-r from-[#7d0d15] to-transparent z-10"
         />
 
         {/* Right gradient fade mask */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 top-0 bottom-0 w-20 sm:w-36 bg-gradient-to-l from-[#090203] to-transparent z-10"
+          className="pointer-events-none absolute right-0 top-0 bottom-0 w-20 sm:w-36 bg-gradient-to-l from-[#7d0d15] to-transparent z-10"
         />
 
         {/* Marquee Wrapper: moves smoothly to the right */}
@@ -98,7 +98,7 @@ function LogoCard({ item }: { item: BrandLogo }) {
   }, [resolvedImage]);
 
   return (
-    <div className="flex-shrink-0 mx-4 sm:mx-6 px-6 sm:px-8 py-3.5 rounded-2xl bg-[#0D0D0D]/60 border border-white/[0.05] hover:border-[#DC2626]/40 hover:bg-[#141414] transition-all duration-300 flex items-center justify-center min-w-[180px] sm:min-w-[210px] h-16 group shadow-sm hover:shadow-[0_0_20px_rgba(220, 38, 38,0.18)]">
+    <div className="flex-shrink-0 mx-4 sm:mx-6 px-6 sm:px-8 py-3.5 rounded-2xl bg-[#3d0509]/70 border border-red-300/15 hover:border-red-400/50 hover:bg-[#5b0910]/85 transition-all duration-300 flex items-center justify-center min-w-[180px] sm:min-w-[210px] h-16 group shadow-sm hover:shadow-[0_0_24px_rgba(239,68,68,0.28)]">
       {!imageError && resolvedImage ? (
         <img
           src={resolvedImage}

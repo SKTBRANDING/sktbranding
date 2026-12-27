@@ -34,7 +34,7 @@ export default function Navbar({ settings }: NavbarProps) {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-[#050505]/85 backdrop-blur-md border-b border-white/[0.08] py-3.5 shadow-2xl'
+          ? 'bg-[#360408]/88 backdrop-blur-md border-b border-red-300/15 py-3.5 shadow-[0_8px_32px_rgba(25,0,3,0.55)]'
           : 'bg-transparent py-5 border-b border-transparent'
       }`}
     >

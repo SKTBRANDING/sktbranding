@@ -363,7 +363,7 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
       className="relative w-full h-[100dvh] min-h-[540px] overflow-hidden select-none"
       style={{
         background:
-          'radial-gradient(circle at 50% 42%, #5a0707 0%, #1d0202 56%, #040000 100%)',
+          'radial-gradient(circle at 50% 40%, #b91c1c 0%, #6f0d14 48%, #260306 100%)',
       }}
     >
       {/* Instant LCP poster image — shows frame 0 on first paint before JS/canvas hydrates */}
@@ -414,14 +414,14 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
         }}
       />
 
-      {/* Soft bottom scrim active only during headline reveal */}
+      {/* Soft deep-red bottom scrim active only during headline reveal */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[56vh]"
         style={{
           opacity: revealT,
           background:
-            'linear-gradient(to top, rgba(5,5,5,0.96) 0%, rgba(12,2,2,0.72) 48%, transparent 100%)',
+            'linear-gradient(to top, rgba(125,13,21,0.96) 0%, rgba(74,6,11,0.72) 50%, transparent 100%)',
         }}
       />
 
