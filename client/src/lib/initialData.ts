@@ -325,7 +325,7 @@ export const initialData: DatabaseSchema = {
       "primaryButtonLink": "#works",
       "secondaryButtonText": "Start a Project",
       "secondaryButtonLink": "#contact",
-      "heroImage": "/uploads/8ece68bf-f0ab-4317-8210-593a7bf538a6.png",
+      "heroImage": "/uploads/8ece68bf-f0ab-4317-8210-593a7bf538a6.webp",
       "stats": [
         {
           "id": "stat-1",

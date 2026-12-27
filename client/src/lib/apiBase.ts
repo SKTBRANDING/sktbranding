@@ -25,29 +25,28 @@ export const API_ORIGIN =
     : '';
 
 /**
- * Resolves relative `/uploads/...` media paths against the backend API origin
- * so images uploaded in Admin display properly on the public site and admin panel.
- * Leaves absolute URLs, `data:`, `blob:`, and static frontend paths (`/logos/...`) unchanged.
+ * Returns the primary URL to load a media asset from.
+ * Relative `/uploads/...` paths are served directly from Vercel CDN (`client/public/uploads/`)
+ * first for instant load speed; use `getMediaFallbackUrl` on `<img>` error to fall back to `API_ORIGIN`.
  */
 export function resolveMediaUrl(url?: string | null): string {
   if (!url) return '';
   const s = String(url).trim();
   if (!s) return '';
-  if (
-    s.startsWith('http://') ||
-    s.startsWith('https://') ||
-    s.startsWith('data:') ||
-    s.startsWith('blob:')
-  ) {
-    return s;
-  }
-  if (s.startsWith('/uploads/') && API_ORIGIN) {
-    return `${API_ORIGIN}${s}`;
-  }
-  if (s.startsWith('uploads/') && API_ORIGIN) {
-    return `${API_ORIGIN}/${s}`;
-  }
   return s;
+}
+
+/**
+ * Fallback media URL on the backend server origin if a newly uploaded `/uploads/...`
+ * file is not yet bundled inside the frontend static CDN.
+ */
+export function getMediaFallbackUrl(url?: string | null): string {
+  if (!url) return '';
+  const s = String(url).trim();
+  if (!s || !API_ORIGIN) return '';
+  if (s.startsWith('/uploads/')) return `${API_ORIGIN}${s}`;
+  if (s.startsWith('uploads/')) return `${API_ORIGIN}/${s}`;
+  return '';
 }
 
 /**

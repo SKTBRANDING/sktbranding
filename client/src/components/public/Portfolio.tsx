@@ -1,229 +1,475 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { ArrowUpRight, Sparkles, Play, Smartphone } from 'lucide-react';
-import { Project, ProjectCategory } from '@/types';
-import { resolveMediaUrl } from '@/lib/apiBase';
-import ProjectModal from './ProjectModal';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Project } from '@/types';
+import { getMediaFallbackUrl, resolveMediaUrl } from '@/lib/apiBase';
 
 interface PortfolioProps {
   projects: Project[];
 }
 
-const CATEGORIES: ProjectCategory[] = [
-  'All',
-  'Branding',
-  'Logo Design',
-  'Social Media',
-  'Packaging',
-  'Web Design',
+type WorkKey =
+  | 'social'
+  | 'logos'
+  | 'videos'
+  | 'branding'
+  | 'packaging'
+  | 'web'
+  | 'carousels';
+
+interface WorkButton {
+  key: WorkKey;
+  label: string;
+}
+
+const WORK_BUTTONS: WorkButton[] = [
+  { key: 'social', label: 'Social Media Posters' },
+  { key: 'logos', label: 'Logos' },
+  { key: 'videos', label: 'Videos' },
+  { key: 'branding', label: 'Branding' },
+  { key: 'packaging', label: 'Packaging Design' },
+  { key: 'web', label: 'Website Designing' },
+  { key: 'carousels', label: 'Carousels' },
 ];
 
-function ProjectCardImage({ src, alt }: { src: string; alt: string }) {
-  const resolvedSrc = resolveMediaUrl(src);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [hasError, setHasError] = useState(false);
+interface MediaItem {
+  id: string;
+  url: string;
+  alt: string;
+  type: 'image' | 'video' | 'embed';
+  poster?: string;
+}
+
+function isVideoUrl(url?: string): boolean {
+  if (!url) return false;
+  const clean = url.split('?')[0].toLowerCase();
+  return /\.(mp4|webm|mov|m4v|mkv|ogg)$/i.test(clean);
+}
+
+function getEmbedUrl(url?: string): string | null {
+  if (!url) return null;
+  const ytMatch = url.match(
+    /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/i
+  );
+  if (ytMatch?.[1]) return `https://www.youtube.com/embed/${ytMatch[1]}`;
+  const vimeoMatch = url.match(/(?:vimeo\.com\/)(\d+)/i);
+  if (vimeoMatch?.[1]) return `https://player.vimeo.com/video/${vimeoMatch[1]}`;
+  return null;
+}
+
+function matchCategory(project: Project, key: WorkKey): boolean {
+  const cat = String(project.category || '').toLowerCase();
+  const title = String(project.title || '').toLowerCase();
+  const gallery = Array.isArray(project.galleryImages) ? project.galleryImages : [];
+
+  switch (key) {
+    case 'social':
+      return cat.includes('social');
+    case 'logos':
+      return cat.includes('logo');
+    case 'videos':
+      return Boolean(project.videoUrl) || gallery.some((u) => isVideoUrl(u));
+    case 'branding':
+      return cat.includes('branding');
+    case 'packaging':
+      return cat.includes('packaging');
+    case 'web':
+      return cat.includes('web');
+    case 'carousels':
+      return (
+        cat.includes('carousel') ||
+        title.includes('carousel') ||
+        gallery.length >= 2
+      );
+    default:
+      return false;
+  }
+}
+
+function collectMedia(projects: Project[], key: WorkKey): MediaItem[] {
+  const seen = new Set<string>();
+  const out: MediaItem[] = [];
+
+  const pushUnique = (item: MediaItem) => {
+    if (!item.url || seen.has(item.url)) return;
+    seen.add(item.url);
+    out.push(item);
+  };
+
+  for (const p of projects) {
+    if (!matchCategory(p, key)) continue;
+
+    if (key === 'videos') {
+      if (p.videoUrl) {
+        const embed = getEmbedUrl(p.videoUrl);
+        pushUnique({
+          id: `${p.id}-vid`,
+          url: embed || p.videoUrl,
+          alt: p.title,
+          type: embed ? 'embed' : 'video',
+          poster: p.coverImage,
+        });
+      }
+      for (let i = 0; i < (p.galleryImages || []).length; i++) {
+        const g = p.galleryImages[i];
+        if (isVideoUrl(g)) {
+          pushUnique({
+            id: `${p.id}-gvid-${i}`,
+            url: g,
+            alt: p.title,
+            type: 'video',
+            poster: p.coverImage,
+          });
+        }
+      }
+      continue;
+    }
+
+    // Images only for non-video categories — preserve natural uploaded dimensions!
+    if (p.coverImage && !isVideoUrl(p.coverImage)) {
+      pushUnique({
+        id: `${p.id}-cover`,
+        url: p.coverImage,
+        alt: p.imageAlt || p.title,
+        type: 'image',
+      });
+    }
+    for (let i = 0; i < (p.galleryImages || []).length; i++) {
+      const g = p.galleryImages[i];
+      if (g && !isVideoUrl(g)) {
+        pushUnique({
+          id: `${p.id}-g-${i}`,
+          url: g,
+          alt: `${p.title} ${i + 1}`,
+          type: 'image',
+        });
+      }
+    }
+  }
+
+  return out;
+}
+
+function SmartWorkImage({
+  src,
+  alt,
+  onClick,
+  eager = false,
+}: {
+  src: string;
+  alt: string;
+  onClick: () => void;
+  eager?: boolean;
+}) {
+  const primary = resolveMediaUrl(src);
+  const fallback = getMediaFallbackUrl(src);
+  const [currentSrc, setCurrentSrc] = useState(primary);
+  const [triedFallback, setTriedFallback] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    setIsLoaded(false);
-    setHasError(false);
-  }, [resolvedSrc]);
+    setCurrentSrc(primary);
+    setTriedFallback(false);
+    setFailed(false);
+    setLoaded(false);
+  }, [primary]);
+
+  if (failed || !currentSrc) return null;
 
   return (
-    <div className="relative w-full h-full bg-[#240306]">
-      {/* Luxury shimmer placeholder while image loads */}
-      {!isLoaded && !hasError && (
-        <div className="absolute inset-0 bg-gradient-to-r from-white/[0.02] via-white/[0.08] to-white/[0.02] animate-pulse" />
-      )}
+    <button
+      type="button"
+      onClick={onClick}
+      className="block w-full break-inside-avoid overflow-hidden rounded-2xl bg-[#2a0407]/40 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 transition-transform duration-300 hover:scale-[1.015]"
+      aria-label={`View ${alt}`}
+    >
+      <img
+        src={currentSrc}
+        alt={alt}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        onLoad={() => setLoaded(true)}
+        onError={() => {
+          if (!triedFallback && fallback && fallback !== currentSrc) {
+            setTriedFallback(true);
+            setCurrentSrc(fallback);
+          } else {
+            setFailed(true);
+          }
+        }}
+        className={`w-full h-auto block transition-opacity duration-300 ${
+          loaded ? 'opacity-100' : 'opacity-40'
+        }`}
+      />
+    </button>
+  );
+}
 
-      {hasError || !resolvedSrc ? (
-        <div className="w-full h-full flex flex-col items-center justify-center bg-[#101010] p-4 text-center">
-          <Sparkles className="w-5 h-5 text-[#DC2626]/50 mb-1" />
-          <span className="text-[10px] font-mono text-[#737373] line-clamp-1">{alt}</span>
-        </div>
-      ) : (
-        <img
-          src={resolvedSrc}
-          alt={alt}
-          loading="lazy"
-          decoding="async"
-          onLoad={() => setIsLoaded(true)}
-          onError={() => setHasError(true)}
-          className={`w-full h-full object-cover object-center filter brightness-95 contrast-105 group-hover:scale-105 transition-all duration-700 ease-out ${
-            isLoaded ? 'opacity-100' : 'opacity-0'
-          }`}
+function SmartWorkVideo({ item }: { item: MediaItem }) {
+  const primary = resolveMediaUrl(item.url);
+  const fallback = getMediaFallbackUrl(item.url);
+  const [currentSrc, setCurrentSrc] = useState(primary);
+  const [triedFallback, setTriedFallback] = useState(false);
+
+  useEffect(() => {
+    setCurrentSrc(primary);
+    setTriedFallback(false);
+  }, [primary]);
+
+  if (item.type === 'embed') {
+    return (
+      <div className="w-full break-inside-avoid overflow-hidden rounded-2xl bg-black aspect-video">
+        <iframe
+          src={currentSrc}
+          title={item.alt}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          className="w-full h-full border-0"
         />
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full break-inside-avoid overflow-hidden rounded-2xl bg-black">
+      <video
+        src={currentSrc}
+        poster={item.poster ? resolveMediaUrl(item.poster) : undefined}
+        controls
+        playsInline
+        preload="metadata"
+        onError={() => {
+          if (!triedFallback && fallback && fallback !== currentSrc) {
+            setTriedFallback(true);
+            setCurrentSrc(fallback);
+          }
+        }}
+        className="w-full h-auto block"
+      />
     </div>
   );
 }
 
 export default function Portfolio({ projects }: PortfolioProps) {
-  const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [activeKey, setActiveKey] = useState<WorkKey | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const activeBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  // Filter projects based on selected category tab
-  const filteredProjects = useMemo(() => {
-    if (activeCategory === 'All') return projects;
-    return projects.filter((p) => p.category === activeCategory);
-  }, [projects, activeCategory]);
+  const visibleButtons = useMemo(
+    () =>
+      WORK_BUTTONS.filter(
+        (b) => collectMedia(projects, b.key).length > 0 || b.key !== 'carousels'
+      ),
+    [projects]
+  );
+
+  const activeMedia = useMemo(
+    () => (activeKey ? collectMedia(projects, activeKey) : []),
+    [projects, activeKey]
+  );
+
+  const imageOnlyMedia = useMemo(
+    () => activeMedia.filter((m) => m.type === 'image'),
+    [activeMedia]
+  );
+
+  const handleSelect = (key: WorkKey) => {
+    setActiveKey(key);
+    setLightboxIndex(null);
+    // Smoothly bring the swipe buttons bar to the top when opening a work page
+    requestAnimationFrame(() => {
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
+  // Auto-scroll selected pill into view inside the horizontal swipe bar
+  useEffect(() => {
+    activeBtnRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
+  }, [activeKey]);
+
+  // Keyboard navigation in lightbox
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIndex(null);
+      if (e.key === 'ArrowRight') {
+        setLightboxIndex((i) => (i === null ? null : (i + 1) % imageOnlyMedia.length));
+      }
+      if (e.key === 'ArrowLeft') {
+        setLightboxIndex((i) =>
+          i === null ? null : (i - 1 + imageOnlyMedia.length) % imageOnlyMedia.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [lightboxIndex, imageOnlyMedia.length]);
+
+  const currentLightboxItem =
+    lightboxIndex !== null ? imageOnlyMedia[lightboxIndex] : null;
 
   return (
-    <section id="works" className="py-28 bg-transparent relative border-b border-white/[0.06]">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#141414] border border-white/10 text-xs font-semibold text-[#DC2626] uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Selected Portfolio</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#F5F5F5]">
-              Featured <span className="font-bold text-white orange-gradient-text">Creations.</span>
-            </h2>
-            <p className="text-base text-[#A3A3A3] max-w-lg">
-              Explore bespoke brand identities, tactile packaging, and dynamic digital systems crafted with obsessive attention to detail.
-            </p>
-          </div>
+    <section
+      id="works"
+      ref={sectionRef}
+      className={`relative bg-transparent border-b border-red-300/15 transition-all duration-300 scroll-mt-16 ${
+        activeKey ? 'py-10 sm:py-14 min-h-[70vh]' : 'py-24 sm:py-32'
+      }`}
+    >
+      {/* Rounded Swipeable Buttons — centered minimally at first, smoothly pinned to TOP when a button is tapped */}
+      <div
+        className={
+          activeKey
+            ? 'sticky top-16 z-30 bg-[#46050a]/88 backdrop-blur-md border-y border-red-300/15 py-3 mb-8'
+            : 'max-w-5xl mx-auto px-5 sm:px-8'
+        }
+      >
+        <div
+          className={`flex items-center gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory ${
+            activeKey ? 'max-w-7xl mx-auto px-4 sm:px-8 justify-start' : 'justify-start sm:justify-center flex-nowrap sm:flex-wrap pb-2'
+          }`}
+          role="tablist"
+          aria-label="Work Categories"
+        >
+          {activeKey && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveKey(null);
+                setLightboxIndex(null);
+              }}
+              aria-label="Close category"
+              className="snap-start flex-shrink-0 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border border-red-200/20 cursor-pointer transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
 
-          <div className="text-xs text-[#737373] hidden md:block">
-            Showing <strong className="text-white font-medium">{filteredProjects.length}</strong> works
-          </div>
-        </div>
-
-        {/* Filter Navigation Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-10 no-scrollbar" role="tablist">
-          {CATEGORIES.map((category) => {
-            const isActive = activeCategory === category;
+          {visibleButtons.map((btn) => {
+            const isSelected = activeKey === btn.key;
             return (
               <button
-                key={category}
+                key={btn.key}
+                ref={isSelected ? activeBtnRef : null}
                 type="button"
                 role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveCategory(category)}
-                className={`whitespace-nowrap px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#DC2626] ${
-                  isActive
-                    ? 'bg-gradient-to-r from-[#EF4444] via-[#DC2626] to-[#991B1B] text-white shadow-[0_0_24px_rgba(239,68,68,0.45)]'
-                    : 'bg-[#3b0509]/80 text-[#E7C9CC] hover:text-white hover:bg-[#59080f] border border-red-300/15'
+                aria-selected={isSelected}
+                onClick={() => handleSelect(btn.key)}
+                className={`snap-start flex-shrink-0 rounded-full font-semibold tracking-wide transition-all duration-300 cursor-pointer whitespace-nowrap border ${
+                  activeKey ? 'px-5 py-2.5 text-xs sm:text-sm' : 'px-7 py-4 text-sm sm:text-base'
+                } ${
+                  isSelected
+                    ? 'bg-gradient-to-r from-[#EF4444] via-[#DC2626] to-[#991B1B] text-white border-red-300/50 shadow-[0_0_26px_rgba(239,68,68,0.5)]'
+                    : 'bg-[#3d050a]/75 text-white/90 border-red-300/20 hover:bg-gradient-to-r hover:from-[#b91c1c] hover:to-[#7f1d1d] hover:border-red-300/45'
                 }`}
               >
-                {category}
+                {btn.label}
               </button>
             );
           })}
         </div>
-
-        {/* Asymmetric Portfolio Grid */}
-        {filteredProjects.length === 0 ? (
-          <div className="py-20 text-center rounded-3xl bg-[#141414] border border-white/5 p-8">
-            <p className="text-[#A3A3A3] text-base">No projects found in this category.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-            {filteredProjects.map((project, index) => {
-              // Create dynamic visual rhythm: 1st card takes 7 cols, 2nd takes 5 cols, 3rd takes 5 cols, 4th takes 7 cols
-              const isWide = index % 4 === 0 || index % 4 === 3;
-              const colSpanClass = isWide ? 'md:col-span-7' : 'md:col-span-5';
-              const aspectRatioClass = project.category === 'Social Media'
-                ? 'aspect-[16/9]'
-                : (isWide ? 'aspect-[16/10]' : 'aspect-[4/3]');
-
-              return (
-                <article
-                  key={project.id}
-                  onClick={() => setSelectedProject(project)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedProject(project);
-                    }
-                  }}
-                  tabIndex={0}
-                  role="button"
-                  aria-label={`View case study: ${project.title}`}
-                  className={`${colSpanClass} group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] rounded-3xl`}
-                >
-                  <div className="luxury-card rounded-3xl overflow-hidden p-3.5 flex flex-col h-full group-hover:border-[#DC2626]/50 transition-all duration-500">
-                    {/* Image Container */}
-                    <div className={`relative ${aspectRatioClass} w-full rounded-2xl overflow-hidden bg-[#0a0a0a]`}>
-                      <ProjectCardImage
-                        src={project.coverImage}
-                        alt={project.imageAlt || project.title}
-                      />
-
-                      {/* Ambient hover overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 opacity-60 group-hover:opacity-80 transition-opacity duration-300" />
-
-                      {/* Top Badges */}
-                      <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
-                        <div className="flex items-center gap-1.5">
-                          <span className="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-black/60 backdrop-blur-md text-[#F5F5F5] border border-white/10">
-                            {project.category}
-                          </span>
-                          {project.videoUrl && (
-                            <span
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-[#DC2626]/25 text-[#DC2626] border border-[#DC2626]/40 backdrop-blur-md"
-                              title={project.videoAspectRatio === '9:16' ? 'Story Size (9:16)' : 'YouTube Size (16:9)'}
-                            >
-                              {project.videoAspectRatio === '9:16' ? (
-                                <>
-                                  <Smartphone className="w-2.5 h-2.5" /> Story Video
-                                </>
-                              ) : (
-                                <>
-                                  <Play className="w-2.5 h-2.5 fill-current" /> Video
-                                </>
-                              )}
-                            </span>
-                          )}
-                        </div>
-
-                        {project.isSample && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-black/70 backdrop-blur-md text-[#A3A3A3] border border-white/10">
-                            Sample Showcase
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Hover Arrow Icon */}
-                      <div className="absolute bottom-4 right-4 w-10 h-10 rounded-full bg-[#DC2626] text-white flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 shadow-[0_0_20px_rgba(220, 38, 38,0.6)]">
-                        <ArrowUpRight className="w-5 h-5 font-bold" />
-                      </div>
-                    </div>
-
-                    {/* Card Content Footer */}
-                    <div className="pt-4 px-2 pb-1 flex flex-col justify-between flex-grow">
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-[#A3A3A3] uppercase tracking-wider">
-                            {project.client}
-                          </span>
-                          <span className="text-xs text-[#737373]">
-                            {project.year}
-                          </span>
-                        </div>
-                        <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[#F5F5F5] mt-1 group-hover:text-white transition-colors">
-                          {project.title}
-                        </h3>
-                      </div>
-                      <p className="text-xs text-[#A3A3A3] line-clamp-2 mt-2 leading-relaxed">
-                        {project.overview}
-                      </p>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
       </div>
 
-      {/* Case Study Modal */}
-      <ProjectModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
+      {/* Category Design Gallery — ONLY images/videos at their EXACT natural uploaded size */}
+      {activeKey && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-8">
+          {activeMedia.length === 0 ? (
+            <p className="text-center py-20 text-sm text-red-100/70">
+              No designs uploaded in this category yet.
+            </p>
+          ) : (
+            <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
+              {activeMedia.map((item, idx) =>
+                item.type === 'image' ? (
+                  <SmartWorkImage
+                    key={item.id}
+                    src={item.url}
+                    alt={item.alt}
+                    eager={idx < 4}
+                    onClick={() => {
+                      const pos = imageOnlyMedia.findIndex((m) => m.id === item.id);
+                      if (pos !== -1) setLightboxIndex(pos);
+                    }}
+                  />
+                ) : (
+                  <SmartWorkVideo key={item.id} item={item} />
+                )
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Fullscreen Lightbox */}
+      {currentLightboxItem && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightboxIndex(null)}
+          className="fixed inset-0 z-[70] bg-[#160103]/95 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxIndex(null)}
+            aria-label="Close"
+            className="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/10 hover:bg-[#DC2626] text-white flex items-center justify-center cursor-pointer transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          {imageOnlyMedia.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxIndex(
+                  (i) => ((i ?? 0) - 1 + imageOnlyMedia.length) % imageOnlyMedia.length
+                );
+              }}
+              aria-label="Previous"
+              className="absolute left-3 sm:left-6 w-11 h-11 rounded-full bg-white/10 hover:bg-[#DC2626] text-white flex items-center justify-center cursor-pointer transition-colors"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={resolveMediaUrl(currentLightboxItem.url)}
+            alt={currentLightboxItem.alt}
+            onClick={(e) => e.stopPropagation()}
+            onError={(e) => {
+              const fb = getMediaFallbackUrl(currentLightboxItem.url);
+              if (fb && e.currentTarget.src !== fb) e.currentTarget.src = fb;
+            }}
+            className="max-w-[92vw] max-h-[88dvh] w-auto h-auto rounded-2xl shadow-2xl object-contain"
+          />
+
+          {imageOnlyMedia.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxIndex((i) => ((i ?? 0) + 1) % imageOnlyMedia.length);
+              }}
+              aria-label="Next"
+              className="absolute right-3 sm:right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-[#DC2626] text-white flex items-center justify-center cursor-pointer transition-colors"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }
