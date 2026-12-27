@@ -386,13 +386,13 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
       <div className="report-no-print flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[#0a0a0a] border border-white/[0.08] p-5 sm:p-6 rounded-2xl shadow-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FF4D00] to-[#990000] flex items-center justify-center shadow-[0_0_20px_rgba(255,77,0,0.35)]">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#DC2626] to-[#990000] flex items-center justify-center shadow-[0_0_20px_rgba(220, 38, 38,0.35)]">
               <FileText className="w-5 h-5 text-white" />
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-wide text-white flex items-center gap-2">
                 <span>Client Work Reports</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#FF4D00]/20 text-[#FF4D00] border border-[#FF4D00]/30 font-bold uppercase">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#DC2626]/20 text-[#DC2626] border border-[#DC2626]/30 font-bold uppercase">
                   Reference Deck
                 </span>
               </h1>
@@ -409,10 +409,10 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
             type="button"
             onClick={handleSyncApprovedTasks}
             disabled={syncingTasks}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-white border border-white/10 transition-all hover:border-[#FF4D00]/40 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-white border border-white/10 transition-all hover:border-[#DC2626]/40 disabled:opacity-50"
             title="Automatically pull designer-submitted & admin-approved works per client into separate reports"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#FF4D00] ${syncingTasks ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#DC2626] ${syncingTasks ? 'animate-spin' : ''}`} />
             <span>Sync Approved Works</span>
           </button>
 
@@ -434,12 +434,12 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
           >
             {presentationMode ? (
               <>
-                <Minimize2 className="w-3.5 h-3.5 text-[#FF4D00]" />
+                <Minimize2 className="w-3.5 h-3.5 text-[#DC2626]" />
                 <span>Exit Deck</span>
               </>
             ) : (
               <>
-                <Maximize2 className="w-3.5 h-3.5 text-[#FF4D00]" />
+                <Maximize2 className="w-3.5 h-3.5 text-[#DC2626]" />
                 <span>Full Deck View</span>
               </>
             )}
@@ -458,7 +458,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#FF4D00] to-[#E63900] hover:brightness-110 text-xs font-bold text-white shadow-[0_0_20px_rgba(255,77,0,0.35)] transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#E63900] hover:brightness-110 text-xs font-bold text-white shadow-[0_0_20px_rgba(220, 38, 38,0.35)] transition-all"
             title="Print report on luxury A4 sheets"
           >
             <Printer className="w-3.5 h-3.5" />
@@ -470,7 +470,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
             onClick={handleOpenCreateModal}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-all"
           >
-            <Plus className="w-3.5 h-3.5 text-[#FF4D00]" />
+            <Plus className="w-3.5 h-3.5 text-[#DC2626]" />
             <span>New Report</span>
           </button>
         </div>
@@ -492,7 +492,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                   onClick={() => setSelectedReportId(r.id)}
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
                     active
-                      ? 'bg-[#FF4D00] text-black shadow-[0_0_15px_rgba(255,77,0,0.4)] font-bold'
+                      ? 'bg-[#DC2626] text-white shadow-[0_0_15px_rgba(220, 38, 38,0.4)] font-bold'
                       : 'bg-white/5 text-[#A3A3A3] hover:text-white hover:bg-white/10'
                   }`}
                 >
@@ -531,7 +531,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
       {/* No Reports Fallback */}
       {(!currentReport || reports.length === 0) && (
         <div className="report-no-print p-12 text-center bg-[#0d0d0d] border border-dashed border-white/10 rounded-3xl space-y-4">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-white/5 flex items-center justify-center text-[#FF4D00]">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-white/5 flex items-center justify-center text-[#DC2626]">
             <FileText className="w-8 h-8" />
           </div>
           <div className="space-y-1">
@@ -547,13 +547,13 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
               disabled={syncingTasks}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs border border-white/15 disabled:opacity-50"
             >
-              <RefreshCw className={`w-4 h-4 text-[#FF4D00] ${syncingTasks ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 text-[#DC2626] ${syncingTasks ? 'animate-spin' : ''}`} />
               <span>Sync Approved Works</span>
             </button>
             <button
               type="button"
               onClick={handleOpenCreateModal}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF4D00] text-black font-bold text-xs shadow-[0_0_20px_rgba(255,77,0,0.4)] hover:brightness-110"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#DC2626] text-white font-bold text-xs shadow-[0_0_20px_rgba(220, 38, 38,0.4)] hover:brightness-110"
             >
               <Plus className="w-4 h-4" />
               <span>Create Client Report</span>
@@ -582,7 +582,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
               <button
                 type="button"
                 onClick={handlePrint}
-                className="px-4 py-2 rounded-xl bg-[#FF4D00] text-black font-bold text-xs shadow-xl flex items-center gap-2"
+                className="px-4 py-2 rounded-xl bg-[#DC2626] text-white font-bold text-xs shadow-xl flex items-center gap-2"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Print</span>
@@ -637,13 +637,13 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                   />
                 ) : (
                   <div className="w-64 py-5 px-8 rounded-[36px] bg-[#0c3620] border-2 border-[#D4AF37] shadow-[0_12px_30px_rgba(0,0,0,0.7)] flex flex-col items-center justify-center">
-                    <span className="text-[10px] uppercase font-serif tracking-[4px] text-[#F4E0A5] font-bold">
+                    <span className="text-[10px] uppercase font-sans tracking-[4px] text-[#F4E0A5] font-bold">
                       RESTAURANT
                     </span>
-                    <span className="text-2xl font-serif font-black text-white tracking-wide my-1">
+                    <span className="text-2xl font-sans font-black text-white tracking-wide my-1">
                       {currentReport.clientName}
                     </span>
-                    <span className="text-[9px] uppercase font-serif tracking-[2px] text-[#D4AF37]">
+                    <span className="text-[9px] uppercase font-sans tracking-[2px] text-[#D4AF37]">
                       ESTD 1990
                     </span>
                   </div>
@@ -810,7 +810,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                   onClick={() => handleOpenEditModal()}
                   className="report-no-print inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neutral-900 text-white text-xs font-semibold"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#FF4D00]" />
+                  <Plus className="w-3.5 h-3.5 text-[#DC2626]" />
                   <span>Add Deliverables Manually</span>
                 </button>
               </div>
@@ -848,13 +848,13 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                   />
                 ) : (
                   <div className="w-64 py-5 px-8 rounded-[36px] bg-[#0c3620] border-2 border-[#D4AF37] shadow-[0_12px_30px_rgba(0,0,0,0.2)] flex flex-col items-center justify-center">
-                    <span className="text-[10px] uppercase font-serif tracking-[4px] text-[#F4E0A5] font-bold">
+                    <span className="text-[10px] uppercase font-sans tracking-[4px] text-[#F4E0A5] font-bold">
                       RESTAURANT
                     </span>
-                    <span className="text-2xl font-serif font-black text-white tracking-wide my-1">
+                    <span className="text-2xl font-sans font-black text-white tracking-wide my-1">
                       {currentReport.clientName}
                     </span>
-                    <span className="text-[9px] uppercase font-serif tracking-[2px] text-[#D4AF37]">
+                    <span className="text-[9px] uppercase font-sans tracking-[2px] text-[#D4AF37]">
                       ESTD 1990
                     </span>
                   </div>
@@ -890,7 +890,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
             {/* Modal Header */}
             <div className="p-5 border-b border-white/10 flex items-center justify-between bg-[#171717]">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#FF4D00]/20 flex items-center justify-center text-[#FF4D00]">
+                <div className="w-9 h-9 rounded-xl bg-[#DC2626]/20 flex items-center justify-center text-[#DC2626]">
                   <Edit3 className="w-4 h-4" />
                 </div>
                 <div>
@@ -918,7 +918,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                 onClick={() => setEditTab('cover')}
                 className={`px-4 py-3 text-xs font-semibold border-b-2 transition-all ${
                   editTab === 'cover'
-                    ? 'border-[#FF4D00] text-white font-bold'
+                    ? 'border-[#DC2626] text-white font-bold'
                     : 'border-transparent text-[#737373] hover:text-white'
                 }`}
               >
@@ -929,7 +929,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                 onClick={() => setEditTab('narrative')}
                 className={`px-4 py-3 text-xs font-semibold border-b-2 transition-all ${
                   editTab === 'narrative'
-                    ? 'border-[#FF4D00] text-white font-bold'
+                    ? 'border-[#DC2626] text-white font-bold'
                     : 'border-transparent text-[#737373] hover:text-white'
                 }`}
               >
@@ -940,7 +940,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                 onClick={() => setEditTab('sections')}
                 className={`px-4 py-3 text-xs font-semibold border-b-2 transition-all ${
                   editTab === 'sections'
-                    ? 'border-[#FF4D00] text-white font-bold'
+                    ? 'border-[#DC2626] text-white font-bold'
                     : 'border-transparent text-[#737373] hover:text-white'
                 }`}
               >
@@ -951,7 +951,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                 onClick={() => setEditTab('thankyou')}
                 className={`px-4 py-3 text-xs font-semibold border-b-2 transition-all ${
                   editTab === 'thankyou'
-                    ? 'border-[#FF4D00] text-white font-bold'
+                    ? 'border-[#DC2626] text-white font-bold'
                     : 'border-transparent text-[#737373] hover:text-white'
                 }`}
               >
@@ -975,7 +975,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                       <select
                         value={editForm.clientId}
                         onChange={(e) => handleClientChangeInForm(e.target.value)}
-                        className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                        className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                       >
                         <option value="">Custom / Direct Entry</option>
                         {clients.map((c) => (
@@ -1002,7 +1002,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                           })
                         }
                         placeholder="e.g. BAITHULRASA"
-                        className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                        className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                       />
                     </div>
 
@@ -1022,7 +1022,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                           })
                         }
                         placeholder="e.g. October 2026"
-                        className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                        className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                       />
                     </div>
 
@@ -1036,7 +1036,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                         value={editForm.reportTitle}
                         onChange={(e) => setEditForm({ ...editForm, reportTitle: e.target.value })}
                         placeholder="e.g. BAITHULRASA MONTHLY REPORT"
-                        className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                        className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                       />
                     </div>
 
@@ -1053,7 +1053,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                         {editForm.clientLogo ? (
                           <img src={editForm.clientLogo} alt="Logo Preview" className="max-h-full max-w-full object-contain" />
                         ) : (
-                          <span className="text-[10px] text-white/50 font-serif">No Logo</span>
+                          <span className="text-[10px] text-white/50 font-sans">No Logo</span>
                         )}
                       </div>
 
@@ -1063,7 +1063,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                           value={editForm.clientLogo}
                           onChange={(e) => setEditForm({ ...editForm, clientLogo: e.target.value })}
                           placeholder="Logo URL or relative path (e.g. /logos/baitul-rasa-emblem.svg)"
-                          className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                          className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                         />
                         <div className="flex items-center gap-2">
                           <input
@@ -1079,7 +1079,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                             disabled={uploadingLogo}
                             className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors"
                           >
-                            <Upload className="w-3 h-3 text-[#FF4D00]" />
+                            <Upload className="w-3 h-3 text-[#DC2626]" />
                             <span>{uploadingLogo ? 'Uploading...' : 'Upload Logo File'}</span>
                           </button>
 
@@ -1110,7 +1110,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                       value={editForm.executiveSummaryTitle}
                       onChange={(e) => setEditForm({ ...editForm, executiveSummaryTitle: e.target.value })}
                       placeholder="e.g. Social Media Report – October 2026"
-                      className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                      className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                     />
                   </div>
 
@@ -1123,7 +1123,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                       value={editForm.executiveSummaryText}
                       onChange={(e) => setEditForm({ ...editForm, executiveSummaryText: e.target.value })}
                       placeholder="Write the monthly narrative review for the client..."
-                      className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl p-3.5 text-xs text-white focus:outline-none focus:border-[#FF4D00] leading-relaxed font-sans"
+                      className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl p-3.5 text-xs text-white focus:outline-none focus:border-[#DC2626] leading-relaxed font-sans"
                     />
                   </div>
                 </div>
@@ -1140,7 +1140,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                       value={newSectionTitle}
                       onChange={(e) => setNewSectionTitle(e.target.value)}
                       placeholder="New Section Title (e.g. POSTER DESIGN, CAROUSEL DESIGN, RATE STICKER)"
-                      className="flex-1 bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                      className="flex-1 bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                     />
                     <button
                       type="button"
@@ -1160,7 +1160,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                         }));
                         setNewSectionTitle('');
                       }}
-                      className="px-4 py-2 rounded-xl bg-[#FF4D00] text-black font-bold text-xs flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl bg-[#DC2626] text-white font-bold text-xs flex items-center gap-1.5"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Section</span>
@@ -1171,7 +1171,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                   {editForm.sections.map((section, sIdx) => (
                     <div key={section.id || sIdx} className="p-4 rounded-xl bg-white/[0.02] border border-white/10 space-y-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#FF4D00] uppercase tracking-wider">
+                        <span className="text-xs font-bold text-[#DC2626] uppercase tracking-wider">
                           Section {sIdx + 1}: {section.title}
                         </span>
                         <button
@@ -1219,8 +1219,8 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                         ))}
 
                         {/* Add Item Trigger */}
-                        <label className="border border-dashed border-white/20 hover:border-[#FF4D00] rounded-lg h-24 flex flex-col items-center justify-center cursor-pointer transition-colors text-neutral-400 hover:text-white p-2 text-center">
-                          <Plus className="w-4 h-4 text-[#FF4D00] mb-1" />
+                        <label className="border border-dashed border-white/20 hover:border-[#DC2626] rounded-lg h-24 flex flex-col items-center justify-center cursor-pointer transition-colors text-neutral-400 hover:text-white p-2 text-center">
+                          <Plus className="w-4 h-4 text-[#DC2626] mb-1" />
                           <span className="text-[10px] font-semibold">Upload Image</span>
                           <input
                             type="file"
@@ -1248,7 +1248,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                       value={editForm.thankYouTitle}
                       onChange={(e) => setEditForm({ ...editForm, thankYouTitle: e.target.value })}
                       placeholder="e.g. THANK YOU"
-                      className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                      className="w-full bg-[#1c1c1c] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                     />
                   </div>
                   <p className="text-xs text-neutral-400">
@@ -1271,7 +1271,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
               <button
                 type="button"
                 onClick={handleSaveReport}
-                className="px-5 py-2.5 rounded-xl bg-[#FF4D00] hover:bg-[#FF3300] text-black font-bold text-xs shadow-[0_0_20px_rgba(255,77,0,0.35)] transition-all"
+                className="px-5 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#FF3300] text-white font-bold text-xs shadow-[0_0_20px_rgba(220, 38, 38,0.35)] transition-all"
               >
                 {isCreatingNew ? 'Create & Publish Report' : 'Save Changes'}
               </button>

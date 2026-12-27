@@ -112,7 +112,7 @@ export function AudioPlayer({
 
   return (
     <div
-      className={`rounded-2xl bg-gradient-to-r from-[#121212] to-[#181818] border border-white/10 hover:border-[#FF4D00]/40 transition-all shadow-lg ${
+      className={`rounded-2xl bg-gradient-to-r from-[#121212] to-[#181818] border border-white/10 hover:border-[#DC2626]/40 transition-all shadow-lg ${
         compact ? 'p-3' : 'p-4'
       }`}
     >
@@ -123,7 +123,7 @@ export function AudioPlayer({
         <button
           type="button"
           onClick={togglePlay}
-          className="w-10 h-10 rounded-full bg-[#FF4D00] hover:bg-[#FF7A00] text-black flex items-center justify-center flex-shrink-0 transition-transform active:scale-95 shadow-[0_0_15px_rgba(255,77,0,0.4)]"
+          className="w-10 h-10 rounded-full bg-[#DC2626] hover:bg-[#EF4444] text-white flex items-center justify-center flex-shrink-0 transition-transform active:scale-95 shadow-[0_0_15px_rgba(220, 38, 38,0.4)]"
           title={isPlaying ? 'Pause' : 'Play Voice Message'}
         >
           {isPlaying ? <Pause className="w-4 h-4 fill-black" /> : <Play className="w-4 h-4 fill-black ml-0.5" />}
@@ -134,7 +134,7 @@ export function AudioPlayer({
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-2 truncate">
               <span className="font-bold text-white truncate">{title}</span>
-              <span className="px-1.5 py-0.5 rounded text-[9px] font-mono uppercase bg-[#FF4D00]/20 text-[#FF4D00] border border-[#FF4D00]/30">
+              <span className="px-1.5 py-0.5 rounded text-[9px] font-mono uppercase bg-[#DC2626]/20 text-[#DC2626] border border-[#DC2626]/30">
                 Audio Note
               </span>
             </div>
@@ -152,9 +152,9 @@ export function AudioPlayer({
               step={0.1}
               value={currentTime}
               onChange={handleSeek}
-              className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-[#FF4D00] focus:outline-none"
+              className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-[#DC2626] focus:outline-none"
               style={{
-                background: `linear-gradient(to right, #FF4D00 ${progressPercent}%, rgba(255, 255, 255, 0.1) ${progressPercent}%)`,
+                background: `linear-gradient(to right, #DC2626 ${progressPercent}%, rgba(255, 255, 255, 0.1) ${progressPercent}%)`,
               }}
             />
           </div>
@@ -175,7 +175,7 @@ export function AudioPlayer({
             <a
               href={src}
               download={`${title.replace(/[^a-zA-Z0-9_-]/g, '_')}.webm`}
-              className="p-1.5 rounded-lg bg-white/5 hover:bg-[#FF4D00] text-[#A3A3A3] hover:text-black transition-colors"
+              className="p-1.5 rounded-lg bg-white/5 hover:bg-[#DC2626] text-[#A3A3A3] hover:text-white transition-colors"
               title="Download Voice Message"
             >
               <Download className="w-3.5 h-3.5" />
@@ -484,7 +484,7 @@ export default function AudioVoiceControl({
     <div className="space-y-2">
       {label && (
         <div className="flex items-center justify-between">
-          <label className="block text-xs uppercase font-bold text-[#FF4D00] flex items-center gap-1.5">
+          <label className="block text-xs uppercase font-bold text-[#DC2626] flex items-center gap-1.5">
             <Mic className="w-3.5 h-3.5" />
             <span>{label}</span>
           </label>
@@ -530,9 +530,9 @@ export default function AudioVoiceControl({
           {/* Sound wave bars animation */}
           <div className="hidden sm:flex items-center gap-1 h-6">
             <span className="w-1 h-3 bg-red-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
-            <span className="w-1 h-6 bg-[#FF4D00] rounded-full animate-bounce [animation-delay:-0.15s]" />
+            <span className="w-1 h-6 bg-[#DC2626] rounded-full animate-bounce [animation-delay:-0.15s]" />
             <span className="w-1 h-4 bg-red-400 rounded-full animate-bounce [animation-delay:-0.45s]" />
-            <span className="w-1 h-5 bg-[#FF4D00] rounded-full animate-bounce" />
+            <span className="w-1 h-5 bg-[#DC2626] rounded-full animate-bounce" />
             <span className="w-1 h-2 bg-red-400 rounded-full animate-bounce [animation-delay:-0.2s]" />
           </div>
 
@@ -556,7 +556,7 @@ export default function AudioVoiceControl({
         </div>
       ) : mode === 'preview' && localRecordedBlob ? (
         /* Recorded Preview State before final attach */
-        <div className="p-4 rounded-2xl bg-[#141414] border border-[#FF4D00]/50 space-y-3">
+        <div className="p-4 rounded-2xl bg-[#141414] border border-[#DC2626]/50 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-white flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -603,7 +603,7 @@ export default function AudioVoiceControl({
                   localRecordedBlob.duration
                 )
               }
-              className="px-4 py-1.5 rounded-xl bg-[#FF4D00] hover:bg-[#FF7A00] text-black text-xs font-bold transition-all flex items-center gap-1.5 shadow-[0_0_12px_rgba(255,77,0,0.3)] disabled:opacity-50"
+              className="px-4 py-1.5 rounded-xl bg-[#DC2626] hover:bg-[#EF4444] text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-[0_0_12px_rgba(220, 38, 38,0.3)] disabled:opacity-50"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>{isUploading ? 'Attaching...' : 'Attach Voice Note'}</span>
@@ -617,13 +617,13 @@ export default function AudioVoiceControl({
           <button
             type="button"
             onClick={startRecording}
-            className="group p-3.5 rounded-2xl bg-[#141414] hover:bg-[#181818] border border-white/10 hover:border-[#FF4D00]/50 transition-all flex items-center gap-3 text-left"
+            className="group p-3.5 rounded-2xl bg-[#141414] hover:bg-[#181818] border border-white/10 hover:border-[#DC2626]/50 transition-all flex items-center gap-3 text-left"
           >
-            <div className="w-9 h-9 rounded-xl bg-[#FF4D00]/10 border border-[#FF4D00]/30 group-hover:bg-[#FF4D00] group-hover:text-black text-[#FF4D00] flex items-center justify-center flex-shrink-0 transition-colors">
+            <div className="w-9 h-9 rounded-xl bg-[#DC2626]/10 border border-[#DC2626]/30 group-hover:bg-[#DC2626] group-hover:text-white text-[#DC2626] flex items-center justify-center flex-shrink-0 transition-colors">
               <Mic className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <span className="text-xs font-bold text-white block group-hover:text-[#FF4D00] transition-colors">
+              <span className="text-xs font-bold text-white block group-hover:text-[#DC2626] transition-colors">
                 Record Voice Note
               </span>
               <span className="text-[10px] text-[#737373] block truncate">
@@ -633,7 +633,7 @@ export default function AudioVoiceControl({
           </button>
 
           {/* Upload Audio File */}
-          <label className="group p-3.5 rounded-2xl bg-[#141414] hover:bg-[#181818] border border-white/10 hover:border-[#FF4D00]/50 transition-all flex items-center gap-3 text-left cursor-pointer">
+          <label className="group p-3.5 rounded-2xl bg-[#141414] hover:bg-[#181818] border border-white/10 hover:border-[#DC2626]/50 transition-all flex items-center gap-3 text-left cursor-pointer">
             <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/30 group-hover:bg-purple-500 group-hover:text-black text-purple-400 flex items-center justify-center flex-shrink-0 transition-colors">
               <FileAudio className="w-4 h-4" />
             </div>
@@ -656,7 +656,7 @@ export default function AudioVoiceControl({
       )}
 
       {isUploading && (
-        <p className="text-xs text-[#FF4D00] animate-pulse font-medium text-center">
+        <p className="text-xs text-[#DC2626] animate-pulse font-medium text-center">
           Uploading voice message...
         </p>
       )}

@@ -119,7 +119,7 @@ export default function AdminInquiries({
   });
 
   const statusColors: Record<InquiryStatus, string> = {
-    New: 'bg-[#FF4D00]/20 text-[#FF4D00] border-[#FF4D00]/40',
+    New: 'bg-[#DC2626]/20 text-[#DC2626] border-[#DC2626]/40',
     Contacted: 'bg-blue-500/20 text-blue-400 border-blue-500/40',
     Completed: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40',
   };
@@ -139,7 +139,7 @@ export default function AdminInquiries({
 
         <div className="text-xs text-[#737373]">
           Total Leads: <strong className="text-white">{inquiries.length}</strong> (
-          <span className="text-[#FF4D00]">
+          <span className="text-[#DC2626]">
             {inquiries.filter((i) => i.status === 'New').length} New
           </span>
           )
@@ -155,7 +155,7 @@ export default function AdminInquiries({
             placeholder="Search inquiries by client name, email, or company..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00]"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#DC2626]"
           />
         </div>
 
@@ -167,7 +167,7 @@ export default function AdminInquiries({
               onClick={() => setFilterStatus(st)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                 filterStatus === st
-                  ? 'bg-[#FF4D00] text-black font-semibold'
+                  ? 'bg-[#DC2626] text-white font-semibold'
                   : 'bg-[#0a0a0a] text-[#A3A3A3] hover:text-white border border-white/5'
               }`}
             >
@@ -281,7 +281,7 @@ export default function AdminInquiries({
             {/* Header */}
             <div className="flex items-center justify-between p-6 bg-[#141414] border-b border-white/10">
               <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#FF4D00]" />
+                <Mail className="w-4 h-4 text-[#DC2626]" />
                 <h3 className="text-base font-bold text-white">
                   Client Brief: {activeModalInquiry.name}
                 </h3>
@@ -341,7 +341,7 @@ export default function AdminInquiries({
                   </span>
                   <a
                     href={`mailto:${activeModalInquiry.email}`}
-                    className="text-xs text-[#FF4D00] hover:underline block truncate"
+                    className="text-xs text-[#DC2626] hover:underline block truncate"
                   >
                     {activeModalInquiry.email}
                   </a>
@@ -354,7 +354,7 @@ export default function AdminInquiries({
                     href={`https://wa.me/${activeModalInquiry.phone.replace(/[^0-9]/g, '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-[#FF4D00] hover:underline block"
+                    className="text-xs text-[#DC2626] hover:underline block"
                   >
                     {activeModalInquiry.phone}
                   </a>
@@ -384,7 +384,7 @@ export default function AdminInquiries({
               {/* Internal Studio Notes */}
               <div className="space-y-1.5 p-3.5 rounded-xl bg-[#141414] border border-white/10">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase tracking-wider text-[#FF4D00] font-semibold">
+                  <span className="text-[10px] uppercase tracking-wider text-[#DC2626] font-semibold">
                     Internal Studio Notes (Private)
                   </span>
                   <button
@@ -395,7 +395,7 @@ export default function AdminInquiries({
                         notesState[activeModalInquiry.id] ?? activeModalInquiry.notes ?? ''
                       )
                     }
-                    className="px-2.5 py-0.5 rounded bg-[#FF4D00]/20 hover:bg-[#FF4D00] text-black hover:text-black font-semibold text-[10px] text-[#FF4D00] transition-colors"
+                    className="px-2.5 py-0.5 rounded bg-[#DC2626]/20 hover:bg-[#DC2626] text-white hover:text-white font-semibold text-[10px] text-[#DC2626] transition-colors"
                   >
                     Save Notes
                   </button>
@@ -410,7 +410,7 @@ export default function AdminInquiries({
                     })
                   }
                   placeholder="Record call notes, estimated scope, or follow-up milestones..."
-                  className="w-full px-3 py-1.5 rounded-lg bg-[#0a0a0a] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00]"
+                  className="w-full px-3 py-1.5 rounded-lg bg-[#0a0a0a] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#DC2626]"
                 />
               </div>
 
@@ -421,7 +421,7 @@ export default function AdminInquiries({
                     href={`mailto:${activeModalInquiry.email}?subject=Regarding Your Inquiry with SKT Branding`}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors"
                   >
-                    <Mail className="w-3.5 h-3.5 text-[#FF4D00]" />
+                    <Mail className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>Send Email</span>
                   </a>
 

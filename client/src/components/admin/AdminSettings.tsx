@@ -148,7 +148,7 @@ create table if not exists public.inquiries (
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-[#FF4D00] hover:bg-[#FF7A00] transition-all shadow-[0_0_20px_rgba(255,77,0,0.4)] disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-[#DC2626] hover:bg-[#EF4444] transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.4)] disabled:opacity-50"
         >
           <Save className="w-4 h-4" />
           <span>{saving ? 'Saving...' : 'Save Settings'}</span>
@@ -174,7 +174,7 @@ create table if not exists public.inquiries (
                 type="text"
                 value={formData.agencyName}
                 onChange={(e) => setFormData({ ...formData, agencyName: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
 
@@ -186,7 +186,7 @@ create table if not exists public.inquiries (
                 type="text"
                 value={formData.logoText}
                 onChange={(e) => setFormData({ ...formData, logoText: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
           </div>
@@ -199,7 +199,7 @@ create table if not exists public.inquiries (
               type="text"
               value={formData.tagline}
               onChange={(e) => setFormData({ ...formData, tagline: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
             />
           </div>
         </div>
@@ -222,7 +222,7 @@ create table if not exists public.inquiries (
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
 
@@ -234,7 +234,7 @@ create table if not exists public.inquiries (
                 type="text"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
 
@@ -246,7 +246,7 @@ create table if not exists public.inquiries (
                 type="text"
                 value={formData.whatsapp}
                 onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
           </div>
@@ -259,7 +259,7 @@ create table if not exists public.inquiries (
               type="text"
               value={formData.address}
               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
             />
           </div>
         </div>
@@ -288,7 +288,7 @@ create table if not exists public.inquiries (
                     socialLinks: { ...formData.socialLinks, instagram: e.target.value },
                   })
                 }
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
 
@@ -306,7 +306,7 @@ create table if not exists public.inquiries (
                     socialLinks: { ...formData.socialLinks, behance: e.target.value },
                   })
                 }
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
 
@@ -324,7 +324,7 @@ create table if not exists public.inquiries (
                     socialLinks: { ...formData.socialLinks, linkedin: e.target.value },
                   })
                 }
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
 
@@ -342,7 +342,7 @@ create table if not exists public.inquiries (
                     socialLinks: { ...formData.socialLinks, twitter: e.target.value },
                   })
                 }
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
           </div>
@@ -366,7 +366,7 @@ create table if not exists public.inquiries (
                 type="text"
                 value={formData.seoTitle}
                 onChange={(e) => setFormData({ ...formData, seoTitle: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
 
@@ -378,7 +378,7 @@ create table if not exists public.inquiries (
                 rows={2}
                 value={formData.seoDescription}
                 onChange={(e) => setFormData({ ...formData, seoDescription: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
           </div>
@@ -388,18 +388,18 @@ create table if not exists public.inquiries (
         <div className="luxury-card rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6">
           <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#141414] border border-[#FF4D00]/40 flex items-center justify-center text-[#FF4D00]">
+              <div className="w-10 h-10 rounded-xl bg-[#141414] border border-[#DC2626]/40 flex items-center justify-center text-[#DC2626]">
                 <Lock className="w-5 h-5" />
               </div>
               <div>
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
                   <span>Admin Studio Security & Password</span>
-                  <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-[#FF4D00]/10 text-[#FF4D00] border border-[#FF4D00]/30 font-bold">
+                  <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-[#DC2626]/10 text-[#DC2626] border border-[#DC2626]/30 font-bold">
                     Customizable
                   </span>
                 </h3>
                 <p className="text-xs text-[#A3A3A3]">
-                  Customize the password required to log in to the private Admin Studio at <code className="text-[#FF7A00]">/admin</code>.
+                  Customize the password required to log in to the private Admin Studio at <code className="text-[#EF4444]">/admin</code>.
                 </p>
               </div>
             </div>
@@ -409,7 +409,7 @@ create table if not exists public.inquiries (
             <div className="flex flex-col sm:flex-row sm:items-end gap-3.5">
               <div className="flex-1 space-y-1.5">
                 <label className="block text-xs uppercase font-semibold text-[#A3A3A3] flex items-center gap-1.5">
-                  <Key className="w-3.5 h-3.5 text-[#FF4D00]" />
+                  <Key className="w-3.5 h-3.5 text-[#DC2626]" />
                   <span>Enter New Admin Studio Password</span>
                 </label>
                 <div className="relative">
@@ -418,7 +418,7 @@ create table if not exists public.inquiries (
                     value={newAdminPassword}
                     onChange={(e) => setNewAdminPassword(e.target.value)}
                     placeholder="Enter new custom admin password (e.g. your secret password)..."
-                    className="w-full pl-4 pr-10 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full pl-4 pr-10 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#DC2626]"
                   />
                   <button
                     type="button"
@@ -434,7 +434,7 @@ create table if not exists public.inquiries (
                 type="button"
                 onClick={handleUpdateAdminPassword}
                 disabled={updatingPassword || !newAdminPassword.trim()}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF4D00] hover:bg-[#FF6A26] disabled:opacity-40 text-xs font-bold text-black transition-all shadow-[0_0_15px_rgba(255,77,0,0.3)] flex-shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-40 text-xs font-bold text-white transition-all shadow-[0_0_15px_rgba(220, 38, 38,0.3)] flex-shrink-0"
               >
                 <Lock className={`w-3.5 h-3.5 ${updatingPassword ? 'animate-spin' : ''}`} />
                 <span>{updatingPassword ? 'Updating...' : 'Update Admin Password'}</span>
@@ -452,7 +452,7 @@ create table if not exists public.inquiries (
       <div className="luxury-card rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6">
         <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
           <div className="flex items-center gap-3">
-            <Database className="w-5 h-5 text-[#FF4D00]" />
+            <Database className="w-5 h-5 text-[#DC2626]" />
             <div>
               <h3 className="text-base font-bold text-white">
                 Database Engine & Supabase Cloud Integration
@@ -470,12 +470,12 @@ create table if not exists public.inquiries (
 
         <div className="space-y-4 text-xs text-[#A3A3A3] leading-relaxed">
           <p>
-            Your website is currently operating on <strong>Local Persistent Storage</strong> (<code className="text-[#FF7A00]">data/db.json</code>). All project edits, services, testimonials, and submitted inquiries are saved to disk and instantly update the public site.
+            Your website is currently operating on <strong>Local Persistent Storage</strong> (<code className="text-[#EF4444]">data/db.json</code>). All project edits, services, testimonials, and submitted inquiries are saved to disk and instantly update the public site.
           </p>
 
           <div className="p-4 rounded-2xl bg-[#0a0a0a] border border-white/10 space-y-3">
             <h4 className="text-xs uppercase font-bold text-white tracking-wider flex items-center gap-2">
-              <Code className="w-4 h-4 text-[#FF4D00]" />
+              <Code className="w-4 h-4 text-[#DC2626]" />
               <span>Step 1: Configure Environment Variables in .env.local</span>
             </h4>
             <pre className="p-3 rounded-xl bg-black text-[#F5F5F5] font-mono text-[11px] overflow-x-auto border border-white/5">
@@ -488,7 +488,7 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here`}
           <div className="p-4 rounded-2xl bg-[#0a0a0a] border border-white/10 space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-xs uppercase font-bold text-white tracking-wider flex items-center gap-2">
-                <Code className="w-4 h-4 text-[#FF4D00]" />
+                <Code className="w-4 h-4 text-[#DC2626]" />
                 <span>Step 2: Supabase SQL Migration Script</span>
               </h4>
               <button
@@ -501,7 +501,7 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here`}
               </button>
             </div>
             <p className="text-[11px] text-[#737373]">
-              Run the full schema in your Supabase SQL Editor located at <code className="text-[#FF7A00]">supabase/schema.sql</code>.
+              Run the full schema in your Supabase SQL Editor located at <code className="text-[#EF4444]">supabase/schema.sql</code>.
             </p>
           </div>
         </div>

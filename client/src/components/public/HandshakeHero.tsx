@@ -434,7 +434,7 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
           <span className="text-[11px] font-mono uppercase tracking-[0.28em] text-white/75">
             Scroll
           </span>
-          <ArrowDown className="w-4 h-4 text-[#FF4D00] animate-bounce" />
+          <ArrowDown className="w-4 h-4 text-[#DC2626] animate-bounce" />
         </div>
       )}
 
@@ -449,14 +449,14 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
       >
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="inline-block text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.24em] text-[#FF4D00]">
+            <span className="inline-block text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.24em] text-[#DC2626]">
               SKT Branding · Creative Direction
             </span>
             <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.06]">
               {headlineLines.map((line, i) => (
                 <span key={i} className="block">
                   {i === 1 ? (
-                    <span className="font-serif italic font-normal orange-gradient-text">
+                    <span className="font-bold orange-gradient-text">
                       {line}
                     </span>
                   ) : (
@@ -473,7 +473,7 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <a
               href={primaryButtonLink}
-              className="group flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-[#FF4D00] hover:bg-[#ff6a26] text-black text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all"
+              className="group flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all"
             >
               <span>{primaryButtonText}</span>
               <ArrowDown className="w-3.5 h-3.5 transition-transform group-hover:translate-y-0.5" />
@@ -483,7 +483,7 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
               className="group flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white text-[11px] sm:text-xs font-semibold uppercase tracking-wider backdrop-blur-sm transition-all"
             >
               <span>{secondaryButtonText}</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#FF4D00] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#DC2626] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
           </div>
         </div>
@@ -495,7 +495,7 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-white/10 z-30"
       >
         <div
-          className="h-full bg-[#FF4D00]"
+          className="h-full bg-[#DC2626]"
           style={{ width: `${Math.round((reducedMotion ? 1 : scrollProgress) * 100)}%` }}
         />
       </div>

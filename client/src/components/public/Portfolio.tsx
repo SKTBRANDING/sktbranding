@@ -38,7 +38,7 @@ function ProjectCardImage({ src, alt }: { src: string; alt: string }) {
 
       {hasError || !resolvedSrc ? (
         <div className="w-full h-full flex flex-col items-center justify-center bg-[#101010] p-4 text-center">
-          <Sparkles className="w-5 h-5 text-[#FF4D00]/50 mb-1" />
+          <Sparkles className="w-5 h-5 text-[#DC2626]/50 mb-1" />
           <span className="text-[10px] font-mono text-[#737373] line-clamp-1">{alt}</span>
         </div>
       ) : (
@@ -69,17 +69,17 @@ export default function Portfolio({ projects }: PortfolioProps) {
   }, [projects, activeCategory]);
 
   return (
-    <section id="works" className="py-28 bg-[#050505] relative border-b border-white/[0.06]">
+    <section id="works" className="py-28 bg-transparent relative border-b border-white/[0.06]">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#141414] border border-white/10 text-xs font-semibold text-[#FF4D00] uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#141414] border border-white/10 text-xs font-semibold text-[#DC2626] uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Selected Portfolio</span>
             </div>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#F5F5F5]">
-              Featured <span className="font-serif italic font-normal text-white orange-gradient-text">Creations.</span>
+              Featured <span className="font-bold text-white orange-gradient-text">Creations.</span>
             </h2>
             <p className="text-base text-[#A3A3A3] max-w-lg">
               Explore bespoke brand identities, tactile packaging, and dynamic digital systems crafted with obsessive attention to detail.
@@ -102,9 +102,9 @@ export default function Portfolio({ projects }: PortfolioProps) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveCategory(category)}
-                className={`whitespace-nowrap px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#FF4D00] ${
+                className={`whitespace-nowrap px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#DC2626] ${
                   isActive
-                    ? 'bg-[#FF4D00] text-black shadow-[0_0_20px_rgba(255,77,0,0.4)]'
+                    ? 'bg-[#DC2626] text-white shadow-[0_0_20px_rgba(220, 38, 38,0.4)]'
                     : 'bg-[#141414] text-[#A3A3A3] hover:text-white hover:bg-[#1a1a1a] border border-white/5'
                 }`}
               >
@@ -142,9 +142,9 @@ export default function Portfolio({ projects }: PortfolioProps) {
                   tabIndex={0}
                   role="button"
                   aria-label={`View case study: ${project.title}`}
-                  className={`${colSpanClass} group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] rounded-3xl`}
+                  className={`${colSpanClass} group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] rounded-3xl`}
                 >
-                  <div className="luxury-card rounded-3xl overflow-hidden p-3.5 flex flex-col h-full group-hover:border-[#FF4D00]/50 transition-all duration-500">
+                  <div className="luxury-card rounded-3xl overflow-hidden p-3.5 flex flex-col h-full group-hover:border-[#DC2626]/50 transition-all duration-500">
                     {/* Image Container */}
                     <div className={`relative ${aspectRatioClass} w-full rounded-2xl overflow-hidden bg-[#0a0a0a]`}>
                       <ProjectCardImage
@@ -163,7 +163,7 @@ export default function Portfolio({ projects }: PortfolioProps) {
                           </span>
                           {project.videoUrl && (
                             <span
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-[#FF4D00]/25 text-[#FF4D00] border border-[#FF4D00]/40 backdrop-blur-md"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-[#DC2626]/25 text-[#DC2626] border border-[#DC2626]/40 backdrop-blur-md"
                               title={project.videoAspectRatio === '9:16' ? 'Story Size (9:16)' : 'YouTube Size (16:9)'}
                             >
                               {project.videoAspectRatio === '9:16' ? (
@@ -187,7 +187,7 @@ export default function Portfolio({ projects }: PortfolioProps) {
                       </div>
 
                       {/* Hover Arrow Icon */}
-                      <div className="absolute bottom-4 right-4 w-10 h-10 rounded-full bg-[#FF4D00] text-black flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 shadow-[0_0_20px_rgba(255,77,0,0.6)]">
+                      <div className="absolute bottom-4 right-4 w-10 h-10 rounded-full bg-[#DC2626] text-white flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 shadow-[0_0_20px_rgba(220, 38, 38,0.6)]">
                         <ArrowUpRight className="w-5 h-5 font-bold" />
                       </div>
                     </div>

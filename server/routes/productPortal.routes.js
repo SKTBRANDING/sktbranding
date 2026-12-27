@@ -30,7 +30,7 @@ const DEFAULT_CONFIG = {
   pageSubtitle: 'Upload product photos, HEIC images, PDF brochures, and videos along with your contact details.',
   welcomeNote: 'Accepted formats: JPG, JPEG, PNG, WEBP, GIF, HEIC, HEIF, PDF, and Videos (MP4, MOV, WEBM, MKV, AVI).',
   footerText: 'All uploaded files are private and reviewed exclusively by the SKT Branding admin team.',
-  accentColor: '#FF4D00',
+  accentColor: '#DC2626',
   showCategoryField: true,
   allowMultipleFiles: true,
 };

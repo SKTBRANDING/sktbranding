@@ -52,12 +52,12 @@ const DEFAULT_CONFIG: ProductPortalConfig = {
     'Accepted formats: JPG, JPEG, PNG, WEBP, GIF, HEIC, HEIF, PDF, and Videos (MP4, MOV, WEBM, MKV, AVI).',
   footerText:
     'All uploaded files are private and reviewed exclusively by the SKT Branding admin team.',
-  accentColor: '#FF4D00',
+  accentColor: '#DC2626',
   showCategoryField: true,
   allowMultipleFiles: true,
 };
 
-const SWATCHES = ['#FF4D00', '#9A5B2F', '#2563EB', '#10B981', '#8B5CF6', '#EC4899'];
+const SWATCHES = ['#DC2626', '#9A5B2F', '#2563EB', '#10B981', '#8B5CF6', '#EC4899'];
 
 function statusPillClass(status: string) {
   if (status === 'Approved') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
@@ -466,7 +466,7 @@ export default function AdminProductUploads({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-[#FF4D00]">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-[#DC2626]">
             Client Submissions
           </span>
           <h1 className="text-2xl sm:text-3xl font-black text-white mt-0.5">
@@ -486,7 +486,7 @@ export default function AdminProductUploads({
             }}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer"
           >
-            <KeyRound className="w-3.5 h-3.5 text-[#FF4D00]" />
+            <KeyRound className="w-3.5 h-3.5 text-[#DC2626]" />
             Change Client ID &amp; PW
           </button>
           <button
@@ -497,7 +497,7 @@ export default function AdminProductUploads({
             {copiedId === 'portal-url' ? (
               <Check className="w-3.5 h-3.5 text-emerald-400" />
             ) : (
-              <Copy className="w-3.5 h-3.5 text-[#FF4D00]" />
+              <Copy className="w-3.5 h-3.5 text-[#DC2626]" />
             )}
             Copy Upload Link
           </button>
@@ -505,7 +505,7 @@ export default function AdminProductUploads({
             href="/product-upload"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FF4D00] hover:bg-[#ff6624] text-black text-xs font-extrabold"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-extrabold"
           >
             Open Upload Page
             <ExternalLink className="w-3.5 h-3.5" />
@@ -529,7 +529,7 @@ export default function AdminProductUploads({
               onClick={() => setSubTab(t.id as any)}
               className={`px-4 py-3 text-xs font-bold inline-flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
                 activeTab
-                  ? 'border-[#FF4D00] text-[#FF4D00]'
+                  ? 'border-[#DC2626] text-[#DC2626]'
                   : 'border-transparent text-[#888] hover:text-white'
               }`}
             >
@@ -572,7 +572,7 @@ export default function AdminProductUploads({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search product name, client, or number..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0e0e0e] border border-white/10 text-xs text-white placeholder-[#666] focus:outline-none focus:border-[#FF4D00]/60"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0e0e0e] border border-white/10 text-xs text-white placeholder-[#666] focus:outline-none focus:border-[#DC2626]/60"
               />
             </div>
 
@@ -590,7 +590,7 @@ export default function AdminProductUploads({
                   onClick={() => setTypeFilter(f.val)}
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
                     typeFilter === f.val
-                      ? 'bg-[#FF4D00] text-black border-[#FF4D00]'
+                      ? 'bg-[#DC2626] text-white border-[#DC2626]'
                       : 'bg-[#0e0e0e] text-[#A3A3A3] border-white/10 hover:text-white'
                   }`}
                 >
@@ -638,7 +638,7 @@ export default function AdminProductUploads({
           {/* Content */}
           {loading ? (
             <div className="py-16 text-center text-xs text-[#737373] flex flex-col items-center gap-2">
-              <Loader2 className="w-6 h-6 animate-spin text-[#FF4D00]" />
+              <Loader2 className="w-6 h-6 animate-spin text-[#DC2626]" />
               Loading uploaded products...
             </div>
           ) : submissions.length === 0 ? (
@@ -726,7 +726,7 @@ export default function AdminProductUploads({
                   <article
                     key={item.id}
                     onClick={() => openProduct(item)}
-                    className="group rounded-2xl overflow-hidden bg-[#0e0e0e] border border-white/10 hover:border-[#FF4D00]/60 transition-all cursor-pointer flex flex-col"
+                    className="group rounded-2xl overflow-hidden bg-[#0e0e0e] border border-white/10 hover:border-[#DC2626]/60 transition-all cursor-pointer flex flex-col"
                   >
                     <div className="relative aspect-[4/3] bg-[#080808] flex items-center justify-center overflow-hidden">
                       {renderThumb(cover, item.productName)}
@@ -756,7 +756,7 @@ export default function AdminProductUploads({
                     )}
 
                     <div className="p-4 space-y-1.5">
-                      <h3 className="text-base font-extrabold text-white group-hover:text-[#FF4D00] transition-colors truncate">
+                      <h3 className="text-base font-extrabold text-white group-hover:text-[#DC2626] transition-colors truncate">
                         {item.productName}
                       </h3>
                       {(item.category || item.productNumber) && (
@@ -856,7 +856,7 @@ export default function AdminProductUploads({
                   </div>
                 )}
                 <label className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white inline-flex items-center gap-2 cursor-pointer">
-                  {uploadingBrandLogo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5 text-[#FF4D00]" />}
+                  {uploadingBrandLogo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5 text-[#DC2626]" />}
                   {uploadingBrandLogo ? 'Uploading...' : config.brandLogoUrl ? 'Change Logo' : 'Upload Logo'}
                   <input
                     type="file"
@@ -944,7 +944,7 @@ export default function AdminProductUploads({
                   type="checkbox"
                   checked={config.showCategoryField}
                   onChange={(e) => setConfig({ ...config, showCategoryField: e.target.checked })}
-                  className="w-4 h-4 accent-[#FF4D00]"
+                  className="w-4 h-4 accent-[#DC2626]"
                 />
               </label>
               <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-white cursor-pointer">
@@ -953,7 +953,7 @@ export default function AdminProductUploads({
                   type="checkbox"
                   checked={config.allowMultipleFiles}
                   onChange={(e) => setConfig({ ...config, allowMultipleFiles: e.target.checked })}
-                  className="w-4 h-4 accent-[#FF4D00]"
+                  className="w-4 h-4 accent-[#DC2626]"
                 />
               </label>
             </div>
@@ -970,7 +970,7 @@ export default function AdminProductUploads({
               <button
                 type="submit"
                 disabled={savingConfig}
-                className="px-5 py-2.5 rounded-xl bg-[#FF4D00] hover:bg-[#ff6624] text-black text-xs font-extrabold cursor-pointer disabled:opacity-60"
+                className="px-5 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-extrabold cursor-pointer disabled:opacity-60"
               >
                 {savingConfig ? 'Saving...' : 'Save Page Design'}
               </button>
@@ -1103,7 +1103,7 @@ export default function AdminProductUploads({
                   {loadingUsers && users.length === 0 ? (
                     <tr>
                       <td colSpan={3} className="p-8 text-center text-xs text-[#737373]">
-                        <Loader2 className="w-5 h-5 animate-spin text-[#FF4D00] mx-auto mb-2" />
+                        <Loader2 className="w-5 h-5 animate-spin text-[#DC2626] mx-auto mb-2" />
                         Loading client logins...
                       </td>
                     </tr>
@@ -1124,7 +1124,7 @@ export default function AdminProductUploads({
                                 />
                               </div>
                             ) : (
-                              <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-xs font-black text-[#FF4D00] flex-shrink-0 uppercase">
+                              <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-xs font-black text-[#DC2626] flex-shrink-0 uppercase">
                                 {(u.displayName || u.username || 'C').slice(0, 1)}
                               </div>
                             )}
@@ -1170,7 +1170,7 @@ export default function AdminProductUploads({
                                 setEuPassword('');
                                 setEuActive(u.active !== false);
                               }}
-                              className="px-3 py-1.5 rounded-lg bg-[#FF4D00]/15 hover:bg-[#FF4D00] border border-[#FF4D00]/40 text-[11px] font-bold text-[#FF4D00] hover:text-black transition-colors cursor-pointer"
+                              className="px-3 py-1.5 rounded-lg bg-[#DC2626]/15 hover:bg-[#DC2626] border border-[#DC2626]/40 text-[11px] font-bold text-[#DC2626] hover:text-white transition-colors cursor-pointer"
                             >
                               Change ID &amp; Password
                             </button>
@@ -1236,7 +1236,7 @@ export default function AdminProductUploads({
                   <button
                     type="button"
                     onClick={() => setNewUserPw(generatePassword())}
-                    className="text-[11px] font-bold text-[#FF4D00] hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-[#DC2626] hover:underline cursor-pointer"
                   >
                     Generate Password
                   </button>
@@ -1269,7 +1269,7 @@ export default function AdminProductUploads({
                     </div>
                   )}
                   <label className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer">
-                    {uploadingNewLogo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5 text-[#FF4D00]" />}
+                    {uploadingNewLogo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5 text-[#DC2626]" />}
                     {uploadingNewLogo ? 'Uploading...' : newUserLogo ? 'Change Logo' : 'Upload Logo'}
                     <input
                       type="file"
@@ -1288,7 +1288,7 @@ export default function AdminProductUploads({
               <button
                 type="submit"
                 disabled={creatingUser || uploadingNewLogo}
-                className="w-full py-3 rounded-xl bg-[#FF4D00] hover:bg-[#ff6624] text-black text-xs font-extrabold cursor-pointer disabled:opacity-60"
+                className="w-full py-3 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-extrabold cursor-pointer disabled:opacity-60"
               >
                 {creatingUser ? 'Creating...' : 'Create Client User ID & Password'}
               </button>
@@ -1343,7 +1343,7 @@ export default function AdminProductUploads({
                     {addingFiles ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
-                      <Plus className="w-3.5 h-3.5 text-[#FF4D00]" />
+                      <Plus className="w-3.5 h-3.5 text-[#DC2626]" />
                     )}
                     {addingFiles ? 'Uploading...' : 'Add Files'}
                     <input
@@ -1436,7 +1436,7 @@ export default function AdminProductUploads({
                   </div>
                 </div>
                 <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-[#FF4D00]">
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-[#DC2626]">
                     Client Details (Admin Only)
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
@@ -1487,7 +1487,7 @@ export default function AdminProductUploads({
                 <button
                   type="submit"
                   disabled={savingProduct}
-                  className="w-full py-3 rounded-xl bg-[#FF4D00] hover:bg-[#ff6624] text-black text-xs font-extrabold cursor-pointer disabled:opacity-60"
+                  className="w-full py-3 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-extrabold cursor-pointer disabled:opacity-60"
                 >
                   {savingProduct ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -1546,7 +1546,7 @@ export default function AdminProductUploads({
                 <button
                   type="button"
                   onClick={() => setEuPassword(generatePassword())}
-                  className="text-[11px] font-bold text-[#FF4D00] hover:underline cursor-pointer"
+                  className="text-[11px] font-bold text-[#DC2626] hover:underline cursor-pointer"
                 >
                   Generate
                 </button>
@@ -1578,7 +1578,7 @@ export default function AdminProductUploads({
                   </div>
                 )}
                 <label className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer">
-                  {uploadingEuLogo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5 text-[#FF4D00]" />}
+                  {uploadingEuLogo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5 text-[#DC2626]" />}
                   {uploadingEuLogo ? 'Uploading...' : euLogo ? 'Change Logo' : 'Upload Logo'}
                   <input
                     type="file"
@@ -1600,7 +1600,7 @@ export default function AdminProductUploads({
                 type="checkbox"
                 checked={euActive}
                 onChange={(e) => setEuActive(e.target.checked)}
-                className="w-4 h-4 accent-[#FF4D00]"
+                className="w-4 h-4 accent-[#DC2626]"
               />
             </label>
             <div className="flex justify-end gap-2 pt-2">
@@ -1614,7 +1614,7 @@ export default function AdminProductUploads({
               <button
                 type="submit"
                 disabled={savingUser}
-                className="px-5 py-2 rounded-xl bg-[#FF4D00] text-black text-xs font-extrabold cursor-pointer disabled:opacity-60"
+                className="px-5 py-2 rounded-xl bg-[#DC2626] text-white text-xs font-extrabold cursor-pointer disabled:opacity-60"
               >
                 {savingUser ? 'Saving...' : 'Save ID & Password'}
               </button>
@@ -1652,7 +1652,7 @@ export default function AdminProductUploads({
               />
             ) : (
               <div className="p-8 rounded-2xl bg-[#141414] border border-white/15 text-center space-y-3 max-w-sm">
-                <Film className="w-8 h-8 text-[#FF4D00] mx-auto" />
+                <Film className="w-8 h-8 text-[#DC2626] mx-auto" />
                 <div className="text-sm font-bold text-white">{lightboxFile.name}</div>
                 <p className="text-xs text-[#A3A3A3]">
                   HEIC files may not display inline in all browsers. Click Download to open it.
@@ -1677,7 +1677,7 @@ export default function AdminProductUploads({
             <button
               type="button"
               onClick={() => setLightboxFile(null)}
-              className="px-4 py-2 rounded-xl bg-[#FF4D00] text-black font-extrabold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#DC2626] text-white font-extrabold cursor-pointer"
             >
               Close
             </button>

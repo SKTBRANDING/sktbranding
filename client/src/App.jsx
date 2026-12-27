@@ -27,7 +27,7 @@ function readCachedPublicData() {
 function RouteFallback() {
   return (
     <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6">
-      <div className="w-8 h-8 border-2 border-[#FF4D00] border-t-transparent rounded-full animate-spin" />
+      <div className="w-8 h-8 border-2 border-[#DC2626] border-t-transparent rounded-full animate-spin" />
     </div>
   );
 }
@@ -155,7 +155,7 @@ function AdminPage() {
     return (
       <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6">
         <div className="space-y-4 text-center">
-          <div className="w-10 h-10 border-2 border-[#FF4D00] border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="w-10 h-10 border-2 border-[#DC2626] border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-xs text-[#A3A3A3] font-mono tracking-wider uppercase">
             Loading SKT Admin Studio...
           </p>
@@ -213,7 +213,7 @@ class ErrorBoundary extends React.Component {
       return (
         <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6 text-center text-white">
           <div className="space-y-4 max-w-lg w-full">
-            <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#FF4D00]/15 text-[#FF4D00] border border-[#FF4D00]/30 inline-block">
+            <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#DC2626]/15 text-[#DC2626] border border-[#DC2626]/30 inline-block">
               SKT BRANDING RECOVERY
             </span>
             <h1 className="text-2xl font-black">Something went wrong</h1>
@@ -247,7 +247,7 @@ class ErrorBoundary extends React.Component {
                 onClick={() => {
                   if (typeof window !== 'undefined') window.location.reload();
                 }}
-                className="inline-block px-6 py-2.5 rounded-full bg-[#FF4D00] text-black font-extrabold text-xs tracking-wider uppercase hover:bg-[#FF7A00] transition-all cursor-pointer shadow-[0_0_20px_rgba(255,77,0,0.3)]"
+                className="inline-block px-6 py-2.5 rounded-full bg-[#DC2626] text-white font-extrabold text-xs tracking-wider uppercase hover:bg-[#EF4444] transition-all cursor-pointer shadow-[0_0_20px_rgba(220, 38, 38,0.3)]"
               >
                 Reload Page
               </button>
@@ -275,7 +275,7 @@ export default function App() {
             element={
               <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6 text-center">
                 <div className="space-y-4 max-w-md">
-                  <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#FF4D00]/15 text-[#FF4D00] border border-[#FF4D00]/30 inline-block">
+                  <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#DC2626]/15 text-[#DC2626] border border-[#DC2626]/30 inline-block">
                     404 Not Found
                   </span>
                   <h1 className="text-3xl font-black text-white">Route Not Discovered</h1>
@@ -284,7 +284,7 @@ export default function App() {
                   </p>
                   <a
                     href="/"
-                    className="inline-block px-5 py-2.5 rounded-full bg-[#FF4D00] text-black font-extrabold text-xs tracking-wider uppercase hover:bg-[#FF7A00] transition-all"
+                    className="inline-block px-5 py-2.5 rounded-full bg-[#DC2626] text-white font-extrabold text-xs tracking-wider uppercase hover:bg-[#EF4444] transition-all"
                   >
                     Return to SKT Branding
                   </a>

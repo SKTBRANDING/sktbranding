@@ -62,16 +62,16 @@ export default function AdminOverview({
       <div className="luxury-card rounded-3xl p-6 sm:p-8 border border-white/10 relative overflow-hidden">
         <div 
           aria-hidden="true"
-          className="absolute -right-20 -top-20 w-80 h-80 bg-[#FF4D00]/15 rounded-full blur-[100px] pointer-events-none" 
+          className="absolute -right-20 -top-20 w-80 h-80 bg-[#DC2626]/15 rounded-full blur-[100px] pointer-events-none" 
         />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF4D00]/15 border border-[#FF4D00]/30 text-xs font-semibold text-[#FF4D00]">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#DC2626]/15 border border-[#DC2626]/30 text-xs font-semibold text-[#DC2626]">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Agency Control Center</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Welcome back to <span className="text-[#FF4D00]">SKT Branding</span> Admin
+              Welcome back to <span className="text-[#DC2626]">SKT Branding</span> Admin
             </h1>
             <p className="text-sm text-[#A3A3A3] max-w-xl">
               Upload work packages, assign to creative designers, review PDF/PNG deliverables, and manage all public portfolio cases.
@@ -83,7 +83,7 @@ export default function AdminOverview({
               <button
                 type="button"
                 onClick={onOpenTaskModal}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FF4D00] hover:bg-[#FF7A00] text-black font-bold text-xs uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(255,77,0,0.3)]"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#DC2626] hover:bg-[#EF4444] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.3)]"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload & Assign Work</span>
@@ -93,9 +93,9 @@ export default function AdminOverview({
             <button
               type="button"
               onClick={() => onNavigateTab('billing')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1c1c1c] hover:bg-white/10 border border-[#FF4D00]/40 text-xs font-semibold uppercase tracking-wider text-white transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1c1c1c] hover:bg-white/10 border border-[#DC2626]/40 text-xs font-semibold uppercase tracking-wider text-white transition-colors"
             >
-              <Receipt className="w-3.5 h-3.5 text-[#FF4D00]" />
+              <Receipt className="w-3.5 h-3.5 text-[#DC2626]" />
               <span>Client Billing</span>
             </button>
 
@@ -106,7 +106,7 @@ export default function AdminOverview({
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1c1c1c] hover:bg-white/10 border border-white/10 text-xs font-semibold uppercase tracking-wider text-white transition-colors"
             >
               <span>Live Website</span>
-              <ExternalLink className="w-3.5 h-3.5 text-[#FF4D00]" />
+              <ExternalLink className="w-3.5 h-3.5 text-[#DC2626]" />
             </a>
           </div>
         </div>
@@ -117,13 +117,13 @@ export default function AdminOverview({
         {/* Client Billing KPI */}
         <div
           onClick={() => onNavigateTab('billing')}
-          className="luxury-card rounded-2xl p-6 border border-white/10 hover:border-[#FF4D00]/50 transition-all cursor-pointer group relative overflow-hidden"
+          className="luxury-card rounded-2xl p-6 border border-white/10 hover:border-[#DC2626]/50 transition-all cursor-pointer group relative overflow-hidden"
         >
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs uppercase tracking-wider text-[#A3A3A3] font-semibold">
               Client Billing
             </span>
-            <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center text-[#FF4D00] group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center text-[#DC2626] group-hover:scale-110 transition-transform">
               <Receipt className="w-5 h-5" />
             </div>
           </div>
@@ -135,7 +135,7 @@ export default function AdminOverview({
               ₹{invoices.reduce((acc, inv) => acc + Number(inv?.balanceDue || 0), 0).toLocaleString()} due
             </span>
           </div>
-          <span className="inline-block mt-3 text-xs text-[#FF4D00] group-hover:underline">
+          <span className="inline-block mt-3 text-xs text-[#DC2626] group-hover:underline">
             {invoices.length} invoices • Manage billing →
           </span>
         </div>
@@ -143,16 +143,16 @@ export default function AdminOverview({
         {/* Work Tasks KPI */}
         <div
           onClick={() => onNavigateTab('tasks')}
-          className="luxury-card rounded-2xl p-6 border border-white/10 hover:border-[#FF4D00]/50 transition-all cursor-pointer group relative overflow-hidden"
+          className="luxury-card rounded-2xl p-6 border border-white/10 hover:border-[#DC2626]/50 transition-all cursor-pointer group relative overflow-hidden"
         >
           {(tasks.filter((t) => t && (t.status === 'submitted' || t.status === 'resubmitted')).length > 0) && (
-            <div className="absolute top-0 right-0 w-16 h-16 bg-[#FF4D00]/20 rounded-bl-full pointer-events-none" />
+            <div className="absolute top-0 right-0 w-16 h-16 bg-[#DC2626]/20 rounded-bl-full pointer-events-none" />
           )}
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs uppercase tracking-wider text-[#A3A3A3] font-semibold">
               Work Management
             </span>
-            <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center text-[#FF4D00] group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center text-[#DC2626] group-hover:scale-110 transition-transform">
               <Briefcase className="w-5 h-5" />
             </div>
           </div>
@@ -160,11 +160,11 @@ export default function AdminOverview({
             <span className="text-3xl font-extrabold text-white tracking-tight">
               {tasks.length}
             </span>
-            <span className="text-xs text-[#FF4D00]">
+            <span className="text-xs text-[#DC2626]">
               {tasks.filter((t) => t && (t.status === 'submitted' || t.status === 'resubmitted')).length} awaiting review
             </span>
           </div>
-          <span className="inline-block mt-3 text-xs text-[#FF4D00] group-hover:underline">
+          <span className="inline-block mt-3 text-xs text-[#DC2626] group-hover:underline">
             Manage tasks & submissions →
           </span>
         </div>
@@ -172,13 +172,13 @@ export default function AdminOverview({
         {/* Designers KPI */}
         <div
           onClick={() => onNavigateTab('designers')}
-          className="luxury-card rounded-2xl p-6 border border-white/10 hover:border-[#FF4D00]/50 transition-all cursor-pointer group"
+          className="luxury-card rounded-2xl p-6 border border-white/10 hover:border-[#DC2626]/50 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs uppercase tracking-wider text-[#A3A3A3] font-semibold">
               Active Designers
             </span>
-            <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center text-[#FF4D00] group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center text-[#DC2626] group-hover:scale-110 transition-transform">
               <Users className="w-5 h-5" />
             </div>
           </div>
@@ -190,7 +190,7 @@ export default function AdminOverview({
               of {designers.length} registered
             </span>
           </div>
-          <span className="inline-block mt-3 text-xs text-[#FF4D00] group-hover:underline">
+          <span className="inline-block mt-3 text-xs text-[#DC2626] group-hover:underline">
             Manage designer access →
           </span>
         </div>
@@ -198,13 +198,13 @@ export default function AdminOverview({
         {/* Projects KPI */}
         <div
           onClick={() => onNavigateTab('projects')}
-          className="luxury-card rounded-2xl p-6 border border-white/10 hover:border-[#FF4D00]/50 transition-all cursor-pointer group"
+          className="luxury-card rounded-2xl p-6 border border-white/10 hover:border-[#DC2626]/50 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs uppercase tracking-wider text-[#A3A3A3] font-semibold">
               Published Projects
             </span>
-            <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center text-[#FF4D00] group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center text-[#DC2626] group-hover:scale-110 transition-transform">
               <FolderKanban className="w-5 h-5" />
             </div>
           </div>
@@ -216,7 +216,7 @@ export default function AdminOverview({
               of {projects.length} total
             </span>
           </div>
-          <span className="inline-block mt-3 text-xs text-[#FF4D00] group-hover:underline">
+          <span className="inline-block mt-3 text-xs text-[#DC2626] group-hover:underline">
             Manage projects →
           </span>
         </div>
@@ -224,13 +224,13 @@ export default function AdminOverview({
         {/* Services KPI */}
         <div
           onClick={() => onNavigateTab('services')}
-          className="luxury-card rounded-2xl p-6 border border-white/10 hover:border-[#FF4D00]/50 transition-all cursor-pointer group"
+          className="luxury-card rounded-2xl p-6 border border-white/10 hover:border-[#DC2626]/50 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs uppercase tracking-wider text-[#A3A3A3] font-semibold">
               Active Services
             </span>
-            <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center text-[#FF4D00] group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center text-[#DC2626] group-hover:scale-110 transition-transform">
               <Wrench className="w-5 h-5" />
             </div>
           </div>
@@ -242,7 +242,7 @@ export default function AdminOverview({
               visible on website
             </span>
           </div>
-          <span className="inline-block mt-3 text-xs text-[#FF4D00] group-hover:underline">
+          <span className="inline-block mt-3 text-xs text-[#DC2626] group-hover:underline">
             Manage services →
           </span>
         </div>
@@ -250,28 +250,28 @@ export default function AdminOverview({
         {/* New Inquiries KPI */}
         <div
           onClick={() => onNavigateTab('inquiries')}
-          className="luxury-card rounded-2xl p-6 border border-white/10 hover:border-[#FF4D00]/50 transition-all cursor-pointer group relative overflow-hidden"
+          className="luxury-card rounded-2xl p-6 border border-white/10 hover:border-[#DC2626]/50 transition-all cursor-pointer group relative overflow-hidden"
         >
           {newInquiries.length > 0 && (
-            <div className="absolute top-0 right-0 w-16 h-16 bg-[#FF4D00]/20 rounded-bl-full pointer-events-none" />
+            <div className="absolute top-0 right-0 w-16 h-16 bg-[#DC2626]/20 rounded-bl-full pointer-events-none" />
           )}
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs uppercase tracking-wider text-[#A3A3A3] font-semibold">
               New Inquiries
             </span>
-            <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-[#FF4D00]/30 flex items-center justify-center text-[#FF4D00] group-hover:scale-110 transition-transform shadow-[0_0_15px_rgba(255,77,0,0.3)]">
+            <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-[#DC2626]/30 flex items-center justify-center text-[#DC2626] group-hover:scale-110 transition-transform shadow-[0_0_15px_rgba(220, 38, 38,0.3)]">
               <Bell className="w-5 h-5" />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-[#FF4D00] tracking-tight">
+            <span className="text-3xl font-extrabold text-[#DC2626] tracking-tight">
               {newInquiries.length}
             </span>
             <span className="text-xs text-[#A3A3A3]">
               awaiting review
             </span>
           </div>
-          <span className="inline-block mt-3 text-xs text-[#FF4D00] group-hover:underline">
+          <span className="inline-block mt-3 text-xs text-[#DC2626] group-hover:underline">
             Review inquiries →
           </span>
         </div>
@@ -279,13 +279,13 @@ export default function AdminOverview({
         {/* Total Inquiries KPI */}
         <div
           onClick={() => onNavigateTab('inquiries')}
-          className="luxury-card rounded-2xl p-6 border border-white/10 hover:border-[#FF4D00]/50 transition-all cursor-pointer group"
+          className="luxury-card rounded-2xl p-6 border border-white/10 hover:border-[#DC2626]/50 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs uppercase tracking-wider text-[#A3A3A3] font-semibold">
               Total Inquiries
             </span>
-            <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center text-[#FF4D00] group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center text-[#DC2626] group-hover:scale-110 transition-transform">
               <Mail className="w-5 h-5" />
             </div>
           </div>
@@ -297,7 +297,7 @@ export default function AdminOverview({
               all time submissions
             </span>
           </div>
-          <span className="inline-block mt-3 text-xs text-[#FF4D00] group-hover:underline">
+          <span className="inline-block mt-3 text-xs text-[#DC2626] group-hover:underline">
             View full inquiry log →
           </span>
         </div>
@@ -317,10 +317,10 @@ export default function AdminOverview({
                 <button
                   type="button"
                   onClick={onOpenTaskModal}
-                  className="flex items-center justify-between p-3.5 rounded-xl bg-[#FF4D00]/10 hover:bg-[#FF4D00]/20 border border-[#FF4D00]/40 text-xs font-bold text-white transition-all group shadow-[0_0_15px_rgba(255,77,0,0.15)]"
+                  className="flex items-center justify-between p-3.5 rounded-xl bg-[#DC2626]/10 hover:bg-[#DC2626]/20 border border-[#DC2626]/40 text-xs font-bold text-white transition-all group shadow-[0_0_15px_rgba(220, 38, 38,0.15)]"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[#FF4D00] text-black flex items-center justify-center font-bold shadow-md">
+                    <div className="w-8 h-8 rounded-lg bg-[#DC2626] text-white flex items-center justify-center font-bold shadow-md">
                       <Upload className="w-4 h-4" />
                     </div>
                     <div className="text-left">
@@ -328,7 +328,7 @@ export default function AdminOverview({
                       <span className="block text-[10px] text-[#A3A3A3] font-normal">Assign creative brief & specs to designers by client name</span>
                     </div>
                   </div>
-                  <ArrowUpRight className="w-4 h-4 text-[#FF4D00] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  <ArrowUpRight className="w-4 h-4 text-[#DC2626] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </button>
               )}
 
@@ -372,12 +372,12 @@ export default function AdminOverview({
                 className="flex items-center justify-between p-3.5 rounded-xl bg-[#0a0a0a] hover:bg-[#1a1a1a] border border-white/10 text-xs font-semibold text-white transition-colors group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-[#FF4D00]/15 text-[#FF4D00] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-[#DC2626]/15 text-[#DC2626] flex items-center justify-center">
                     <Plus className="w-4 h-4" />
                   </div>
                   <span>Add New Case Study</span>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#737373] group-hover:text-[#FF4D00] transition-colors" />
+                <ArrowUpRight className="w-4 h-4 text-[#737373] group-hover:text-[#DC2626] transition-colors" />
               </button>
 
               <button
@@ -386,12 +386,12 @@ export default function AdminOverview({
                 className="flex items-center justify-between p-3.5 rounded-xl bg-[#0a0a0a] hover:bg-[#1a1a1a] border border-white/10 text-xs font-semibold text-white transition-colors group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-[#FF4D00]/15 text-[#FF4D00] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-[#DC2626]/15 text-[#DC2626] flex items-center justify-center">
                     <Plus className="w-4 h-4" />
                   </div>
                   <span>Add New Service Offering</span>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#737373] group-hover:text-[#FF4D00] transition-colors" />
+                <ArrowUpRight className="w-4 h-4 text-[#737373] group-hover:text-[#DC2626] transition-colors" />
               </button>
 
               <button
@@ -400,12 +400,12 @@ export default function AdminOverview({
                 className="flex items-center justify-between p-3.5 rounded-xl bg-[#0a0a0a] hover:bg-[#1a1a1a] border border-white/10 text-xs font-semibold text-white transition-colors group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-[#FF4D00]/15 text-[#FF4D00] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-[#DC2626]/15 text-[#DC2626] flex items-center justify-center">
                     <Plus className="w-4 h-4" />
                   </div>
                   <span>Add Client Testimonial</span>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#737373] group-hover:text-[#FF4D00] transition-colors" />
+                <ArrowUpRight className="w-4 h-4 text-[#737373] group-hover:text-[#DC2626] transition-colors" />
               </button>
 
               <button
@@ -414,12 +414,12 @@ export default function AdminOverview({
                 className="flex items-center justify-between p-3.5 rounded-xl bg-[#0a0a0a] hover:bg-[#1a1a1a] border border-white/10 text-xs font-semibold text-white transition-colors group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-[#FF4D00]/15 text-[#FF4D00] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-[#DC2626]/15 text-[#DC2626] flex items-center justify-center">
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <span>Edit Hero & Page Content</span>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#737373] group-hover:text-[#FF4D00] transition-colors" />
+                <ArrowUpRight className="w-4 h-4 text-[#737373] group-hover:text-[#DC2626] transition-colors" />
               </button>
             </div>
           </div>
@@ -427,20 +427,20 @@ export default function AdminOverview({
           {/* Database Persistence Status Box */}
           <div className="luxury-card rounded-3xl p-6 border border-white/10 space-y-3">
             <div className="flex items-center gap-2.5">
-              <Database className="w-4 h-4 text-[#FF4D00]" />
+              <Database className="w-4 h-4 text-[#DC2626]" />
               <h4 className="text-xs uppercase tracking-wider font-bold text-white">
                 Persistence Engine Status
               </h4>
             </div>
             <p className="text-xs text-[#A3A3A3] leading-relaxed">
-              Running with <strong>Local Atomic Storage</strong> (<code className="text-[#FF7A00]">data/db.json</code>). All admin changes survive server reboots and update the public website instantly.
+              Running with <strong>Local Atomic Storage</strong> (<code className="text-[#EF4444]">data/db.json</code>). All admin changes survive server reboots and update the public website instantly.
             </p>
             <div className="pt-2 flex items-center justify-between text-[11px] text-[#737373] border-t border-white/[0.06]">
               <span>Supabase Cloud Integration:</span>
               <button
                 type="button"
                 onClick={() => onNavigateTab('settings')}
-                className="text-[#FF4D00] hover:underline"
+                className="text-[#DC2626] hover:underline"
               >
                 View Setup Guide →
               </button>
@@ -463,7 +463,7 @@ export default function AdminOverview({
               <button
                 type="button"
                 onClick={() => onNavigateTab('inquiries')}
-                className="text-xs text-[#FF4D00] hover:underline"
+                className="text-xs text-[#DC2626] hover:underline"
               >
                 View All ({inquiries.length})
               </button>
@@ -477,7 +477,7 @@ export default function AdminOverview({
               <div className="space-y-3">
                 {recentInquiries.map((inquiry) => {
                   const statusColors = {
-                    New: 'bg-[#FF4D00]/20 text-[#FF4D00] border-[#FF4D00]/40',
+                    New: 'bg-[#DC2626]/20 text-[#DC2626] border-[#DC2626]/40',
                     Contacted: 'bg-blue-500/20 text-blue-400 border-blue-500/40',
                     Completed: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40',
                   };
@@ -490,7 +490,7 @@ export default function AdminOverview({
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-white group-hover:text-[#FF4D00] transition-colors">
+                          <span className="text-sm font-bold text-white group-hover:text-[#DC2626] transition-colors">
                             {inquiry.name}
                           </span>
                           {inquiry.company && (
@@ -517,7 +517,7 @@ export default function AdminOverview({
                         >
                           {inquiry.status}
                         </span>
-                        <span className="text-[11px] text-[#FF4D00] sm:hidden group-hover:underline">
+                        <span className="text-[11px] text-[#DC2626] sm:hidden group-hover:underline">
                           View Details →
                         </span>
                       </div>

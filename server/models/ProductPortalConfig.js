@@ -22,7 +22,7 @@ const ProductPortalConfigSchema = new mongoose.Schema(
       default: 'All uploaded files are private and reviewed exclusively by the SKT Branding admin team.',
       trim: true,
     },
-    accentColor: { type: String, default: '#FF4D00', trim: true },
+    accentColor: { type: String, default: '#DC2626', trim: true },
     showCategoryField: { type: Boolean, default: true },
     allowMultipleFiles: { type: Boolean, default: true },
   },

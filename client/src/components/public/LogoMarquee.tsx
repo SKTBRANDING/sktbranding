@@ -46,18 +46,18 @@ export default function LogoMarquee({
   return (
     <section
       aria-label="Partner and Client Brand Logos"
-      className="relative w-full bg-[#050505] border-y border-white/[0.07] py-8 sm:py-10 overflow-hidden select-none"
+      className="relative w-full bg-transparent border-y border-white/[0.07] py-8 sm:py-10 overflow-hidden select-none"
     >
       {/* Background ambient lighting */}
       <div
         aria-hidden="true"
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-20 bg-[#FF4D00]/5 blur-3xl pointer-events-none"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-20 bg-[#DC2626]/5 blur-3xl pointer-events-none"
       />
 
       {/* Header Label */}
       <div className="max-w-7xl mx-auto px-5 sm:px-8 mb-6 text-center">
         <div className="inline-flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D00] animate-pulse" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626] animate-pulse" />
           <p className="text-[11px] font-mono tracking-[0.25em] text-[#A3A3A3] uppercase font-semibold">
             {title}
           </p>
@@ -69,13 +69,13 @@ export default function LogoMarquee({
         {/* Left gradient fade mask */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 bottom-0 w-20 sm:w-36 bg-gradient-to-r from-[#050505] to-transparent z-10"
+          className="pointer-events-none absolute left-0 top-0 bottom-0 w-20 sm:w-36 bg-gradient-to-r from-[#090203] to-transparent z-10"
         />
 
         {/* Right gradient fade mask */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 top-0 bottom-0 w-20 sm:w-36 bg-gradient-to-l from-[#050505] to-transparent z-10"
+          className="pointer-events-none absolute right-0 top-0 bottom-0 w-20 sm:w-36 bg-gradient-to-l from-[#090203] to-transparent z-10"
         />
 
         {/* Marquee Wrapper: moves smoothly to the right */}
@@ -98,7 +98,7 @@ function LogoCard({ item }: { item: BrandLogo }) {
   }, [resolvedImage]);
 
   return (
-    <div className="flex-shrink-0 mx-4 sm:mx-6 px-6 sm:px-8 py-3.5 rounded-2xl bg-[#0D0D0D]/60 border border-white/[0.05] hover:border-[#FF4D00]/40 hover:bg-[#141414] transition-all duration-300 flex items-center justify-center min-w-[180px] sm:min-w-[210px] h-16 group shadow-sm hover:shadow-[0_0_20px_rgba(255,77,0,0.18)]">
+    <div className="flex-shrink-0 mx-4 sm:mx-6 px-6 sm:px-8 py-3.5 rounded-2xl bg-[#0D0D0D]/60 border border-white/[0.05] hover:border-[#DC2626]/40 hover:bg-[#141414] transition-all duration-300 flex items-center justify-center min-w-[180px] sm:min-w-[210px] h-16 group shadow-sm hover:shadow-[0_0_20px_rgba(220, 38, 38,0.18)]">
       {!imageError && resolvedImage ? (
         <img
           src={resolvedImage}
@@ -109,7 +109,7 @@ function LogoCard({ item }: { item: BrandLogo }) {
         />
       ) : (
         <div className="flex items-center gap-2.5">
-          <div className="w-6 h-6 rounded bg-[#181818] border border-[#FF4D00]/40 flex items-center justify-center text-[#FF4D00] text-xs font-black">
+          <div className="w-6 h-6 rounded bg-[#181818] border border-[#DC2626]/40 flex items-center justify-center text-[#DC2626] text-xs font-black">
             {item.name.charAt(0)}
           </div>
           <div className="text-left">

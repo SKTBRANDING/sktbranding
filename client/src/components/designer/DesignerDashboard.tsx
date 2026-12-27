@@ -531,16 +531,16 @@ export default function DesignerDashboard({
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-[#F5F5F5] flex flex-col selection:bg-[#FF4D00] selection:text-black">
+    <div className="min-h-screen bg-[#050505] text-[#F5F5F5] flex flex-col selection:bg-[#DC2626] selection:text-white">
       {/* Top Navigation Bar */}
       <header className="sticky top-0 z-40 bg-[#0a0a0a]/90 backdrop-blur-md border-b border-white/[0.08] px-5 sm:px-8 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#141414] border border-[#FF4D00]/50 flex items-center justify-center shadow-[0_0_12px_rgba(255,77,0,0.3)]">
-            <span className="text-[#FF4D00] font-black text-sm">S</span>
+          <div className="w-8 h-8 rounded-lg bg-[#141414] border border-[#DC2626]/50 flex items-center justify-center shadow-[0_0_12px_rgba(220, 38, 38,0.3)]">
+            <span className="text-[#DC2626] font-black text-sm">S</span>
           </div>
           <div>
             <span className="text-sm font-bold tracking-wider text-white">SKT BRANDING</span>
-            <span className="text-[10px] text-[#FF4D00] block tracking-widest uppercase -mt-0.5 font-mono">
+            <span className="text-[10px] text-[#DC2626] block tracking-widest uppercase -mt-0.5 font-mono">
               Designer Studio Workspace
             </span>
           </div>
@@ -554,10 +554,10 @@ export default function DesignerDashboard({
               <img
                 src={designer.avatar}
                 alt={designer.name}
-                className="w-6 h-6 rounded-full object-cover border border-[#FF4D00]/50"
+                className="w-6 h-6 rounded-full object-cover border border-[#DC2626]/50"
               />
             ) : (
-              <div className="w-6 h-6 rounded-full bg-black text-[10px] font-black text-[#FF4D00] flex items-center justify-center">
+              <div className="w-6 h-6 rounded-full bg-black text-[10px] font-black text-[#DC2626] flex items-center justify-center">
                 {designer.name[0]}
               </div>
             )}
@@ -565,7 +565,7 @@ export default function DesignerDashboard({
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-bold text-white block leading-tight">{designer.name}</span>
                 {designer.companyCode && (
-                  <span className="px-1.5 py-0.2 text-[9px] font-mono font-bold bg-[#FF4D00]/15 text-[#FF4D00] border border-[#FF4D00]/30 rounded">
+                  <span className="px-1.5 py-0.2 text-[9px] font-mono font-bold bg-[#DC2626]/15 text-[#DC2626] border border-[#DC2626]/30 rounded">
                     {designer.companyCode}
                   </span>
                 )}
@@ -593,7 +593,7 @@ export default function DesignerDashboard({
         <div className="luxury-card rounded-3xl p-6 border border-white/10 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div
             aria-hidden="true"
-            className="absolute -right-20 -top-20 w-80 h-80 bg-[#FF4D00]/10 rounded-full blur-[100px] pointer-events-none"
+            className="absolute -right-20 -top-20 w-80 h-80 bg-[#DC2626]/10 rounded-full blur-[100px] pointer-events-none"
           />
           <div className="space-y-1 relative z-10">
             <div className="flex items-center gap-2">
@@ -603,7 +603,7 @@ export default function DesignerDashboard({
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-              Welcome, <span className="text-[#FF4D00]">{designer.name}</span>
+              Welcome, <span className="text-[#DC2626]">{designer.name}</span>
             </h1>
             <p className="text-xs text-[#A3A3A3] max-w-xl">
               Track your pending works, review daily assigned briefs, submit high-resolution deliverables, and filter by any assignment date.
@@ -627,16 +627,16 @@ export default function DesignerDashboard({
             onClick={() => setActiveTab('assigned')}
             className={`p-4 rounded-2xl border transition-all cursor-pointer ${
               activeTab === 'assigned'
-                ? 'bg-[#FF4D00]/15 border-[#FF4D00] shadow-[0_0_20px_rgba(255,77,0,0.25)]'
+                ? 'bg-[#DC2626]/15 border-[#DC2626] shadow-[0_0_20px_rgba(220, 38, 38,0.25)]'
                 : 'bg-[#0a0a0a] border-white/10 hover:border-white/20'
             }`}
           >
             <div className="flex items-center justify-between text-xs text-[#A3A3A3] mb-1">
               <span className="font-semibold uppercase tracking-wider text-[10px]">Pending Works</span>
-              <Clock className="w-3.5 h-3.5 text-[#FF4D00]" />
+              <Clock className="w-3.5 h-3.5 text-[#DC2626]" />
             </div>
             <div className="text-2xl font-black text-white">{pendingTasks.length}</div>
-            <div className="text-[10px] text-[#FF4D00] mt-0.5">Action required</div>
+            <div className="text-[10px] text-[#DC2626] mt-0.5">Action required</div>
           </div>
 
           {/* Daily Assigned (Today) */}
@@ -647,7 +647,7 @@ export default function DesignerDashboard({
             }}
             className={`p-4 rounded-2xl border transition-all cursor-pointer ${
               activeTab === 'daily'
-                ? 'bg-[#FF4D00]/15 border-[#FF4D00] shadow-[0_0_20px_rgba(255,77,0,0.25)]'
+                ? 'bg-[#DC2626]/15 border-[#DC2626] shadow-[0_0_20px_rgba(220, 38, 38,0.25)]'
                 : 'bg-[#0a0a0a] border-white/10 hover:border-white/20'
             }`}
           >
@@ -693,7 +693,7 @@ export default function DesignerDashboard({
           <div className="p-4 rounded-2xl bg-[#0a0a0a] border border-white/10">
             <div className="flex items-center justify-between text-xs text-[#A3A3A3] mb-1">
               <span className="font-semibold uppercase tracking-wider text-[10px]">All-Time Works</span>
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#FF4D00]" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#DC2626]" />
             </div>
             <div className="text-2xl font-black text-white">{submissionMetrics.total}</div>
             <div className="text-[10px] text-[#A3A3A3] mt-0.5">Total packages delivered</div>
@@ -706,7 +706,7 @@ export default function DesignerDashboard({
             {/* Date Search controls */}
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs uppercase font-bold text-[#A3A3A3] flex items-center gap-1.5 mr-1">
-                <CalendarDays className="w-4 h-4 text-[#FF4D00]" />
+                <CalendarDays className="w-4 h-4 text-[#DC2626]" />
                 <span>Search Date:</span>
               </span>
 
@@ -715,7 +715,7 @@ export default function DesignerDashboard({
                 type="date"
                 value={dateSearch}
                 onChange={(e) => setDateSearch(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00] font-mono"
+                className="px-3 py-1.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626] font-mono"
               />
 
               {/* Quick Date Pills */}
@@ -732,7 +732,7 @@ export default function DesignerDashboard({
                 type="button"
                 onClick={() => setDateSearch(todayStr)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
-                  dateSearch === todayStr ? 'bg-[#FF4D00] text-black font-bold' : 'bg-[#141414] text-[#A3A3A3] hover:text-white'
+                  dateSearch === todayStr ? 'bg-[#DC2626] text-white font-bold' : 'bg-[#141414] text-[#A3A3A3] hover:text-white'
                 }`}
               >
                 Today
@@ -741,7 +741,7 @@ export default function DesignerDashboard({
                 type="button"
                 onClick={() => setDateSearch(yesterdayStr)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
-                  dateSearch === yesterdayStr ? 'bg-[#FF4D00] text-black font-bold' : 'bg-[#141414] text-[#A3A3A3] hover:text-white'
+                  dateSearch === yesterdayStr ? 'bg-[#DC2626] text-white font-bold' : 'bg-[#141414] text-[#A3A3A3] hover:text-white'
                 }`}
               >
                 Yesterday
@@ -756,7 +756,7 @@ export default function DesignerDashboard({
                 value={textSearch}
                 onChange={(e) => setTextSearch(e.target.value)}
                 placeholder="Search by brief, client, title..."
-                className="w-full pl-8 pr-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#FF4D00]"
+                className="w-full pl-8 pr-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#DC2626]"
               />
               {textSearch && (
                 <button
@@ -774,10 +774,10 @@ export default function DesignerDashboard({
           {(dateSearch || textSearch) && (
             <div className="pt-2 border-t border-white/5 flex items-center justify-between text-xs">
               <span className="text-[#A3A3A3] flex items-center gap-1.5">
-                <Filter className="w-3.5 h-3.5 text-[#FF4D00]" />
+                <Filter className="w-3.5 h-3.5 text-[#DC2626]" />
                 <span>
                   Filtering {dateSearch ? `for date ` : ''}
-                  {dateSearch && <strong className="text-[#FF4D00] font-mono">{dateSearch}</strong>}
+                  {dateSearch && <strong className="text-[#DC2626] font-mono">{dateSearch}</strong>}
                   {textSearch && ` matching "${textSearch}"`} • Showing {displayedTasks.length} work(s)
                 </span>
               </span>
@@ -787,7 +787,7 @@ export default function DesignerDashboard({
                   setDateSearch('');
                   setTextSearch('');
                 }}
-                className="text-[11px] text-[#FF4D00] hover:underline font-bold"
+                className="text-[11px] text-[#DC2626] hover:underline font-bold"
               >
                 Reset Filter
               </button>
@@ -803,7 +803,7 @@ export default function DesignerDashboard({
             onClick={() => setActiveTab('assigned')}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
               activeTab === 'assigned'
-                ? 'bg-[#FF4D00] text-black shadow-[0_0_15px_rgba(255,77,0,0.3)]'
+                ? 'bg-[#DC2626] text-white shadow-[0_0_15px_rgba(220, 38, 38,0.3)]'
                 : 'bg-[#141414] hover:bg-white/10 text-[#A3A3A3] hover:text-white'
             }`}
           >
@@ -811,7 +811,7 @@ export default function DesignerDashboard({
             <span>Assigned Works</span>
             <span
               className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                activeTab === 'assigned' ? 'bg-black text-[#FF4D00]' : 'bg-black text-white'
+                activeTab === 'assigned' ? 'bg-black text-[#DC2626]' : 'bg-black text-white'
               }`}
             >
               {assignedTasks.length}
@@ -824,7 +824,7 @@ export default function DesignerDashboard({
             onClick={() => setActiveTab('in_progress')}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
               activeTab === 'in_progress'
-                ? 'bg-[#FF4D00] text-black shadow-[0_0_15px_rgba(255,77,0,0.3)]'
+                ? 'bg-[#DC2626] text-white shadow-[0_0_15px_rgba(220, 38, 38,0.3)]'
                 : 'bg-[#141414] hover:bg-white/10 text-[#A3A3A3] hover:text-white'
             }`}
           >
@@ -832,7 +832,7 @@ export default function DesignerDashboard({
             <span>Starting Works</span>
             <span
               className={`px-2 py-0.5 rounded-full text-[10px] ${
-                activeTab === 'in_progress' ? 'bg-black text-[#FF4D00]' : 'bg-black text-white'
+                activeTab === 'in_progress' ? 'bg-black text-[#DC2626]' : 'bg-black text-white'
               }`}
             >
               {startingTasks.length}
@@ -845,7 +845,7 @@ export default function DesignerDashboard({
             onClick={() => setActiveTab('submitted')}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
               activeTab === 'submitted'
-                ? 'bg-[#FF4D00] text-black shadow-[0_0_15px_rgba(255,77,0,0.3)]'
+                ? 'bg-[#DC2626] text-white shadow-[0_0_15px_rgba(220, 38, 38,0.3)]'
                 : 'bg-[#141414] hover:bg-white/10 text-[#A3A3A3] hover:text-white'
             }`}
           >
@@ -853,7 +853,7 @@ export default function DesignerDashboard({
             <span>Submitted (Review)</span>
             <span
               className={`px-2 py-0.5 rounded-full text-[10px] ${
-                activeTab === 'submitted' ? 'bg-black text-[#FF4D00]' : 'bg-black text-white'
+                activeTab === 'submitted' ? 'bg-black text-[#DC2626]' : 'bg-black text-white'
               }`}
             >
               {submittedTasks.length}
@@ -866,7 +866,7 @@ export default function DesignerDashboard({
             onClick={() => setActiveTab('revisions')}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
               activeTab === 'revisions'
-                ? 'bg-[#FF4D00] text-black shadow-[0_0_15px_rgba(255,77,0,0.3)]'
+                ? 'bg-[#DC2626] text-white shadow-[0_0_15px_rgba(220, 38, 38,0.3)]'
                 : 'bg-[#141414] hover:bg-white/10 text-[#A3A3A3] hover:text-white'
             }`}
           >
@@ -885,7 +885,7 @@ export default function DesignerDashboard({
             onClick={() => setActiveTab('daily')}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
               activeTab === 'daily'
-                ? 'bg-[#FF4D00] text-black shadow-[0_0_15px_rgba(255,77,0,0.3)]'
+                ? 'bg-[#DC2626] text-white shadow-[0_0_15px_rgba(220, 38, 38,0.3)]'
                 : 'bg-[#141414] hover:bg-white/10 text-[#A3A3A3] hover:text-white'
             }`}
           >
@@ -893,7 +893,7 @@ export default function DesignerDashboard({
             <span>Daily Assigned</span>
             <span
               className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                activeTab === 'daily' ? 'bg-black text-[#FF4D00]' : 'bg-black text-white'
+                activeTab === 'daily' ? 'bg-black text-[#DC2626]' : 'bg-black text-white'
               }`}
             >
               {dailyAssignedTasks.length}
@@ -906,7 +906,7 @@ export default function DesignerDashboard({
             onClick={() => setActiveTab('available')}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
               activeTab === 'available'
-                ? 'bg-[#FF4D00] text-black shadow-[0_0_15px_rgba(255,77,0,0.3)]'
+                ? 'bg-[#DC2626] text-white shadow-[0_0_15px_rgba(220, 38, 38,0.3)]'
                 : 'bg-[#141414] hover:bg-white/10 text-[#A3A3A3] hover:text-white'
             }`}
           >
@@ -914,7 +914,7 @@ export default function DesignerDashboard({
             <span>Available Briefs</span>
             <span
               className={`px-2 py-0.5 rounded-full text-[10px] ${
-                activeTab === 'available' ? 'bg-black text-[#FF4D00]' : 'bg-black text-white'
+                activeTab === 'available' ? 'bg-black text-[#DC2626]' : 'bg-black text-white'
               }`}
             >
               {availableTasks.length}
@@ -927,7 +927,7 @@ export default function DesignerDashboard({
             onClick={() => setActiveTab('completed')}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
               activeTab === 'completed'
-                ? 'bg-[#FF4D00] text-black shadow-[0_0_15px_rgba(255,77,0,0.3)]'
+                ? 'bg-[#DC2626] text-white shadow-[0_0_15px_rgba(220, 38, 38,0.3)]'
                 : 'bg-[#141414] hover:bg-white/10 text-[#A3A3A3] hover:text-white'
             }`}
           >
@@ -935,7 +935,7 @@ export default function DesignerDashboard({
             <span>Completed</span>
             <span
               className={`px-2 py-0.5 rounded-full text-[10px] ${
-                activeTab === 'completed' ? 'bg-black text-[#FF4D00]' : 'bg-black text-white'
+                activeTab === 'completed' ? 'bg-black text-[#DC2626]' : 'bg-black text-white'
               }`}
             >
               {completedTasks.length}
@@ -982,7 +982,7 @@ export default function DesignerDashboard({
                   key={task.id}
                   className={`luxury-card rounded-2xl p-6 border flex flex-col justify-between transition-all duration-300 ${
                     task.status === 'revision_requested'
-                      ? 'border-[#FF4D00]/60 bg-[#160d07] shadow-[0_0_25px_rgba(255,77,0,0.15)]'
+                      ? 'border-[#DC2626]/60 bg-[#160d07] shadow-[0_0_25px_rgba(220, 38, 38,0.15)]'
                       : task.status === 'completed'
                       ? 'border-emerald-500/30 bg-[#07130a]'
                       : 'border-white/10 hover:border-white/20'
@@ -997,7 +997,7 @@ export default function DesignerDashboard({
                             task.priority === 'urgent'
                               ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                               : task.priority === 'high'
-                              ? 'bg-[#FF4D00]/20 text-[#FF4D00] border border-[#FF4D00]/30'
+                              ? 'bg-[#DC2626]/20 text-[#DC2626] border border-[#DC2626]/30'
                               : 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
                           }`}
                         >
@@ -1012,13 +1012,13 @@ export default function DesignerDashboard({
                         )}
 
                         <span className="text-[10px] text-[#A3A3A3] flex items-center gap-1">
-                          <Calendar className="w-3 h-3 text-[#FF4D00]" />
+                          <Calendar className="w-3 h-3 text-[#DC2626]" />
                           <span>Due: {formatDate(task.deadline)}</span>
                         </span>
                       </div>
 
                       {task.status === 'revision_requested' && (
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#FF4D00] text-black animate-pulse flex items-center gap-1">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#DC2626] text-white animate-pulse flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3" />
                           Revision Requested
                         </span>
@@ -1055,14 +1055,14 @@ export default function DesignerDashboard({
                     <div>
                       <h3
                         onClick={() => setSelectedTask(task)}
-                        className="text-lg font-bold text-white hover:text-[#FF4D00] transition-colors cursor-pointer"
+                        className="text-lg font-bold text-white hover:text-[#DC2626] transition-colors cursor-pointer"
                       >
                         {task.title}
                       </h3>
                       <p className="text-xs text-[#A3A3A3] mt-0.5">
                         Client: <strong className="text-white">{task.client}</strong>
                         {(task.serviceCategory || task.category) && (
-                          <span className="ml-2 px-2 py-0.5 rounded bg-white/5 text-[10px] text-[#FF4D00] border border-[#FF4D00]/30 font-medium">
+                          <span className="ml-2 px-2 py-0.5 rounded bg-white/5 text-[10px] text-[#DC2626] border border-[#DC2626]/30 font-medium">
                             {task.serviceCategory || task.category}
                           </span>
                         )}
@@ -1087,8 +1087,8 @@ export default function DesignerDashboard({
 
                     {/* Prominent Revision Banner inside card if revision requested */}
                     {task.status === 'revision_requested' && latestSub?.adminFeedback && (
-                      <div className="p-3 rounded-xl bg-[#FF4D00]/10 border border-[#FF4D00]/40 space-y-1">
-                        <span className="text-[10px] uppercase font-bold text-[#FF4D00] block flex items-center gap-1">
+                      <div className="p-3 rounded-xl bg-[#DC2626]/10 border border-[#DC2626]/40 space-y-1">
+                        <span className="text-[10px] uppercase font-bold text-[#DC2626] block flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3" />
                           Admin Requested Changes:
                         </span>
@@ -1115,7 +1115,7 @@ export default function DesignerDashboard({
                         type="button"
                         onClick={() => handleTakeWork(task)}
                         disabled={isClaiming}
-                        className="px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#FF4D00] hover:bg-[#FF7A00] text-black transition-all shadow-[0_0_15px_rgba(255,77,0,0.3)] disabled:opacity-50 flex items-center gap-1.5"
+                        className="px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#DC2626] hover:bg-[#EF4444] text-white transition-all shadow-[0_0_15px_rgba(220, 38, 38,0.3)] disabled:opacity-50 flex items-center gap-1.5"
                       >
                         <Briefcase className="w-3.5 h-3.5" />
                         <span>{isClaiming ? 'Claiming...' : 'Take Work'}</span>
@@ -1124,7 +1124,7 @@ export default function DesignerDashboard({
                       <button
                         type="button"
                         onClick={() => openSubmissionModal(task)}
-                        className="px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#FF4D00] hover:bg-[#FF7A00] text-black transition-all shadow-[0_0_15px_rgba(255,77,0,0.3)] flex items-center gap-1.5"
+                        className="px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#DC2626] hover:bg-[#EF4444] text-white transition-all shadow-[0_0_15px_rgba(220, 38, 38,0.3)] flex items-center gap-1.5"
                       >
                         <Send className="w-3.5 h-3.5" />
                         <span>Submit Revision</span>
@@ -1135,7 +1135,7 @@ export default function DesignerDashboard({
                           type="button"
                           onClick={() => handleStartWork(task)}
                           disabled={startingTaskId === task.id}
-                          className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#FF4D00] hover:bg-[#FF7A00] text-black transition-all shadow-[0_0_15px_rgba(255,77,0,0.3)] disabled:opacity-50 flex items-center gap-1.5"
+                          className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#DC2626] hover:bg-[#EF4444] text-white transition-all shadow-[0_0_15px_rgba(220, 38, 38,0.3)] disabled:opacity-50 flex items-center gap-1.5"
                         >
                           <ArrowRight className="w-3.5 h-3.5" />
                           <span>{startingTaskId === task.id ? 'Starting...' : 'Start Working'}</span>
@@ -1153,7 +1153,7 @@ export default function DesignerDashboard({
                       <button
                         type="button"
                         onClick={() => openSubmissionModal(task)}
-                        className="px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#FF4D00] hover:bg-[#FF7A00] text-black transition-all shadow-[0_0_15px_rgba(255,77,0,0.3)] flex items-center gap-1.5"
+                        className="px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#DC2626] hover:bg-[#EF4444] text-white transition-all shadow-[0_0_15px_rgba(220, 38, 38,0.3)] flex items-center gap-1.5"
                       >
                         <Send className="w-3.5 h-3.5" />
                         <span>Submit Work</span>
@@ -1162,7 +1162,7 @@ export default function DesignerDashboard({
                       <button
                         type="button"
                         onClick={() => openSubmissionModal(task)}
-                        className="px-4 py-2 rounded-full text-xs font-semibold bg-white/10 hover:bg-[#FF4D00] hover:text-black text-white transition-colors flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-full text-xs font-semibold bg-white/10 hover:bg-[#DC2626] hover:text-white text-white transition-colors flex items-center gap-1.5"
                       >
                         <Upload className="w-3.5 h-3.5" />
                         <span>Upload New Version</span>
@@ -1188,7 +1188,7 @@ export default function DesignerDashboard({
             <div className="p-5 sm:p-6 border-b border-white/10 flex items-start justify-between gap-4 bg-[#141414]">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FF4D00]/20 text-[#FF4D00] border border-[#FF4D00]/30">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#DC2626]/20 text-[#DC2626] border border-[#DC2626]/30">
                     {selectedTask.status.replace('_', ' ').toUpperCase()}
                   </span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-white/10 text-white">
@@ -1211,7 +1211,7 @@ export default function DesignerDashboard({
                       handleTakeWork(selectedTask);
                       setSelectedTask(null);
                     }}
-                    className="px-5 py-2 rounded-full text-xs font-bold uppercase bg-[#FF4D00] text-black hover:bg-[#FF7A00] transition-colors"
+                    className="px-5 py-2 rounded-full text-xs font-bold uppercase bg-[#DC2626] text-white hover:bg-[#EF4444] transition-colors"
                   >
                     Take Work
                   </button>
@@ -1221,7 +1221,7 @@ export default function DesignerDashboard({
                       type="button"
                       onClick={() => handleStartWork(selectedTask)}
                       disabled={startingTaskId === selectedTask.id}
-                      className="px-5 py-2 rounded-full text-xs font-bold uppercase bg-[#FF4D00] text-black hover:bg-[#FF7A00] transition-colors disabled:opacity-50 flex items-center gap-1.5"
+                      className="px-5 py-2 rounded-full text-xs font-bold uppercase bg-[#DC2626] text-white hover:bg-[#EF4444] transition-colors disabled:opacity-50 flex items-center gap-1.5"
                     >
                       <ArrowRight className="w-3.5 h-3.5" />
                       <span>{startingTaskId === selectedTask.id ? 'Starting...' : 'Start Working'}</span>
@@ -1244,7 +1244,7 @@ export default function DesignerDashboard({
                     onClick={() => {
                       openSubmissionModal(selectedTask);
                     }}
-                    className="px-5 py-2 rounded-full text-xs font-bold uppercase bg-[#FF4D00] text-black hover:bg-[#FF7A00] transition-colors flex items-center gap-1.5"
+                    className="px-5 py-2 rounded-full text-xs font-bold uppercase bg-[#DC2626] text-white hover:bg-[#EF4444] transition-colors flex items-center gap-1.5"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>
@@ -1271,9 +1271,9 @@ export default function DesignerDashboard({
             <div className="flex-1 overflow-y-auto p-5 sm:p-8 space-y-8">
               {/* Prominent Revision Banner */}
               {selectedTask.status === 'revision_requested' && (
-                <div className="p-5 rounded-2xl bg-[#FF4D00]/15 border border-[#FF4D00]/50 space-y-4 animate-in fade-in">
+                <div className="p-5 rounded-2xl bg-[#DC2626]/15 border border-[#DC2626]/50 space-y-4 animate-in fade-in">
                   <div className="flex items-center gap-2 text-white font-bold text-sm">
-                    <AlertTriangle className="w-5 h-5 text-[#FF4D00] flex-shrink-0" />
+                    <AlertTriangle className="w-5 h-5 text-[#DC2626] flex-shrink-0" />
                     <span>Administrator Requested Revisions</span>
                   </div>
 
@@ -1286,7 +1286,7 @@ export default function DesignerDashboard({
                   {/* Admin Voice Message if attached */}
                   {selectedTask.submissions?.[0]?.adminVoiceFeedback && (
                     <div className="space-y-1.5 pt-1">
-                      <span className="text-[10px] uppercase font-bold text-[#FF4D00] block flex items-center gap-1.5">
+                      <span className="text-[10px] uppercase font-bold text-[#DC2626] block flex items-center gap-1.5">
                         <Mic className="w-3.5 h-3.5" />
                         <span>Verbal Revision Directions & Voice Memo</span>
                       </span>
@@ -1316,7 +1316,7 @@ export default function DesignerDashboard({
                   <button
                     type="button"
                     onClick={() => openSubmissionModal(selectedTask)}
-                    className="px-5 py-2.5 rounded-full text-xs font-bold uppercase bg-[#FF4D00] text-black hover:bg-[#FF7A00] transition-colors"
+                    className="px-5 py-2.5 rounded-full text-xs font-bold uppercase bg-[#DC2626] text-white hover:bg-[#EF4444] transition-colors"
                   >
                     Upload Revised Files Now →
                   </button>
@@ -1325,9 +1325,9 @@ export default function DesignerDashboard({
 
               {/* Voice Brief Audio Player if attached */}
               {selectedTask.voiceBrief && (
-                <div className="p-4 rounded-2xl bg-[#141414] border border-[#FF4D00]/30 space-y-2">
+                <div className="p-4 rounded-2xl bg-[#141414] border border-[#DC2626]/30 space-y-2">
                   <div className="flex items-center gap-2">
-                    <Mic className="w-4 h-4 text-[#FF4D00]" />
+                    <Mic className="w-4 h-4 text-[#DC2626]" />
                     <span className="text-xs uppercase font-bold text-white tracking-wider">
                       Creative Voice Brief & Verbal Directions
                     </span>
@@ -1345,7 +1345,7 @@ export default function DesignerDashboard({
                 <div className="p-4 rounded-2xl bg-[#141414] border border-white/10 space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-[#FF4D00]" />
+                      <FileText className="w-4 h-4 text-[#DC2626]" />
                       <span className="text-xs uppercase font-bold text-white tracking-wider">
                         Design Copy & Text Contents
                       </span>
@@ -1376,7 +1376,7 @@ export default function DesignerDashboard({
 
               {/* Creative Brief */}
               <div className="space-y-3">
-                <h4 className="text-xs uppercase font-bold tracking-wider text-[#FF4D00]">
+                <h4 className="text-xs uppercase font-bold tracking-wider text-[#DC2626]">
                   Project Brief & Creative Direction
                 </h4>
                 <p className="text-xs sm:text-sm text-[#E5E5E5] leading-relaxed whitespace-pre-line bg-[#141414] p-5 rounded-2xl border border-white/5">
@@ -1441,7 +1441,7 @@ export default function DesignerDashboard({
             {/* Fixed Modal Header */}
             <div className="p-5 sm:p-6 flex items-center justify-between border-b border-white/10 bg-[#141414] flex-shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-[#FF4D00]/10 border border-[#FF4D00]/40 flex items-center justify-center text-[#FF4D00] flex-shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[#DC2626]/10 border border-[#DC2626]/40 flex items-center justify-center text-[#DC2626] flex-shrink-0">
                   <Send className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
@@ -1472,7 +1472,7 @@ export default function DesignerDashboard({
                 {/* Deliverable File Upload Box */}
                 <div className="space-y-2 p-5 rounded-2xl bg-[#141414] border border-white/10">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs uppercase font-bold text-[#FF4D00]">
+                    <label className="block text-xs uppercase font-bold text-[#DC2626]">
                       Upload Work / Deliverable Files
                     </label>
                     <span className="text-[10px] text-[#A3A3A3]">Max 100MB per file</span>
@@ -1505,12 +1505,12 @@ export default function DesignerDashboard({
                     }}
                     className={`border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 select-none ${
                       isDragging
-                        ? 'border-[#FF4D00] bg-[#FF4D00]/10 scale-[1.01] shadow-[0_0_20px_rgba(255,77,0,0.25)]'
-                        : 'border-white/20 hover:border-[#FF4D00] bg-[#0a0a0a]'
+                        ? 'border-[#DC2626] bg-[#DC2626]/10 scale-[1.01] shadow-[0_0_20px_rgba(220, 38, 38,0.25)]'
+                        : 'border-white/20 hover:border-[#DC2626] bg-[#0a0a0a]'
                     }`}
                   >
                     <Upload
-                      className={`w-8 h-8 text-[#FF4D00] mb-2 ${
+                      className={`w-8 h-8 text-[#DC2626] mb-2 ${
                         uploadingFiles ? 'animate-bounce' : isDragging ? 'scale-125 transition-transform' : ''
                       }`}
                     />
@@ -1534,7 +1534,7 @@ export default function DesignerDashboard({
                   </label>
 
                   {uploadingFiles && (
-                    <p className="text-xs text-[#FF4D00] animate-pulse text-center pt-2 font-medium">
+                    <p className="text-xs text-[#DC2626] animate-pulse text-center pt-2 font-medium">
                       Uploading deliverable files at original quality...
                     </p>
                   )}
@@ -1562,13 +1562,13 @@ export default function DesignerDashboard({
 
                 {/* Work Category for Report Sectioning & Deliverable Summary */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs uppercase font-semibold text-[#FF4D00]">
+                  <label className="block text-xs uppercase font-semibold text-[#DC2626]">
                     Work Category (Report Section)
                   </label>
                   <select
                     value={submissionWorkCategory}
                     onChange={(e) => setSubmissionWorkCategory(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   >
                     {[
                       'Poster Design',
@@ -1621,7 +1621,7 @@ export default function DesignerDashboard({
                       placeholder="e.g. Final Poster Set + Print PDF"
                       value={submissionWorkSummary}
                       onChange={(e) => setSubmissionWorkSummary(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#FF4D00]"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#DC2626]"
                     />
                   </div>
 
@@ -1634,7 +1634,7 @@ export default function DesignerDashboard({
                       placeholder="https://drive.google.com/... or Figma link"
                       value={submissionDeliverableLink}
                       onChange={(e) => setSubmissionDeliverableLink(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#FF4D00]"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#DC2626]"
                     />
                   </div>
                 </div>
@@ -1649,7 +1649,7 @@ export default function DesignerDashboard({
                     placeholder="Explain your design execution, revisions made, dimensions/formats included, color codes, or details for the review team..."
                     value={submissionNotes}
                     onChange={(e) => setSubmissionNotes(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-3 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -1684,7 +1684,7 @@ export default function DesignerDashboard({
                       !submissionNotes.trim() &&
                       !submissionVoiceNote)
                   }
-                  className="px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-[#FF4D00] hover:bg-[#FF7A00] transition-all shadow-[0_0_20px_rgba(255,77,0,0.4)] disabled:opacity-50"
+                  className="px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-[#DC2626] hover:bg-[#EF4444] transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.4)] disabled:opacity-50"
                 >
                   {submittingWork ? 'Submitting...' : 'Submit Deliverables for Review'}
                 </button>

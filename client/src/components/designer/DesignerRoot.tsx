@@ -133,13 +133,13 @@ export default function DesignerRoot({
             className={`px-5 py-3.5 rounded-2xl border shadow-2xl flex items-center gap-3 text-xs font-semibold ${
               toast.type === 'error'
                 ? 'bg-red-950/90 border-red-500/50 text-red-200'
-                : 'bg-[#141414]/95 border-[#FF4D00]/60 text-white shadow-[0_0_25px_rgba(255,77,0,0.3)]'
+                : 'bg-[#141414]/95 border-[#DC2626]/60 text-white shadow-[0_0_25px_rgba(220, 38, 38,0.3)]'
             }`}
           >
             {toast.type === 'error' ? (
               <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 text-[#FF4D00] flex-shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#DC2626] flex-shrink-0" />
             )}
             <span>{toast.message}</span>
             <button

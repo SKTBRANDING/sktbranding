@@ -59,24 +59,24 @@ export default function ServicesSection({ services, onSelectService }: ServicesS
   };
 
   return (
-    <section id="services" className="py-28 bg-[#050505] relative border-b border-white/[0.06]">
+    <section id="services" className="py-28 bg-transparent relative border-b border-white/[0.06]">
       {/* Background glow behind cards */}
       <div 
         aria-hidden="true"
-        className="absolute top-1/2 left-0 w-96 h-96 bg-[#FF4D00]/10 rounded-full blur-[140px] pointer-events-none" 
+        className="absolute top-1/2 left-0 w-96 h-96 bg-[#DC2626]/10 rounded-full blur-[140px] pointer-events-none" 
       />
 
       <div className="max-w-7xl mx-auto px-5 sm:px-8 relative z-10">
         {/* Section Header */}
         <div className="max-w-3xl mb-16 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141414] border border-[#FF4D00]/30 text-xs font-semibold text-[#FF4D00] uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141414] border border-[#DC2626]/30 text-xs font-semibold text-[#DC2626] uppercase tracking-wider">
             <Compass className="w-3.5 h-3.5" />
             <span>Specialized Capabilities</span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#F5F5F5] leading-tight">
             Crafting Identities That Command{' '}
-            <span className="font-serif italic font-normal text-white orange-gradient-text">
+            <span className="font-bold text-white orange-gradient-text">
               Respect.
             </span>
           </h2>
@@ -91,10 +91,10 @@ export default function ServicesSection({ services, onSelectService }: ServicesS
           {services.map((service, index) => (
             <div
               key={service.id || index}
-              className="luxury-card rounded-3xl p-8 flex flex-col justify-between group hover:border-[#FF4D00]/50 transition-all duration-300 relative overflow-hidden"
+              className="luxury-card rounded-3xl p-8 flex flex-col justify-between group hover:border-[#DC2626]/50 transition-all duration-300 relative overflow-hidden"
             >
               {/* Subtle orange accent top bar */}
-              <div className="absolute top-0 left-8 right-8 h-[2px] bg-gradient-to-r from-transparent via-[#FF4D00]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute top-0 left-8 right-8 h-[2px] bg-gradient-to-r from-transparent via-[#DC2626]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
               <div className="space-y-6">
                 {/* Icon & Index Badge */}

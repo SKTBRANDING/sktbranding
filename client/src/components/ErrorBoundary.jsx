@@ -25,14 +25,14 @@ export class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#050505] text-[#F5F5F5] flex items-center justify-center p-6 selection:bg-[#FF4D00] selection:text-black font-sans">
+        <div className="min-h-screen bg-[#050505] text-[#F5F5F5] flex items-center justify-center p-6 selection:bg-[#DC2626] selection:text-white font-sans">
           <div className="w-full max-w-lg p-8 rounded-3xl bg-[#0D0D0D] border border-white/10 shadow-2xl text-center space-y-6">
-            <div className="w-14 h-14 rounded-2xl bg-black border border-[#FF4D00]/50 flex items-center justify-center mx-auto text-[#FF4D00] shadow-[0_0_20px_rgba(255,77,0,0.3)]">
+            <div className="w-14 h-14 rounded-2xl bg-black border border-[#DC2626]/50 flex items-center justify-center mx-auto text-[#DC2626] shadow-[0_0_20px_rgba(220, 38, 38,0.3)]">
               <span className="text-xl font-black">S</span>
             </div>
 
             <div className="space-y-2">
-              <span className="px-3 py-1 rounded-full text-[10px] font-mono tracking-widest uppercase bg-[#FF4D00]/10 text-[#FF4D00] border border-[#FF4D00]/30 inline-block">
+              <span className="px-3 py-1 rounded-full text-[10px] font-mono tracking-widest uppercase bg-[#DC2626]/10 text-[#DC2626] border border-[#DC2626]/30 inline-block">
                 Display Recovery System
               </span>
               <h1 className="text-2xl font-black text-white tracking-tight">
@@ -53,7 +53,7 @@ export class ErrorBoundary extends React.Component {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[#FF4D00] text-black font-bold text-xs tracking-wider uppercase hover:bg-[#FF7A00] transition-all cursor-pointer shadow-lg shadow-[#FF4D00]/20"
+                className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[#DC2626] text-white font-bold text-xs tracking-wider uppercase hover:bg-[#EF4444] transition-all cursor-pointer shadow-lg shadow-[#DC2626]/20"
               >
                 Reload Studio
               </button>

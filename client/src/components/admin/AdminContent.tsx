@@ -241,7 +241,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
           type="button"
           onClick={() => handleSave()}
           disabled={saving}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-[#FF4D00] hover:bg-[#FF7A00] transition-all shadow-[0_0_20px_rgba(255,77,0,0.4)] disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-[#DC2626] hover:bg-[#EF4444] transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.4)] disabled:opacity-50"
         >
           <Save className="w-4 h-4" />
           <span>{saving ? 'Publishing...' : 'Save & Publish Live'}</span>
@@ -263,7 +263,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
             onClick={() => setActiveTab(tab.id as any)}
             className={`px-4 py-2 rounded-xl text-xs font-semibold tracking-wider transition-colors whitespace-nowrap ${
               activeTab === tab.id
-                ? 'bg-[#FF4D00] text-black font-bold shadow-md'
+                ? 'bg-[#DC2626] text-white font-bold shadow-md'
                 : 'text-[#A3A3A3] hover:text-white hover:bg-white/5'
             }`}
           >
@@ -291,7 +291,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                 First impression presented to public visitors at the top of the homepage.
               </p>
             </div>
-            <span className="text-[10px] text-[#FF4D00] font-mono uppercase bg-[#FF4D00]/10 px-2.5 py-1 rounded-full border border-[#FF4D00]/20">
+            <span className="text-[10px] text-[#DC2626] font-mono uppercase bg-[#DC2626]/10 px-2.5 py-1 rounded-full border border-[#DC2626]/20">
               Live Editable
             </span>
           </div>
@@ -310,7 +310,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                     hero: { ...formData.hero, badge: e.target.value },
                   })
                 }
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
 
@@ -327,7 +327,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                     hero: { ...formData.hero, headline: e.target.value },
                   })
                 }
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
               <span className="text-[10px] text-[#737373]">
                 Tip: The words &ldquo;Your Brand&rdquo; will automatically receive luxury serif italic styling.
@@ -348,14 +348,14 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                   hero: { ...formData.hero, supportingCopy: e.target.value },
                 })
               }
-              className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
             />
           </div>
 
           {/* Button Text & Links */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 p-4 rounded-2xl bg-[#0a0a0a] border border-white/5">
             <div className="space-y-3">
-              <h4 className="text-xs uppercase tracking-wider text-[#FF4D00] font-bold">
+              <h4 className="text-xs uppercase tracking-wider text-[#DC2626] font-bold">
                 Primary Button
               </h4>
               <input
@@ -368,7 +368,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                     hero: { ...formData.hero, secondaryButtonText: e.target.value },
                   })
                 }
-                className="w-full px-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
               <input
                 type="text"
@@ -380,7 +380,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                     hero: { ...formData.hero, secondaryButtonLink: e.target.value },
                   })
                 }
-                className="w-full px-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
 
@@ -398,7 +398,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                     hero: { ...formData.hero, primaryButtonText: e.target.value },
                   })
                 }
-                className="w-full px-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
               <input
                 type="text"
@@ -410,7 +410,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                     hero: { ...formData.hero, primaryButtonLink: e.target.value },
                   })
                 }
-                className="w-full px-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
           </div>
@@ -442,10 +442,10 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                     })
                   }
                   placeholder="https://images.unsplash.com/..."
-                  className="w-full px-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                  className="w-full px-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                 />
                 <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs cursor-pointer text-white transition-colors">
-                  <Upload className="w-3.5 h-3.5 text-[#FF4D00]" />
+                  <Upload className="w-3.5 h-3.5 text-[#DC2626]" />
                   <span>{uploadingTarget === 'hero' ? 'Uploading...' : 'Upload Image File'}</span>
                   <input
                     type="file"
@@ -477,7 +477,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                 onClick={addStat}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white"
               >
-                <Plus className="w-3.5 h-3.5 text-[#FF4D00]" />
+                <Plus className="w-3.5 h-3.5 text-[#DC2626]" />
                 <span>Add Metric</span>
               </button>
             </div>
@@ -532,7 +532,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                 Editorial split layout communicating your design philosophy, values, and leadership credentials.
               </p>
             </div>
-            <span className="text-[10px] text-[#FF4D00] font-mono uppercase bg-[#FF4D00]/10 px-2.5 py-1 rounded-full border border-[#FF4D00]/20">
+            <span className="text-[10px] text-[#DC2626] font-mono uppercase bg-[#DC2626]/10 px-2.5 py-1 rounded-full border border-[#DC2626]/20">
               Live Editable
             </span>
           </div>
@@ -551,7 +551,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                     about: { ...formData.about, badge: e.target.value },
                   })
                 }
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
 
@@ -568,7 +568,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                     about: { ...formData.about, headline: e.target.value },
                   })
                 }
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
               />
             </div>
           </div>
@@ -586,7 +586,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                   about: { ...formData.about, intro: e.target.value },
                 })
               }
-              className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
             />
           </div>
 
@@ -603,7 +603,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                   about: { ...formData.about, approach: e.target.value },
                 })
               }
-              className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
             />
           </div>
 
@@ -632,7 +632,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                   className="w-full px-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white"
                 />
                 <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs cursor-pointer text-white">
-                  <Upload className="w-3.5 h-3.5 text-[#FF4D00]" />
+                  <Upload className="w-3.5 h-3.5 text-[#DC2626]" />
                   <span>{uploadingTarget === 'about' ? 'Uploading...' : 'Upload Image File'}</span>
                   <input
                     type="file"
@@ -664,7 +664,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                 onClick={addValue}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white"
               >
-                <Plus className="w-3.5 h-3.5 text-[#FF4D00]" />
+                <Plus className="w-3.5 h-3.5 text-[#DC2626]" />
                 <span>Add Pillar</span>
               </button>
             </div>
@@ -676,7 +676,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                   className="p-4 rounded-xl bg-[#141414] border border-white/10 space-y-3 relative group"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono font-bold text-[#FF4D00]">
+                    <span className="text-xs font-mono font-bold text-[#DC2626]">
                       Pillar 0{vIdx + 1}
                     </span>
                     <button
@@ -730,7 +730,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                       },
                     })
                   }
-                  className="w-4 h-4 rounded text-[#FF4D00]"
+                  className="w-4 h-4 rounded text-[#DC2626]"
                 />
                 <span>Enabled</span>
               </label>
@@ -796,7 +796,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                     className="flex-1 px-3 py-1.5 rounded-lg bg-[#0a0a0a] border border-white/10 text-xs text-white"
                   />
                   <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs cursor-pointer text-white">
-                    <Upload className="w-3.5 h-3.5 text-[#FF4D00]" />
+                    <Upload className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>{uploadingTarget === 'founder' ? 'Uploading...' : 'Upload'}</span>
                     <input
                       type="file"
@@ -846,7 +846,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
               onClick={addProcessStep}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white"
             >
-              <Plus className="w-3.5 h-3.5 text-[#FF4D00]" />
+              <Plus className="w-3.5 h-3.5 text-[#DC2626]" />
               <span>Add Phase</span>
             </button>
           </div>
@@ -905,7 +905,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                           process: { ...formData.process, steps: newSteps },
                         });
                       }}
-                      className="w-14 px-2 py-1 rounded bg-[#141414] border border-white/10 text-xs font-mono font-bold text-[#FF4D00] text-center"
+                      className="w-14 px-2 py-1 rounded bg-[#141414] border border-white/10 text-xs font-mono font-bold text-[#DC2626] text-center"
                     />
                     <span className="text-xs text-white font-bold">
                       {step.title || `Phase ${step.number}`}
@@ -1008,7 +1008,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                     className="flex-1 px-3 py-1.5 rounded-lg bg-[#0a0a0a] border border-white/10 text-xs text-white"
                   />
                   <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs cursor-pointer text-white">
-                    <Upload className="w-3.5 h-3.5 text-[#FF4D00]" />
+                    <Upload className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>Upload</span>
                     <input
                       type="file"
@@ -1037,7 +1037,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                 Headline and supportive text positioned directly beside the client inquiry form.
               </p>
             </div>
-            <span className="text-[10px] text-[#FF4D00] font-mono uppercase bg-[#FF4D00]/10 px-2.5 py-1 rounded-full border border-[#FF4D00]/20">
+            <span className="text-[10px] text-[#DC2626] font-mono uppercase bg-[#DC2626]/10 px-2.5 py-1 rounded-full border border-[#DC2626]/20">
               Live Editable
             </span>
           </div>

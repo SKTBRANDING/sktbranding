@@ -42,11 +42,11 @@ export default function Hero({ content }: HeroProps) {
       {/* Background ambient glow shapes */}
       <div 
         aria-hidden="true"
-        className="absolute top-1/4 right-0 w-[550px] h-[550px] bg-[#FF4D00]/15 rounded-full blur-[140px] pointer-events-none -mr-48" 
+        className="absolute top-1/4 right-0 w-[550px] h-[550px] bg-[#DC2626]/15 rounded-full blur-[140px] pointer-events-none -mr-48" 
       />
       <div 
         aria-hidden="true"
-        className="absolute bottom-10 right-1/3 w-[350px] h-[350px] bg-[#FF7A00]/10 rounded-full blur-[120px] pointer-events-none" 
+        className="absolute bottom-10 right-1/3 w-[350px] h-[350px] bg-[#EF4444]/10 rounded-full blur-[120px] pointer-events-none" 
       />
 
       <div className="max-w-7xl mx-auto px-5 sm:px-8 w-full relative z-10">
@@ -55,8 +55,8 @@ export default function Hero({ content }: HeroProps) {
           {/* Left Column: Typography & CTAs */}
           <div className="lg:col-span-7 flex flex-col items-start space-y-8">
             {/* Pill badge */}
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#141414] border border-[#FF4D00]/30 shadow-[0_0_15px_rgba(255,77,0,0.15)]">
-              <span className="w-2 h-2 rounded-full bg-[#FF4D00] animate-pulse" />
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#141414] border border-[#DC2626]/30 shadow-[0_0_15px_rgba(220, 38, 38,0.15)]">
+              <span className="w-2 h-2 rounded-full bg-[#DC2626] animate-pulse" />
               <span className="text-xs font-semibold tracking-wider text-[#A3A3A3] uppercase">
                 {badgeText}
               </span>
@@ -72,7 +72,7 @@ export default function Hero({ content }: HeroProps) {
                     <span key={idx} className="block">
                       {parts.map((p, pIdx) => 
                         p.toLowerCase() === 'your brand' ? (
-                          <span key={pIdx} className="font-serif italic font-normal text-white orange-gradient-text px-1">
+                          <span key={pIdx} className="font-bold text-white orange-gradient-text px-1">
                             {p}
                           </span>
                         ) : (
@@ -100,7 +100,7 @@ export default function Hero({ content }: HeroProps) {
               {/* Primary Button */}
               <a
                 href={secondaryButtonLink}
-                className="group relative inline-flex items-center justify-center gap-2.5 px-7 py-4 text-sm font-bold uppercase tracking-wider text-black bg-[#FF4D00] rounded-full hover:bg-[#FF7A00] transition-all duration-300 shadow-[0_0_25px_rgba(255,77,0,0.45)] hover:shadow-[0_0_35px_rgba(255,122,0,0.6)] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#FF4D00]"
+                className="group relative inline-flex items-center justify-center gap-2.5 px-7 py-4 text-sm font-bold uppercase tracking-wider text-white bg-[#DC2626] rounded-full hover:bg-[#EF4444] transition-all duration-300 shadow-[0_0_25px_rgba(220, 38, 38,0.45)] hover:shadow-[0_0_35px_rgba(239, 68, 68,0.6)] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#DC2626]"
               >
                 <span>{secondaryButtonText}</span>
                 <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -109,10 +109,10 @@ export default function Hero({ content }: HeroProps) {
               {/* Secondary Button */}
               <a
                 href={primaryButtonLink}
-                className="group inline-flex items-center justify-center gap-2.5 px-7 py-4 text-sm font-semibold uppercase tracking-wider text-[#F5F5F5] bg-[#141414] border border-white/10 rounded-full hover:border-[#FF4D00]/50 hover:bg-[#1a1a1a] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                className="group inline-flex items-center justify-center gap-2.5 px-7 py-4 text-sm font-semibold uppercase tracking-wider text-[#F5F5F5] bg-[#141414] border border-white/10 rounded-full hover:border-[#DC2626]/50 hover:bg-[#1a1a1a] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
               >
                 <span>{primaryButtonText}</span>
-                <ArrowDown className="w-4 h-4 text-[#A3A3A3] group-hover:text-[#FF4D00] transition-colors" />
+                <ArrowDown className="w-4 h-4 text-[#A3A3A3] group-hover:text-[#DC2626] transition-colors" />
               </a>
             </div>
 
@@ -141,7 +141,7 @@ export default function Hero({ content }: HeroProps) {
               {/* Backlight glow */}
               <div 
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-tr from-[#FF4D00]/25 via-transparent to-[#FF7A00]/20 mix-blend-screen pointer-events-none" 
+                className="absolute inset-0 bg-gradient-to-tr from-[#DC2626]/25 via-transparent to-[#EF4444]/20 mix-blend-screen pointer-events-none" 
               />
               
               {/* Visual artwork: Image or 3D composition */}
@@ -157,17 +157,17 @@ export default function Hero({ content }: HeroProps) {
               ) : (
                 <div className="w-full h-full flex flex-col justify-between p-8 bg-gradient-to-br from-[#1a1a1a] via-[#0d0d0d] to-[#050505]">
                   <div className="flex justify-between items-start">
-                    <div className="px-3 py-1 rounded bg-black/60 border border-white/10 text-[10px] tracking-widest text-[#FF4D00] uppercase font-bold">
+                    <div className="px-3 py-1 rounded bg-black/60 border border-white/10 text-[10px] tracking-widest text-[#DC2626] uppercase font-bold">
                       Identity / 01
                     </div>
-                    <Sparkles className="w-5 h-5 text-[#FF7A00]" />
+                    <Sparkles className="w-5 h-5 text-[#EF4444]" />
                   </div>
                   
                   <div className="relative my-auto flex items-center justify-center py-10">
                     {/* Glowing ring/torus visual */}
-                    <div className="w-44 h-44 rounded-full border-2 border-[#FF4D00]/40 shadow-[0_0_60px_rgba(255,77,0,0.5)] flex items-center justify-center animate-pulse">
-                      <div className="w-28 h-28 rounded-full border border-[#FF7A00]/50 shadow-[0_0_30px_rgba(255,122,0,0.4)] flex items-center justify-center">
-                        <span className="font-serif italic text-3xl font-bold text-white">SKT</span>
+                    <div className="w-44 h-44 rounded-full border-2 border-[#DC2626]/40 shadow-[0_0_60px_rgba(220, 38, 38,0.5)] flex items-center justify-center animate-pulse">
+                      <div className="w-28 h-28 rounded-full border border-[#EF4444]/50 shadow-[0_0_30px_rgba(239, 68, 68,0.4)] flex items-center justify-center">
+                        <span className="font-semibold text-3xl font-bold text-white">SKT</span>
                       </div>
                     </div>
                   </div>
@@ -185,7 +185,7 @@ export default function Hero({ content }: HeroProps) {
                   <p className="text-[11px] uppercase tracking-wider text-[#A3A3A3]">Aesthetic Philosophy</p>
                   <p className="text-xs font-semibold text-[#F5F5F5]">Form Follows Distinction</p>
                 </div>
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FF4D00]/20 border border-[#FF4D00]/40 text-[10px] font-bold text-[#FF4D00]">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#DC2626]/20 border border-[#DC2626]/40 text-[10px] font-bold text-[#DC2626]">
                   <span>2025</span>
                 </div>
               </div>

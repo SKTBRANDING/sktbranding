@@ -162,7 +162,7 @@ export default function AdminTestimonials({
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-[#FF4D00] hover:bg-[#FF7A00] transition-all shadow-[0_0_20px_rgba(255,77,0,0.4)]"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-[#DC2626] hover:bg-[#EF4444] transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.4)]"
         >
           <Plus className="w-4 h-4" />
           <span>Add Genuine Testimonial</span>
@@ -183,11 +183,11 @@ export default function AdminTestimonials({
           {testimonials.map((t) => (
             <div
               key={t.id}
-              className="luxury-card rounded-3xl p-6 border border-white/10 flex flex-col justify-between group hover:border-[#FF4D00]/40 transition-all"
+              className="luxury-card rounded-3xl p-6 border border-white/10 flex flex-col justify-between group hover:border-[#DC2626]/40 transition-all"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1 text-[#FF7A00]">
+                  <div className="flex items-center gap-1 text-[#EF4444]">
                     {[...Array(t.rating || 5)].map((_, i) => (
                       <Star key={i} className="w-3.5 h-3.5 fill-current" />
                     ))}
@@ -220,7 +220,7 @@ export default function AdminTestimonials({
                       <img src={resolveMediaUrl(t.avatar)} alt={t.author} className="w-full h-full object-cover" />
                     </div>
                   ) : (
-                    <div className="w-9 h-9 rounded-full bg-[#1c1c1c] text-[#FF4D00] font-bold text-xs flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-full bg-[#1c1c1c] text-[#DC2626] font-bold text-xs flex items-center justify-center">
                       {t.author.charAt(0)}
                     </div>
                   )}
@@ -292,7 +292,7 @@ export default function AdminTestimonials({
             
             <div className="flex items-center justify-between p-6 bg-[#141414] border-b border-white/10">
               <div className="flex items-center gap-2">
-                <Quote className="w-4 h-4 text-[#FF4D00]" />
+                <Quote className="w-4 h-4 text-[#DC2626]" />
                 <h3 className="text-base font-bold text-white">
                   {editingTestimonial ? 'Edit Testimonial' : 'Add Client Testimonial'}
                 </h3>
@@ -317,7 +317,7 @@ export default function AdminTestimonials({
                   value={formData.quote}
                   onChange={(e) => setFormData({ ...formData, quote: e.target.value })}
                   placeholder="&ldquo;SKT Branding redefined how our brand presents itself to the world...&rdquo;"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                 />
               </div>
 
@@ -332,7 +332,7 @@ export default function AdminTestimonials({
                     value={formData.author}
                     onChange={(e) => setFormData({ ...formData, author: e.target.value })}
                     placeholder="e.g. Sarah Jenkins"
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -343,7 +343,7 @@ export default function AdminTestimonials({
                   <select
                     value={formData.rating}
                     onChange={(e) => setFormData({ ...formData, rating: parseInt(e.target.value, 10) || 5 })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   >
                     <option value={5}>★★★★★ (5 Stars)</option>
                     <option value={4}>★★★★☆ (4 Stars)</option>
@@ -362,7 +362,7 @@ export default function AdminTestimonials({
                     value={formData.role}
                     onChange={(e) => setFormData({ ...formData, role: e.target.value })}
                     placeholder="e.g. Head of Marketing"
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -375,7 +375,7 @@ export default function AdminTestimonials({
                     value={formData.company}
                     onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                     placeholder="e.g. Aether Dynamics"
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
               </div>
@@ -394,7 +394,7 @@ export default function AdminTestimonials({
                     className="flex-1 px-3 py-1.5 rounded-lg bg-[#0a0a0a] border border-white/10 text-xs text-white"
                   />
                   <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs cursor-pointer text-white">
-                    <Upload className="w-3.5 h-3.5 text-[#FF4D00]" />
+                    <Upload className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>{uploadingAvatar ? '...' : 'Upload'}</span>
                     <input
                       type="file"
@@ -415,7 +415,7 @@ export default function AdminTestimonials({
                     type="checkbox"
                     checked={formData.published}
                     onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
-                    className="w-4 h-4 rounded text-[#FF4D00]"
+                    className="w-4 h-4 rounded text-[#DC2626]"
                   />
                   <span>Published (Display live on client website)</span>
                 </label>
@@ -432,7 +432,7 @@ export default function AdminTestimonials({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-[#FF4D00] hover:bg-[#FF7A00] shadow-[0_0_20px_rgba(255,77,0,0.4)]"
+                  className="px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-[#DC2626] hover:bg-[#EF4444] shadow-[0_0_20px_rgba(220, 38, 38,0.4)]"
                 >
                   {saving ? 'Saving...' : editingTestimonial ? 'Save Changes' : 'Create Testimonial'}
                 </button>

@@ -491,7 +491,7 @@ export default function AdminDesigners({
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
             <span>Designer Workspace Management & Productivity</span>
-            <span className="text-xs uppercase font-mono px-2.5 py-0.5 rounded-full bg-[#FF4D00]/10 text-[#FF4D00] border border-[#FF4D00]/30 font-bold">
+            <span className="text-xs uppercase font-mono px-2.5 py-0.5 rounded-full bg-[#DC2626]/10 text-[#DC2626] border border-[#DC2626]/30 font-bold">
               {designers.length} Active
             </span>
           </h2>
@@ -503,7 +503,7 @@ export default function AdminDesigners({
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF4D00] hover:bg-[#FF6A26] text-xs font-bold text-black transition-all shadow-[0_0_20px_rgba(255,77,0,0.35)] active:scale-95"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-xs font-bold text-white transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.35)] active:scale-95"
         >
           <UserPlus className="w-4 h-4" />
           <span>Add New Designer</span>
@@ -515,7 +515,7 @@ export default function AdminDesigners({
         <div className="p-4 rounded-2xl bg-[#0D0D0D] border border-white/10 flex flex-col justify-between">
           <div className="flex items-center justify-between text-[#A3A3A3] mb-2">
             <span className="text-[10px] uppercase font-bold tracking-wider">Submissions Today</span>
-            <Calendar className="w-4 h-4 text-[#FF4D00]" />
+            <Calendar className="w-4 h-4 text-[#DC2626]" />
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-black text-white">{totalSubmissionsToday}</span>
@@ -526,7 +526,7 @@ export default function AdminDesigners({
         <div className="p-4 rounded-2xl bg-[#0D0D0D] border border-white/10 flex flex-col justify-between">
           <div className="flex items-center justify-between text-[#A3A3A3] mb-2">
             <span className="text-[10px] uppercase font-bold tracking-wider">Submissions This Week</span>
-            <TrendingUp className="w-4 h-4 text-[#FF7A00]" />
+            <TrendingUp className="w-4 h-4 text-[#EF4444]" />
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-black text-white">{totalSubmissionsThisWeek}</span>
@@ -551,7 +551,7 @@ export default function AdminDesigners({
             <Clock className="w-4 h-4 text-purple-400" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-[#FF4D00]">{totalPendingWorks}</span>
+            <span className="text-2xl font-black text-[#DC2626]">{totalPendingWorks}</span>
             <span className="text-[10px] text-[#A3A3A3] font-medium">In Progress</span>
           </div>
         </div>
@@ -568,7 +568,7 @@ export default function AdminDesigners({
               placeholder="Search designer by name, email, specialty, or password token..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#FF4D00]"
+              className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#DC2626]"
             />
           </div>
 
@@ -576,7 +576,7 @@ export default function AdminDesigners({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+            className="px-3 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
           >
             <option value="all">All Status</option>
             <option value="active">Active Only</option>
@@ -587,7 +587,7 @@ export default function AdminDesigners({
         {/* Date Search filter for daily assigned works */}
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#141414] border border-white/10 text-xs">
-            <Calendar className="w-3.5 h-3.5 text-[#FF4D00]" />
+            <Calendar className="w-3.5 h-3.5 text-[#DC2626]" />
             <span className="text-[#A3A3A3] text-[11px] font-medium">Search Date:</span>
             <input
               type="date"
@@ -610,7 +610,7 @@ export default function AdminDesigners({
           <button
             type="button"
             onClick={() => setDateSearch(new Date().toISOString().slice(0, 10))}
-            className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-[#FF4D00]"
+            className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-[#DC2626]"
           >
             Today
           </button>
@@ -618,9 +618,9 @@ export default function AdminDesigners({
       </div>
 
       {dateSearch && (
-        <div className="p-3 rounded-xl bg-[#FF4D00]/10 border border-[#FF4D00]/30 flex items-center justify-between text-xs text-white">
+        <div className="p-3 rounded-xl bg-[#DC2626]/10 border border-[#DC2626]/30 flex items-center justify-between text-xs text-white">
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-[#FF4D00]" />
+            <Calendar className="w-4 h-4 text-[#DC2626]" />
             <span>
               Showing daily assigned works & submissions for date: <strong>{dateSearch}</strong>
             </span>
@@ -673,10 +673,10 @@ export default function AdminDesigners({
                       <img
                         src={designer.avatar}
                         alt={designer.name}
-                        className="w-12 h-12 rounded-2xl object-cover border border-[#FF4D00]/40 flex-shrink-0"
+                        className="w-12 h-12 rounded-2xl object-cover border border-[#DC2626]/40 flex-shrink-0"
                       />
                     ) : (
-                      <div className="w-12 h-12 rounded-2xl bg-[#141414] border border-[#FF4D00]/40 flex items-center justify-center text-[#FF4D00] font-black text-lg flex-shrink-0 shadow-[0_0_12px_rgba(255,77,0,0.2)]">
+                      <div className="w-12 h-12 rounded-2xl bg-[#141414] border border-[#DC2626]/40 flex items-center justify-center text-[#DC2626] font-black text-lg flex-shrink-0 shadow-[0_0_12px_rgba(220, 38, 38,0.2)]">
                         {designer.name[0]}
                       </div>
                     )}
@@ -684,7 +684,7 @@ export default function AdminDesigners({
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="text-base font-bold text-white tracking-tight">{designer.name}</h3>
                         {designer.companyCode && (
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FF4D00]/15 text-[#FF4D00] border border-[#FF4D00]/30">
+                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#DC2626]/15 text-[#DC2626] border border-[#DC2626]/30">
                             {designer.companyCode}
                           </span>
                         )}
@@ -702,7 +702,7 @@ export default function AdminDesigners({
                         <span>{designer.specialty}</span>
                         {designer.experienceYears && (
                           <span className="text-[11px] text-[#A3A3A3] flex items-center gap-1">
-                            • <Award className="w-3 h-3 text-[#FF4D00]" /> {designer.experienceYears}
+                            • <Award className="w-3 h-3 text-[#DC2626]" /> {designer.experienceYears}
                           </span>
                         )}
                       </div>
@@ -730,7 +730,7 @@ export default function AdminDesigners({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-white border border-white/10 transition-colors"
                       title="Inspect works, submissions & dates"
                     >
-                      <Eye className="w-3.5 h-3.5 text-[#FF4D00]" />
+                      <Eye className="w-3.5 h-3.5 text-[#DC2626]" />
                       <span>Inspect Works ({stats.pendingWorksCount})</span>
                     </button>
 
@@ -738,7 +738,7 @@ export default function AdminDesigners({
                       <button
                         type="button"
                         onClick={() => onAssignWork(designer.id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FF4D00]/10 hover:bg-[#FF4D00]/20 text-xs font-semibold text-[#FF4D00] border border-[#FF4D00]/30 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-xs font-semibold text-[#DC2626] border border-[#DC2626]/30 transition-colors"
                         title="Directly assign new task"
                       >
                         <Briefcase className="w-3.5 h-3.5" />
@@ -825,11 +825,11 @@ export default function AdminDesigners({
                     </span>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-[#090909] border border-[#FF4D00]/20 flex flex-col">
-                    <span className="text-[10px] uppercase font-bold text-[#FF4D00] tracking-wider">
+                  <div className="p-2.5 rounded-xl bg-[#090909] border border-[#DC2626]/20 flex flex-col">
+                    <span className="text-[10px] uppercase font-bold text-[#DC2626] tracking-wider">
                       ⏳ Pending Works
                     </span>
-                    <span className="text-lg font-black text-[#FF4D00] mt-0.5">
+                    <span className="text-lg font-black text-[#DC2626] mt-0.5">
                       {stats.pendingWorksCount}
                     </span>
                   </div>
@@ -847,7 +847,7 @@ export default function AdminDesigners({
                 {/* Password / Access Token Customization Row */}
                 <div className="p-3.5 rounded-2xl bg-[#090909] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <Key className="w-4 h-4 text-[#FF4D00] flex-shrink-0" />
+                    <Key className="w-4 h-4 text-[#DC2626] flex-shrink-0" />
                     <span className="text-[#A3A3A3] font-semibold flex-shrink-0">Studio Password / Token:</span>
 
                     {isEditingPassword ? (
@@ -857,13 +857,13 @@ export default function AdminDesigners({
                           value={customPasswordInput}
                           onChange={(e) => setCustomPasswordInput(e.target.value)}
                           placeholder="e.g. fida123, fidha2026..."
-                          className="px-2.5 py-1 rounded-lg bg-[#141414] border border-[#FF4D00] text-white text-xs font-mono focus:outline-none"
+                          className="px-2.5 py-1 rounded-lg bg-[#141414] border border-[#DC2626] text-white text-xs font-mono focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={() => handleSaveCustomPassword(designer, customPasswordInput)}
                           disabled={updatingPassword}
-                          className="px-3 py-1 rounded-lg bg-[#FF4D00] hover:bg-[#FF6A26] text-black text-[11px] font-bold"
+                          className="px-3 py-1 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[11px] font-bold"
                         >
                           {updatingPassword ? 'Saving...' : 'Save'}
                         </button>
@@ -881,7 +881,7 @@ export default function AdminDesigners({
                     ) : (
                       <div className="flex items-center gap-2 min-w-0">
                         <code
-                          className="px-2.5 py-1 rounded-lg bg-[#141414] border border-white/10 text-white font-mono text-[11px] truncate cursor-pointer hover:border-[#FF4D00]"
+                          className="px-2.5 py-1 rounded-lg bg-[#141414] border border-white/10 text-white font-mono text-[11px] truncate cursor-pointer hover:border-[#DC2626]"
                           onClick={() => copyPasswordToken(designer)}
                           title="Click to copy password token"
                         >
@@ -893,7 +893,7 @@ export default function AdminDesigners({
                             setInlinePasswordId(designer.id);
                             setCustomPasswordInput(designer.token);
                           }}
-                          className="text-[11px] text-[#FF4D00] hover:underline font-semibold"
+                          className="text-[11px] text-[#DC2626] hover:underline font-semibold"
                         >
                           Change Password
                         </button>
@@ -943,10 +943,10 @@ export default function AdminDesigners({
                   <img
                     src={inspectingDesigner.avatar}
                     alt={inspectingDesigner.name}
-                    className="w-12 h-12 rounded-2xl object-cover border border-[#FF4D00]/50 flex-shrink-0"
+                    className="w-12 h-12 rounded-2xl object-cover border border-[#DC2626]/50 flex-shrink-0"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-2xl bg-[#1a1a1a] border border-[#FF4D00]/50 flex items-center justify-center text-[#FF4D00] font-black text-lg flex-shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-[#1a1a1a] border border-[#DC2626]/50 flex items-center justify-center text-[#DC2626] font-black text-lg flex-shrink-0">
                     {inspectingDesigner.name[0]}
                   </div>
                 )}
@@ -954,7 +954,7 @@ export default function AdminDesigners({
                   <h3 className="text-lg font-bold text-white flex items-center gap-2 flex-wrap">
                     <span>{inspectingDesigner.name}</span>
                     {inspectingDesigner.companyCode && (
-                      <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-[#FF4D00]/15 text-[#FF4D00] border border-[#FF4D00]/30 font-bold">
+                      <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-[#DC2626]/15 text-[#DC2626] border border-[#DC2626]/30 font-bold">
                         {inspectingDesigner.companyCode}
                       </span>
                     )}
@@ -963,7 +963,7 @@ export default function AdminDesigners({
                     </span>
                   </h3>
                   <p className="text-xs text-[#737373]">
-                    {inspectingDesigner.email} • Password Token: <code className="text-[#FF7A00]">{inspectingDesigner.token}</code>
+                    {inspectingDesigner.email} • Password Token: <code className="text-[#EF4444]">{inspectingDesigner.token}</code>
                   </p>
                 </div>
               </div>
@@ -982,7 +982,7 @@ export default function AdminDesigners({
               {/* Personnel Dossier & Contact Information */}
               <div className="p-4 rounded-2xl bg-[#141414] border border-white/10 space-y-3">
                 <h4 className="text-xs uppercase font-bold tracking-wider text-white flex items-center gap-2">
-                  <BadgeCheck className="w-4 h-4 text-[#FF4D00]" />
+                  <BadgeCheck className="w-4 h-4 text-[#DC2626]" />
                   <span>Personnel Profile & Payroll Details</span>
                 </h4>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
@@ -996,7 +996,7 @@ export default function AdminDesigners({
                   </div>
                   <div>
                     <span className="text-[10px] uppercase font-semibold text-[#737373] block">Instagram</span>
-                    <span className="text-[#FF7A00]">{inspectingDesigner.instagram || 'N/A'}</span>
+                    <span className="text-[#EF4444]">{inspectingDesigner.instagram || 'N/A'}</span>
                   </div>
                   <div>
                     <span className="text-[10px] uppercase font-semibold text-[#737373] block">Experience</span>
@@ -1041,8 +1041,8 @@ export default function AdminDesigners({
                         <p className="text-2xl font-black text-white mt-1">{stats.monthlySubmissions}</p>
                       </div>
                       <div className="p-3.5 rounded-2xl bg-[#141414] border border-white/10">
-                        <span className="text-[10px] uppercase font-bold text-[#FF4D00]">Pending Works</span>
-                        <p className="text-2xl font-black text-[#FF4D00] mt-1">{stats.pendingWorksCount}</p>
+                        <span className="text-[10px] uppercase font-bold text-[#DC2626]">Pending Works</span>
+                        <p className="text-2xl font-black text-[#DC2626] mt-1">{stats.pendingWorksCount}</p>
                       </div>
                     </div>
 
@@ -1050,7 +1050,7 @@ export default function AdminDesigners({
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
                         <h4 className="text-xs uppercase font-bold tracking-wider text-white flex items-center gap-2">
-                          <Clock className="w-4 h-4 text-[#FF4D00]" />
+                          <Clock className="w-4 h-4 text-[#DC2626]" />
                           <span>Active Pending Works ({stats.pendingTasks.length})</span>
                         </h4>
                       </div>
@@ -1151,7 +1151,7 @@ export default function AdminDesigners({
           <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#0e0e0e] border border-white/10 p-6 sm:p-8 space-y-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-[#FF4D00]" />
+                <UserPlus className="w-5 h-5 text-[#DC2626]" />
                 <span>{editingDesigner ? 'Edit Designer Profile' : 'Add New Designer'}</span>
               </h3>
               <button
@@ -1171,24 +1171,24 @@ export default function AdminDesigners({
                     <img
                       src={formData.avatar}
                       alt="Designer Preview"
-                      className="w-16 h-16 rounded-2xl object-cover border-2 border-[#FF4D00]"
+                      className="w-16 h-16 rounded-2xl object-cover border-2 border-[#DC2626]"
                     />
                   ) : (
                     <div className="w-16 h-16 rounded-2xl bg-[#090909] border border-white/20 flex flex-col items-center justify-center text-[#A3A3A3]">
-                      <Camera className="w-6 h-6 text-[#FF4D00]" />
+                      <Camera className="w-6 h-6 text-[#DC2626]" />
                       <span className="text-[9px] uppercase font-bold mt-1">Photo</span>
                     </div>
                   )}
                   {uploadingAvatar && (
                     <div className="absolute inset-0 bg-black/70 rounded-2xl flex items-center justify-center">
-                      <RefreshCw className="w-5 h-5 text-[#FF4D00] animate-spin" />
+                      <RefreshCw className="w-5 h-5 text-[#DC2626] animate-spin" />
                     </div>
                   )}
                 </div>
 
                 <div className="flex-1 space-y-1.5">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <label className="cursor-pointer px-3.5 py-1.5 rounded-xl bg-[#FF4D00] hover:bg-[#FF6A26] text-black text-xs font-bold transition-all shadow-md inline-flex items-center gap-1.5">
+                    <label className="cursor-pointer px-3.5 py-1.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-bold transition-all shadow-md inline-flex items-center gap-1.5">
                       <Camera className="w-3.5 h-3.5" />
                       <span>{uploadingAvatar ? 'Uploading...' : formData.avatar ? 'Change Photo' : 'Upload Designer Photo'}</span>
                       <input
@@ -1221,7 +1221,7 @@ export default function AdminDesigners({
                 {/* Company Code */}
                 <div className="space-y-1.5">
                   <label className="block text-xs uppercase font-semibold text-[#A3A3A3] flex items-center gap-1">
-                    <Hash className="w-3.5 h-3.5 text-[#FF4D00]" />
+                    <Hash className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>Company Code Number</span>
                   </label>
                   <input
@@ -1229,7 +1229,7 @@ export default function AdminDesigners({
                     placeholder="e.g. SKT-DSG-01"
                     value={formData.companyCode}
                     onChange={(e) => setFormData({ ...formData, companyCode: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -1244,7 +1244,7 @@ export default function AdminDesigners({
                     placeholder="e.g. FATHIMA"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -1259,14 +1259,14 @@ export default function AdminDesigners({
                     placeholder="e.g. sktdesigns50@gmail.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
                 {/* Phone Number */}
                 <div className="space-y-1.5">
                   <label className="block text-xs uppercase font-semibold text-[#A3A3A3] flex items-center gap-1">
-                    <Phone className="w-3.5 h-3.5 text-[#FF4D00]" />
+                    <Phone className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>Phone Number</span>
                   </label>
                   <input
@@ -1274,7 +1274,7 @@ export default function AdminDesigners({
                     placeholder="e.g. +91 98765 43210"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -1288,14 +1288,14 @@ export default function AdminDesigners({
                     placeholder="e.g. Brand Identity & Typography"
                     value={formData.specialty}
                     onChange={(e) => setFormData({ ...formData, specialty: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
                 {/* Work Experience */}
                 <div className="space-y-1.5">
                   <label className="block text-xs uppercase font-semibold text-[#A3A3A3] flex items-center gap-1">
-                    <Award className="w-3.5 h-3.5 text-[#FF4D00]" />
+                    <Award className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>Work Experience Year</span>
                   </label>
                   <input
@@ -1303,14 +1303,14 @@ export default function AdminDesigners({
                     placeholder="e.g. 3 Years, 5+ Years"
                     value={formData.experienceYears}
                     onChange={(e) => setFormData({ ...formData, experienceYears: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
                 {/* Instagram URL or ID */}
                 <div className="space-y-1.5">
                   <label className="block text-xs uppercase font-semibold text-[#A3A3A3] flex items-center gap-1">
-                    <InstagramIcon className="w-3.5 h-3.5 text-[#FF4D00]" />
+                    <InstagramIcon className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>Instagram URL or ID (Optional)</span>
                   </label>
                   <input
@@ -1318,42 +1318,42 @@ export default function AdminDesigners({
                     placeholder="e.g. @skt_designer or instagram.com/..."
                     value={formData.instagram}
                     onChange={(e) => setFormData({ ...formData, instagram: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
                 {/* Date of Birth */}
                 <div className="space-y-1.5">
                   <label className="block text-xs uppercase font-semibold text-[#A3A3A3] flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-[#FF4D00]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>Date of Birth</span>
                   </label>
                   <input
                     type="date"
                     value={formData.dateOfBirth}
                     onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00] font-mono"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626] font-mono"
                   />
                 </div>
 
                 {/* Joining Date */}
                 <div className="space-y-1.5">
                   <label className="block text-xs uppercase font-semibold text-[#A3A3A3] flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-[#FF4D00]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>Company Joining Date</span>
                   </label>
                   <input
                     type="date"
                     value={formData.joiningDate}
                     onChange={(e) => setFormData({ ...formData, joiningDate: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00] font-mono"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626] font-mono"
                   />
                 </div>
 
                 {/* Designer Full Address */}
                 <div className="space-y-1.5">
                   <label className="block text-xs uppercase font-semibold text-[#A3A3A3] flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#FF4D00]" />
+                    <MapPin className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>Designer Full Address</span>
                   </label>
                   <input
@@ -1361,7 +1361,7 @@ export default function AdminDesigners({
                     placeholder="e.g. Street, City, State, Country"
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
               </div>
@@ -1369,7 +1369,7 @@ export default function AdminDesigners({
               {/* Account Details for Payouts */}
               <div className="space-y-1.5">
                 <label className="block text-xs uppercase font-semibold text-[#A3A3A3] flex items-center gap-1">
-                  <CreditCard className="w-3.5 h-3.5 text-[#FF4D00]" />
+                  <CreditCard className="w-3.5 h-3.5 text-[#DC2626]" />
                   <span>Account Details (Bank, IBAN / SWIFT, UPI)</span>
                 </label>
                 <textarea
@@ -1377,13 +1377,13 @@ export default function AdminDesigners({
                   placeholder="e.g. Bank Name, Account Number / IBAN, SWIFT / IFSC Code for salary payouts"
                   value={formData.accountDetails}
                   onChange={(e) => setFormData({ ...formData, accountDetails: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00] font-mono resize-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626] font-mono resize-none"
                 />
               </div>
 
               {/* Custom Access Password / Token Field */}
-              <div className="space-y-1.5 p-3.5 rounded-2xl bg-[#090909] border border-[#FF4D00]/20">
-                <label className="block text-xs uppercase font-bold text-[#FF4D00] flex items-center gap-1.5">
+              <div className="space-y-1.5 p-3.5 rounded-2xl bg-[#090909] border border-[#DC2626]/20">
+                <label className="block text-xs uppercase font-bold text-[#DC2626] flex items-center gap-1.5">
                   <Key className="w-3.5 h-3.5" />
                   <span>Custom Studio Password / Access Token</span>
                 </label>
@@ -1392,7 +1392,7 @@ export default function AdminDesigners({
                   placeholder="e.g. fida123, fidha2026 (Leave blank for auto-generated token)"
                   value={formData.token}
                   onChange={(e) => setFormData({ ...formData, token: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#FF4D00]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#DC2626]"
                 />
                 <p className="text-[10px] text-[#737373]">
                   The designer can type this exact password on the Designer Studio Access screen (<code className="text-[#A3A3A3]">/designer</code>) to sign in.
@@ -1410,7 +1410,7 @@ export default function AdminDesigners({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-2 rounded-xl bg-[#FF4D00] hover:bg-[#FF6A26] text-xs font-bold text-black disabled:opacity-50"
+                  className="px-6 py-2 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-xs font-bold text-white disabled:opacity-50"
                 >
                   {saving ? 'Saving...' : editingDesigner ? 'Save Changes' : 'Create Designer'}
                 </button>

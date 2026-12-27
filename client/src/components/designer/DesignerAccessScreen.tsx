@@ -63,29 +63,29 @@ export default function DesignerAccessScreen({
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-[#F5F5F5] flex flex-col justify-between selection:bg-[#FF4D00] selection:text-black">
+    <div className="min-h-screen bg-[#050505] text-[#F5F5F5] flex flex-col justify-between selection:bg-[#DC2626] selection:text-white">
       {/* Background ambient lighting */}
       <div
         aria-hidden="true"
-        className="fixed top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#FF4D00]/10 rounded-full blur-[140px] pointer-events-none"
+        className="fixed top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#DC2626]/10 rounded-full blur-[140px] pointer-events-none"
       />
 
       {/* Header */}
       <header className="px-6 sm:px-12 py-6 flex items-center justify-between border-b border-white/[0.06] relative z-10">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#141414] border border-[#FF4D00]/50 flex items-center justify-center shadow-[0_0_12px_rgba(255,77,0,0.3)]">
-            <span className="text-[#FF4D00] font-black text-sm">S</span>
+          <div className="w-8 h-8 rounded-lg bg-[#141414] border border-[#DC2626]/50 flex items-center justify-center shadow-[0_0_12px_rgba(220, 38, 38,0.3)]">
+            <span className="text-[#DC2626] font-black text-sm">S</span>
           </div>
           <div>
             <span className="text-sm font-bold tracking-wider text-white">SKT BRANDING</span>
-            <span className="text-[10px] text-[#FF4D00] block tracking-widest uppercase -mt-0.5 font-mono">
+            <span className="text-[10px] text-[#DC2626] block tracking-widest uppercase -mt-0.5 font-mono">
               Creative Studio Portal
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-2 text-xs text-[#737373]">
-          <Lock className="w-3.5 h-3.5 text-[#FF4D00]" />
+          <Lock className="w-3.5 h-3.5 text-[#DC2626]" />
           <span>Restricted Designer Access</span>
         </div>
       </header>
@@ -94,7 +94,7 @@ export default function DesignerAccessScreen({
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 relative z-10">
         <div className="w-full max-w-md luxury-card rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6 shadow-2xl">
           <div className="text-center space-y-2">
-            <div className="w-14 h-14 rounded-2xl bg-black border border-[#FF4D00]/40 flex items-center justify-center mx-auto text-[#FF4D00] shadow-[0_0_25px_rgba(255,77,0,0.25)]">
+            <div className="w-14 h-14 rounded-2xl bg-black border border-[#DC2626]/40 flex items-center justify-center mx-auto text-[#DC2626] shadow-[0_0_25px_rgba(220, 38, 38,0.25)]">
               <Key className="w-6 h-6" />
             </div>
 
@@ -124,17 +124,17 @@ export default function DesignerAccessScreen({
                 placeholder="Paste invite link, token, or registered email..."
                 value={tokenInput}
                 onChange={(e) => setTokenInput(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#FF4D00] font-mono"
+                className="w-full px-4 py-3 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#DC2626] font-mono"
               />
               <p className="text-[11px] text-[#737373]">
-                Tip: You can enter your full invitation URL, token prefix (<span className="text-[#FF4D00]">dsg_aria_...</span>), or email (<span className="text-[#FF4D00]">fida@gmail.com</span>).
+                Tip: You can enter your full invitation URL, token prefix (<span className="text-[#DC2626]">dsg_aria_...</span>), or email (<span className="text-[#DC2626]">fida@gmail.com</span>).
               </p>
             </div>
 
             <button
               type="submit"
               disabled={loading || !tokenInput.trim()}
-              className="w-full py-3.5 rounded-full bg-[#FF4D00] hover:bg-[#FF7A00] text-black text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,77,0,0.3)] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full py-3.5 rounded-full bg-[#DC2626] hover:bg-[#EF4444] text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(220, 38, 38,0.3)] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span>{loading ? 'Verifying Credentials...' : 'Access Designer Workspace'}</span>
               <ArrowRight className="w-4 h-4 font-bold" />
@@ -143,7 +143,7 @@ export default function DesignerAccessScreen({
 
           <div className="p-3.5 rounded-xl bg-black border border-white/5 text-center text-[11px] text-[#737373] space-y-1">
             <p className="flex items-center justify-center gap-1.5 text-[#A3A3A3]">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#FF4D00]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#DC2626]" />
               <span>Strict End-to-End Privacy</span>
             </p>
             <p>

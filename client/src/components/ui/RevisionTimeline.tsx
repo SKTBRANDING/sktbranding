@@ -57,7 +57,7 @@ export default function RevisionTimeline({ submissions, currentStatus }: Revisio
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <History className="w-4 h-4 text-[#FF4D00]" />
+          <History className="w-4 h-4 text-[#DC2626]" />
           <h4 className="text-xs uppercase font-bold tracking-wider text-white">
             Revision & Submission History ({sortedSubmissions.length} Version{sortedSubmissions.length > 1 ? 's' : ''})
           </h4>
@@ -85,7 +85,7 @@ export default function RevisionTimeline({ submissions, currentStatus }: Revisio
                   isApproved
                     ? 'bg-emerald-950 border-emerald-500 text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.5)]'
                     : isChangesRequested
-                    ? 'bg-amber-950 border-[#FF4D00] text-[#FF4D00] shadow-[0_0_12px_rgba(255,77,0,0.4)]'
+                    ? 'bg-amber-950 border-[#DC2626] text-[#DC2626] shadow-[0_0_12px_rgba(220, 38, 38,0.4)]'
                     : 'bg-zinc-900 border-white/30 text-white'
                 }`}
               >
@@ -100,7 +100,7 @@ export default function RevisionTimeline({ submissions, currentStatus }: Revisio
                   isApproved
                     ? 'bg-emerald-950/15 border-emerald-500/30'
                     : isLatest
-                    ? 'bg-[#141414] border-[#FF4D00]/40 shadow-[0_0_20px_rgba(255,77,0,0.1)]'
+                    ? 'bg-[#141414] border-[#DC2626]/40 shadow-[0_0_20px_rgba(220, 38, 38,0.1)]'
                     : 'bg-[#101010] border-white/10'
                 }`}
               >
@@ -115,7 +115,7 @@ export default function RevisionTimeline({ submissions, currentStatus }: Revisio
                     </span>
 
                     {isLatest && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FF4D00] text-black tracking-wider uppercase">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DC2626] text-white tracking-wider uppercase">
                         Latest
                       </span>
                     )}
@@ -128,7 +128,7 @@ export default function RevisionTimeline({ submissions, currentStatus }: Revisio
                     )}
 
                     {isChangesRequested && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FF4D00]/20 text-[#FF4D00] border border-[#FF4D00]/30 flex items-center gap-1">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#DC2626]/20 text-[#DC2626] border border-[#DC2626]/30 flex items-center gap-1">
                         <AlertTriangle className="w-3 h-3" />
                         Changes Requested
                       </span>
@@ -144,7 +144,7 @@ export default function RevisionTimeline({ submissions, currentStatus }: Revisio
 
                   <div className="flex items-center gap-3 text-xs text-[#A3A3A3]">
                     <div className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-[#FF4D00]" />
+                      <Calendar className="w-3.5 h-3.5 text-[#DC2626]" />
                       <span>{formattedSubmitDate}</span>
                     </div>
                     <button
@@ -163,7 +163,7 @@ export default function RevisionTimeline({ submissions, currentStatus }: Revisio
                     {/* Submitter & Notes */}
                     <div className="space-y-2 pt-2">
                       <div className="flex items-center gap-1.5 text-xs text-[#A3A3A3]">
-                        <User className="w-3.5 h-3.5 text-[#FF4D00]" />
+                        <User className="w-3.5 h-3.5 text-[#DC2626]" />
                         <span>Submitted by <strong className="text-white">{sub.designerName}</strong></span>
                       </div>
 
@@ -186,7 +186,7 @@ export default function RevisionTimeline({ submissions, currentStatus }: Revisio
                           href={sub.deliverableLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FF4D00]/10 hover:bg-[#FF4D00]/20 text-xs font-semibold text-[#FF4D00] border border-[#FF4D00]/30 transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-xs font-semibold text-[#DC2626] border border-[#DC2626]/30 transition-colors"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span className="truncate max-w-xs sm:max-w-md">{sub.deliverableLink}</span>
@@ -224,12 +224,12 @@ export default function RevisionTimeline({ submissions, currentStatus }: Revisio
                         className={`p-4 rounded-xl border space-y-3 ${
                           isApproved
                             ? 'bg-emerald-950/30 border-emerald-500/40'
-                            : 'bg-[#FF4D00]/10 border-[#FF4D00]/30'
+                            : 'bg-[#DC2626]/10 border-[#DC2626]/30'
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <MessageSquare className={`w-3.5 h-3.5 ${isApproved ? 'text-emerald-400' : 'text-[#FF4D00]'}`} />
+                            <MessageSquare className={`w-3.5 h-3.5 ${isApproved ? 'text-emerald-400' : 'text-[#DC2626]'}`} />
                             <span className="text-xs font-bold text-white">
                               Admin Review Feedback
                             </span>

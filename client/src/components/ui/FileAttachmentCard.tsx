@@ -81,7 +81,7 @@ export default function FileAttachmentCard({ file, onRemove, readOnly = false }:
 
   return (
     <>
-      <div className="group relative flex items-center justify-between p-3 rounded-xl bg-[#141414] border border-white/10 hover:border-[#FF4D00]/50 transition-all shadow-sm">
+      <div className="group relative flex items-center justify-between p-3 rounded-xl bg-[#141414] border border-white/10 hover:border-[#DC2626]/50 transition-all shadow-sm">
         <div className="flex items-center gap-3 min-w-0 pr-2">
           {/* File Thumbnail or Categorized Icon */}
           <div className="w-10 h-10 rounded-xl bg-black border border-white/10 flex items-center justify-center flex-shrink-0 overflow-hidden relative">
@@ -125,7 +125,7 @@ export default function FileAttachmentCard({ file, onRemove, readOnly = false }:
             {category === 'archive' && <FileArchive className="w-5 h-5 text-amber-400" />}
             {category === 'video' && <Film className="w-5 h-5 text-blue-400" />}
             {category === 'design' && (
-              <span className="text-[10px] font-black text-[#FF4D00] uppercase">
+              <span className="text-[10px] font-black text-[#DC2626] uppercase">
                 {file.name.split('.').pop()?.slice(0, 4) || 'DES'}
               </span>
             )}
@@ -196,7 +196,7 @@ export default function FileAttachmentCard({ file, onRemove, readOnly = false }:
             download={file.name}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-1.5 rounded-lg bg-white/5 hover:bg-[#FF4D00] text-[#A3A3A3] hover:text-black transition-colors"
+            className="p-1.5 rounded-lg bg-white/5 hover:bg-[#DC2626] text-[#A3A3A3] hover:text-white transition-colors"
             title="Download file"
           >
             <Download className="w-3.5 h-3.5" />
@@ -228,7 +228,7 @@ export default function FileAttachmentCard({ file, onRemove, readOnly = false }:
                 <a
                   href={file.url}
                   download={file.name}
-                  className="px-3 py-1 rounded-full text-xs bg-[#FF4D00] text-black font-semibold flex items-center gap-1.5 hover:bg-[#FF7A00]"
+                  className="px-3 py-1 rounded-full text-xs bg-[#DC2626] text-white font-semibold flex items-center gap-1.5 hover:bg-[#EF4444]"
                 >
                   <Download className="w-3 h-3" />
                   <span>Download</span>

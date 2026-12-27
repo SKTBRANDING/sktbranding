@@ -66,21 +66,21 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
       {/* Background ambient glow */}
       <div 
         aria-hidden="true"
-        className="absolute top-1/3 left-1/2 -translate-x-1/2 w-96 h-96 bg-[#FF4D00]/15 rounded-full blur-[130px] pointer-events-none" 
+        className="absolute top-1/3 left-1/2 -translate-x-1/2 w-96 h-96 bg-[#DC2626]/15 rounded-full blur-[130px] pointer-events-none" 
       />
 
       <div className="w-full max-w-md relative z-10">
         {/* Branding Header */}
         <div className="text-center mb-8 space-y-3">
           <Link to="/" className="inline-flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-[#141414] border border-[#FF4D00]/40 flex items-center justify-center group-hover:border-[#FF4D00] transition-colors shadow-[0_0_20px_rgba(255,77,0,0.3)]">
-              <span className="text-[#FF4D00] font-black text-xl">S</span>
+            <div className="w-10 h-10 rounded-xl bg-[#141414] border border-[#DC2626]/40 flex items-center justify-center group-hover:border-[#DC2626] transition-colors shadow-[0_0_20px_rgba(220, 38, 38,0.3)]">
+              <span className="text-[#DC2626] font-black text-xl">S</span>
             </div>
             <div className="text-left">
               <span className="block text-lg font-bold tracking-wider text-white">
                 SKT BRANDING
               </span>
-              <span className="block text-[10px] tracking-widest text-[#FF4D00] uppercase font-semibold">
+              <span className="block text-[10px] tracking-widest text-[#DC2626] uppercase font-semibold">
                 Studio Management Portal
               </span>
             </div>
@@ -94,7 +94,7 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
         <div className="luxury-card rounded-3xl p-8 border border-white/10 shadow-2xl relative">
           <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/[0.08]">
             <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Lock className="w-4 h-4 text-[#FF4D00]" />
+              <Lock className="w-4 h-4 text-[#DC2626]" />
               <span>Admin Authentication</span>
             </div>
             <span className="text-[10px] font-mono text-[#737373] uppercase tracking-wider">
@@ -122,7 +122,7 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
                   placeholder="Enter administrator password..."
                   required
                   autoFocus
-                  className="w-full px-4 py-3.5 pr-12 rounded-xl bg-[#0a0a0a] border border-white/10 text-sm text-[#F5F5F5] placeholder-[#525252] focus:outline-none focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00] transition-colors"
+                  className="w-full px-4 py-3.5 pr-12 rounded-xl bg-[#0a0a0a] border border-white/10 text-sm text-[#F5F5F5] placeholder-[#525252] focus:outline-none focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626] transition-colors"
                 />
                 <button
                   type="button"
@@ -138,7 +138,7 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
             <button
               type="submit"
               disabled={loading || !password}
-              className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-[#FF4D00] hover:bg-[#FF7A00] transition-all duration-300 shadow-[0_0_20px_rgba(255,77,0,0.4)] disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#FF4D00]"
+              className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-[#DC2626] hover:bg-[#EF4444] transition-all duration-300 shadow-[0_0_20px_rgba(220, 38, 38,0.4)] disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#DC2626]"
             >
               {loading ? (
                 <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
@@ -155,14 +155,14 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
           <div className="mt-6 pt-5 border-t border-white/[0.08] flex flex-col gap-2.5">
             <div className="flex items-center justify-between text-xs text-[#737373]">
               <span>Default Master Password:</span>
-              <code className="text-[#FF7A00] font-mono bg-black/50 px-2 py-0.5 rounded border border-white/5">
+              <code className="text-[#EF4444] font-mono bg-black/50 px-2 py-0.5 rounded border border-white/5">
                 admin123
               </code>
             </div>
             <button
               type="button"
               onClick={handleDemoLogin}
-              className="text-xs text-[#A3A3A3] hover:text-[#FF4D00] transition-colors text-center py-1 underline underline-offset-4"
+              className="text-xs text-[#A3A3A3] hover:text-[#DC2626] transition-colors text-center py-1 underline underline-offset-4"
             >
               Fill default password automatically
             </button>
@@ -171,7 +171,7 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
 
         {/* System Persistence Indicator */}
         <div className="mt-6 p-4 rounded-2xl bg-[#141414]/70 border border-white/5 flex items-center gap-3 text-xs text-[#A3A3A3]">
-          <Database className="w-4 h-4 text-[#FF4D00] flex-shrink-0" />
+          <Database className="w-4 h-4 text-[#DC2626] flex-shrink-0" />
           <p>
             Connected to <strong>Local Persistent Storage</strong> with instant live synchronization to the public website.
           </p>

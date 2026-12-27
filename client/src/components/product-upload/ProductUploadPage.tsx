@@ -42,7 +42,7 @@ const DEFAULT_CONFIG: ProductPortalConfig = {
     'Accepted formats: JPG, JPEG, PNG, WEBP, GIF, HEIC, HEIF, PDF, and Videos (MP4, MOV, WEBM, MKV, AVI).',
   footerText:
     'All uploaded files are private and reviewed exclusively by the SKT Branding admin team.',
-  accentColor: '#FF4D00',
+  accentColor: '#DC2626',
   showCategoryField: true,
   allowMultipleFiles: true,
 };
@@ -101,7 +101,7 @@ export default function ProductUploadPage() {
   const [recentSubmissions, setRecentSubmissions] = useState<ProductSubmission[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const accent = config.accentColor || '#FF4D00';
+  const accent = config.accentColor || '#DC2626';
   const activeLogo = user?.logoUrl || config.brandLogoUrl || '';
 
   const authHeaders = useMemo<Record<string, string>>(() => {

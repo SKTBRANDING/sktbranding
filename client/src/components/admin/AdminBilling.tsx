@@ -615,9 +615,9 @@ export default function AdminBilling({
           <div className="flex items-center gap-2.5">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
               <span>Client Billing & Invoicing</span>
-              <Receipt className="w-6 h-6 text-[#FF4D00]" />
+              <Receipt className="w-6 h-6 text-[#DC2626]" />
             </h2>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[#FF4D00]/20 text-[#FF4D00] border border-[#FF4D00]/30">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[#DC2626]/20 text-[#DC2626] border border-[#DC2626]/30">
               {invoices.length} Invoices
             </span>
           </div>
@@ -629,7 +629,7 @@ export default function AdminBilling({
         <button
           type="button"
           onClick={handleOpenCreateModal}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FF4D00] text-black font-bold text-xs uppercase tracking-wider hover:bg-[#FF7A00] transition-all shadow-[0_0_20px_rgba(255,77,0,0.3)] self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#DC2626] text-white font-bold text-xs uppercase tracking-wider hover:bg-[#EF4444] transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.3)] self-start sm:self-auto"
         >
           <Plus className="w-4 h-4 font-bold" />
           <span>Create Client Invoice</span>
@@ -642,7 +642,7 @@ export default function AdminBilling({
         <div className="luxury-card rounded-2xl p-5 border border-white/10 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-mono tracking-wider text-[#A3A3A3] uppercase">Total Invoiced</span>
-            <div className="w-8 h-8 rounded-lg bg-[#FF4D00]/10 flex items-center justify-center text-[#FF4D00]">
+            <div className="w-8 h-8 rounded-lg bg-[#DC2626]/10 flex items-center justify-center text-[#DC2626]">
               <IndianRupee className="w-4 h-4" />
             </div>
           </div>
@@ -700,7 +700,7 @@ export default function AdminBilling({
             placeholder="Search by invoice #, client, company, or project..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#FF4D00]"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#DC2626]"
           />
         </div>
 
@@ -713,7 +713,7 @@ export default function AdminBilling({
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                 statusFilter === st
-                  ? 'bg-[#FF4D00] text-black shadow-[0_0_15px_rgba(255,77,0,0.3)]'
+                  ? 'bg-[#DC2626] text-white shadow-[0_0_15px_rgba(220, 38, 38,0.3)]'
                   : 'bg-[#141414] text-[#A3A3A3] hover:text-white hover:bg-white/10 border border-white/5'
               }`}
             >
@@ -740,7 +740,7 @@ export default function AdminBilling({
           <button
             type="button"
             onClick={handleOpenCreateModal}
-            className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FF4D00] text-black text-xs font-bold uppercase tracking-wider"
+            className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#DC2626] text-white text-xs font-bold uppercase tracking-wider"
           >
             <Plus className="w-4 h-4" />
             <span>Create Invoice</span>
@@ -766,7 +766,7 @@ export default function AdminBilling({
                   <tr key={inv.id} className="hover:bg-white/[0.02] transition-colors group">
                     {/* Invoice # */}
                     <td className="py-4 px-5">
-                      <div className="font-mono font-bold text-white group-hover:text-[#FF4D00] transition-colors">
+                      <div className="font-mono font-bold text-white group-hover:text-[#DC2626] transition-colors">
                         {inv.invoiceNumber}
                       </div>
                       <span className="text-[10px] text-[#737373] block mt-0.5 font-mono">
@@ -784,7 +784,7 @@ export default function AdminBilling({
                         </div>
                       )}
                       {inv.projectName && (
-                        <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] bg-white/5 border border-white/10 text-[#FF4D00] font-mono">
+                        <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] bg-white/5 border border-white/10 text-[#DC2626] font-mono">
                           {inv.projectName}
                         </span>
                       )}
@@ -837,7 +837,7 @@ export default function AdminBilling({
                             setSelectedInvoice(inv);
                             setPreviewModalOpen(true);
                           }}
-                          className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white hover:text-[#FF4D00] transition-colors"
+                          className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white hover:text-[#DC2626] transition-colors"
                           title="View / Print Executive Invoice"
                         >
                           <Printer className="w-4 h-4" />
@@ -847,7 +847,7 @@ export default function AdminBilling({
                         <button
                           type="button"
                           onClick={() => handleDownloadPdf(inv)}
-                          className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[#A3A3A3] hover:text-[#FF4D00] transition-colors"
+                          className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[#A3A3A3] hover:text-[#DC2626] transition-colors"
                           title="Download Invoice as PDF"
                         >
                           <Download className="w-4 h-4" />
@@ -1055,7 +1055,7 @@ export default function AdminBilling({
             {/* Top Toolbar (Hidden during print) */}
             <div className="flex items-center justify-between bg-[#120a0a] border border-red-950/60 rounded-2xl px-5 py-3.5 mb-4 shadow-xl print-hide">
               <div className="flex items-center gap-3">
-                <span className="text-xs font-mono font-bold text-[#FF4D00] uppercase tracking-wider">
+                <span className="text-xs font-mono font-bold text-[#DC2626] uppercase tracking-wider">
                   SKT Luxury Invoice Studio
                 </span>
                 {getStatusBadge(selectedInvoice.status)}
@@ -1071,7 +1071,7 @@ export default function AdminBilling({
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all border border-white/20"
                   title="Edit invoice details, count & rate"
                 >
-                  <Edit2 className="w-3.5 h-3.5 text-[#FF4D00]" />
+                  <Edit2 className="w-3.5 h-3.5 text-[#DC2626]" />
                   <span>Edit Bill</span>
                 </button>
 
@@ -1095,14 +1095,14 @@ export default function AdminBilling({
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all border border-white/20"
                   title="Print invoice to paper"
                 >
-                  <Printer className="w-3.5 h-3.5 text-[#FF4D00]" />
+                  <Printer className="w-3.5 h-3.5 text-[#DC2626]" />
                   <span>Print</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleDownloadFromModal}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FF4D00] text-black text-xs font-bold hover:bg-[#FF7A00] transition-all shadow-[0_0_15px_rgba(255,77,0,0.3)]"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#DC2626] text-white text-xs font-bold hover:bg-[#EF4444] transition-all shadow-[0_0_15px_rgba(220, 38, 38,0.3)]"
                   title="Download invoice as PDF"
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -1447,7 +1447,7 @@ export default function AdminBilling({
           <div className="w-full max-w-3xl bg-[#0D0D0D] border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 my-8 relative">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#FF4D00]/10 border border-[#FF4D00]/30 flex items-center justify-center text-[#FF4D00]">
+                <div className="w-9 h-9 rounded-xl bg-[#DC2626]/10 border border-[#DC2626]/30 flex items-center justify-center text-[#DC2626]">
                   <Receipt className="w-4 h-4 font-bold" />
                 </div>
                 <div>
@@ -1483,7 +1483,7 @@ export default function AdminBilling({
                     placeholder="e.g. BAITHULRASA"
                     value={formData.clientName}
                     onChange={(e) => handleClientSelect(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                   <datalist id="client-suggestions">
                     {clientSuggestions.map((c) => (
@@ -1501,7 +1501,7 @@ export default function AdminBilling({
                     placeholder="e.g. Baithulrasa Hospitality & Estate"
                     value={formData.clientCompany}
                     onChange={(e) => setFormData({ ...formData, clientCompany: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -1514,7 +1514,7 @@ export default function AdminBilling({
                     placeholder="billing@client.com"
                     value={formData.clientEmail}
                     onChange={(e) => setFormData({ ...formData, clientEmail: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -1527,7 +1527,7 @@ export default function AdminBilling({
                     placeholder="+971 4 829 1100"
                     value={formData.clientPhone}
                     onChange={(e) => setFormData({ ...formData, clientPhone: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
               </div>
@@ -1541,7 +1541,7 @@ export default function AdminBilling({
                   <select
                     value={formData.projectId}
                     onChange={(e) => handleProjectSelect(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   >
                     <option value="">-- Custom / Ad-hoc Work --</option>
                     {projects.map((p) => (
@@ -1561,7 +1561,7 @@ export default function AdminBilling({
                     placeholder="e.g. SOCIAL MEDIA POSTERS & EDITORIAL CAMPAIGN"
                     value={formData.projectName}
                     onChange={(e) => setFormData({ ...formData, projectName: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -1574,7 +1574,7 @@ export default function AdminBilling({
                     placeholder="Suite / Floor, Street Address, City, Country"
                     value={formData.clientAddress}
                     onChange={(e) => setFormData({ ...formData, clientAddress: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
               </div>
@@ -1590,7 +1590,7 @@ export default function AdminBilling({
                     required
                     value={formData.invoiceNumber}
                     onChange={(e) => setFormData({ ...formData, invoiceNumber: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -1601,7 +1601,7 @@ export default function AdminBilling({
                   <select
                     value={formData.currency}
                     onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#DC2626]"
                   >
                     <option value="INR">INR (₹)</option>
                     <option value="USD">USD ($)</option>
@@ -1620,7 +1620,7 @@ export default function AdminBilling({
                     required
                     value={formData.issueDate}
                     onChange={(e) => setFormData({ ...formData, issueDate: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -1633,7 +1633,7 @@ export default function AdminBilling({
                     required
                     value={formData.dueDate}
                     onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
               </div>
@@ -1647,7 +1647,7 @@ export default function AdminBilling({
                   <button
                     type="button"
                     onClick={handleAddItem}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-[#FF4D00] border border-[#FF4D00]/30 text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-[#DC2626] border border-[#DC2626]/30 text-xs font-semibold transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Item</span>
@@ -1685,7 +1685,7 @@ export default function AdminBilling({
                               ],
                             }))
                           }
-                          className="px-2.5 py-1 rounded-full bg-[#FF4D00]/10 hover:bg-[#FF4D00]/25 border border-[#FF4D00]/30 text-[11px] text-[#FF4D00] font-semibold transition-colors"
+                          className="px-2.5 py-1 rounded-full bg-[#DC2626]/10 hover:bg-[#DC2626]/25 border border-[#DC2626]/30 text-[11px] text-[#DC2626] font-semibold transition-colors"
                           title={`Add ${sr.serviceName} at ${formatCurrency(sr.rate, formData.currency)}`}
                         >
                           + {sr.serviceName} ({formatCurrency(sr.rate, formData.currency)})
@@ -1739,7 +1739,7 @@ export default function AdminBilling({
                             placeholder="Deliverable description..."
                             value={item.description}
                             onChange={(e) => handleItemChange(index, 'description', e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                            className="w-full px-3 py-2 rounded-lg bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                           />
                         </div>
 
@@ -1749,7 +1749,7 @@ export default function AdminBilling({
                           <select
                             value={item.category || 'Branding'}
                             onChange={(e) => handleItemChange(index, 'category', e.target.value)}
-                            className="w-full px-2.5 py-2 rounded-lg bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                            className="w-full px-2.5 py-2 rounded-lg bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                           >
                             {hasCustomCategory && (
                               <option value={item.category}>{item.category}</option>
@@ -1770,7 +1770,7 @@ export default function AdminBilling({
                             required
                             value={item.quantity}
                             onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
-                            className="w-full px-2.5 py-2 rounded-lg bg-[#141414] border border-white/10 text-xs text-white text-center font-mono focus:outline-none focus:border-[#FF4D00]"
+                            className="w-full px-2.5 py-2 rounded-lg bg-[#141414] border border-white/10 text-xs text-white text-center font-mono focus:outline-none focus:border-[#DC2626]"
                           />
                         </div>
 
@@ -1784,13 +1784,13 @@ export default function AdminBilling({
                             required
                             value={item.rate}
                             onChange={(e) => handleItemChange(index, 'rate', e.target.value)}
-                            className="w-full px-2.5 py-2 rounded-lg bg-[#141414] border border-white/10 text-xs text-white text-right font-mono focus:outline-none focus:border-[#FF4D00]"
+                            className="w-full px-2.5 py-2 rounded-lg bg-[#141414] border border-white/10 text-xs text-white text-right font-mono focus:outline-none focus:border-[#DC2626]"
                           />
                         </div>
 
                         {/* Subtotal & Delete */}
                         <div className="col-span-12 sm:col-span-2 flex items-center justify-between sm:justify-end gap-2">
-                          <span className="font-mono font-bold text-xs text-[#FF4D00]">
+                          <span className="font-mono font-bold text-xs text-[#DC2626]">
                             {formatCurrency(lineAmount, formData.currency)}
                           </span>
                           <button
@@ -1895,7 +1895,7 @@ export default function AdminBilling({
                   )}
                   <div className="border-t border-white/10 pt-2 flex justify-between font-bold text-base text-white">
                     <span>Total Amount:</span>
-                    <span className="text-[#FF4D00]">
+                    <span className="text-[#DC2626]">
                       {formatCurrency(formCalculations.total, formData.currency)}
                     </span>
                   </div>
@@ -1923,7 +1923,7 @@ export default function AdminBilling({
                     placeholder="Wire transfer instructions, IBAN, Swift code, or online payment link..."
                     value={formData.paymentDetails}
                     onChange={(e) => setFormData({ ...formData, paymentDetails: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00] font-mono"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626] font-mono"
                   />
                 </div>
 
@@ -1936,7 +1936,7 @@ export default function AdminBilling({
                     placeholder="Payment terms, late fee policy, and appreciation notes..."
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
               </div>
@@ -1953,7 +1953,7 @@ export default function AdminBilling({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-2.5 rounded-full bg-[#FF4D00] hover:bg-[#FF7A00] text-black text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(255,77,0,0.3)] disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-full bg-[#DC2626] hover:bg-[#EF4444] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.3)] disabled:opacity-50"
                 >
                   {saving ? 'Saving...' : editingInvoice ? 'Update Invoice' : 'Generate Client Invoice'}
                 </button>

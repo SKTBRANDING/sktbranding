@@ -263,7 +263,7 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
   ];
 
   return (
-    <div className="min-h-screen bg-[#050505] text-[#F5F5F5] flex flex-col selection:bg-[#FF4D00] selection:text-black">
+    <div className="min-h-screen bg-[#050505] text-[#F5F5F5] flex flex-col selection:bg-[#DC2626] selection:text-white">
       {/* Toast Notification Container */}
       {toast && (
         <div className="fixed bottom-6 right-6 z-50 animate-in slide-in-from-bottom-5 fade-in duration-300">
@@ -271,13 +271,13 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
             className={`px-5 py-3.5 rounded-2xl border shadow-2xl flex items-center gap-3 text-xs font-semibold ${
               toast.type === 'error'
                 ? 'bg-red-950/90 border-red-500/50 text-red-200'
-                : 'bg-[#141414]/95 border-[#FF4D00]/60 text-white shadow-[0_0_25px_rgba(255,77,0,0.3)]'
+                : 'bg-[#141414]/95 border-[#DC2626]/60 text-white shadow-[0_0_25px_rgba(220, 38, 38,0.3)]'
             }`}
           >
             {toast.type === 'error' ? (
               <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 text-[#FF4D00] flex-shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#DC2626] flex-shrink-0" />
             )}
             <span>{toast.message}</span>
             <button
@@ -306,12 +306,12 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
 
           {/* Logo */}
           <Link to="/admin" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#141414] border border-[#FF4D00]/50 flex items-center justify-center shadow-[0_0_12px_rgba(255,77,0,0.3)]">
-              <span className="text-[#FF4D00] font-black text-sm">S</span>
+            <div className="w-8 h-8 rounded-lg bg-[#141414] border border-[#DC2626]/50 flex items-center justify-center shadow-[0_0_12px_rgba(220, 38, 38,0.3)]">
+              <span className="text-[#DC2626] font-black text-sm">S</span>
             </div>
             <div>
               <span className="text-sm font-bold tracking-wider text-white">SKT BRANDING</span>
-              <span className="text-[10px] text-[#FF4D00] block tracking-widest uppercase -mt-0.5">Admin Studio</span>
+              <span className="text-[10px] text-[#DC2626] block tracking-widest uppercase -mt-0.5">Admin Studio</span>
             </div>
           </Link>
         </div>
@@ -325,7 +325,7 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
             className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#141414] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white transition-colors"
           >
             <span>Live Site</span>
-            <ExternalLink className="w-3.5 h-3.5 text-[#FF4D00]" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#DC2626]" />
           </a>
 
           <button
@@ -360,7 +360,7 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
                   }}
                   className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-semibold transition-all ${
                     isActive
-                      ? 'bg-[#FF4D00] text-black shadow-[0_0_20px_rgba(255,77,0,0.35)]'
+                      ? 'bg-[#DC2626] text-white shadow-[0_0_20px_rgba(220, 38, 38,0.35)]'
                       : 'text-[#A3A3A3] hover:text-white hover:bg-white/5'
                   }`}
                 >
@@ -376,7 +376,7 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
                       </span>
                     )}
                     {item.count !== undefined && !item.badge && (
-                      <span className={`text-[10px] font-mono ${isActive ? 'text-black/70' : 'text-[#737373]'}`}>
+                      <span className={`text-[10px] font-mono ${isActive ? 'text-white/80' : 'text-[#737373]'}`}>
                         {item.count}
                       </span>
                     )}
@@ -389,7 +389,7 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
           {/* Sidebar Footer Info */}
           <div className="p-3.5 rounded-2xl bg-[#141414] border border-white/5 space-y-2">
             <div className="flex items-center gap-2 text-[11px] font-semibold text-white">
-              <Database className="w-3.5 h-3.5 text-[#FF4D00]" />
+              <Database className="w-3.5 h-3.5 text-[#DC2626]" />
               <span>Storage Status</span>
             </div>
             <p className="text-[10px] text-[#A3A3A3] leading-relaxed">
@@ -416,7 +416,7 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
                     }}
                     className={`w-full flex items-center justify-between p-3.5 rounded-2xl text-sm font-semibold ${
                       isActive
-                        ? 'bg-[#FF4D00] text-black'
+                        ? 'bg-[#DC2626] text-white'
                         : 'text-[#A3A3A3] hover:text-white bg-[#141414]'
                     }`}
                   >

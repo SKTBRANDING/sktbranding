@@ -391,7 +391,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-[#FF4D00] hover:bg-[#FF7A00] transition-all shadow-[0_0_20px_rgba(255,77,0,0.4)]"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-[#DC2626] hover:bg-[#EF4444] transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.4)]"
         >
           <Plus className="w-4 h-4" />
           <span>Add New Project</span>
@@ -407,7 +407,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
             placeholder="Search by project title or client..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00]"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#DC2626]"
           />
         </div>
 
@@ -419,7 +419,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
               onClick={() => setFilterCategory(cat)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                 filterCategory === cat
-                  ? 'bg-[#FF4D00] text-black font-semibold'
+                  ? 'bg-[#DC2626] text-white font-semibold'
                   : 'bg-[#0a0a0a] text-[#A3A3A3] hover:text-white border border-white/5'
               }`}
             >
@@ -467,12 +467,12 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="block font-bold text-white text-sm hover:text-[#FF4D00] transition-colors">
+                            <span className="block font-bold text-white text-sm hover:text-[#DC2626] transition-colors">
                               {p.title}
                             </span>
                             {p.videoUrl && (
                               <span
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-[#FF4D00]/20 text-[#FF4D00] border border-[#FF4D00]/30"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-[#DC2626]/20 text-[#DC2626] border border-[#DC2626]/30"
                                 title={`Has ${p.videoAspectRatio === '9:16' ? 'Story Size (9:16)' : 'YouTube Size (16:9)'} video`}
                               >
                                 {p.videoAspectRatio === '9:16' ? (
@@ -521,7 +521,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                         onClick={() => toggleFeatured(p)}
                         className={`p-1.5 rounded-lg border transition-colors ${
                           p.isFeatured
-                            ? 'bg-[#FF4D00]/20 border-[#FF4D00]/40 text-[#FF4D00]'
+                            ? 'bg-[#DC2626]/20 border-[#DC2626]/40 text-[#DC2626]'
                             : 'bg-[#0a0a0a] border-white/5 text-[#525252] hover:text-white'
                         }`}
                         title={p.isFeatured ? 'Featured on home' : 'Click to feature'}
@@ -615,7 +615,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
             {/* Modal Header */}
             <div className="flex items-center justify-between p-6 bg-[#141414] border-b border-white/10">
               <div className="flex items-center gap-2">
-                <Edit2 className="w-4 h-4 text-[#FF4D00]" />
+                <Edit2 className="w-4 h-4 text-[#DC2626]" />
                 <h3 className="text-base font-bold text-white">
                   {editingProject ? `Edit Project: ${editingProject.title}` : 'Create New Portfolio Project'}
                 </h3>
@@ -644,7 +644,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     placeholder="e.g. Aethelgard Spirits"
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -658,7 +658,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                     value={formData.client}
                     onChange={(e) => setFormData({ ...formData, client: e.target.value })}
                     placeholder="e.g. Distillers Co."
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
               </div>
@@ -672,7 +672,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value as Project['category'] })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   >
                     <option value="Branding">Branding</option>
                     <option value="Logo Design">Logo Design</option>
@@ -691,7 +691,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                     value={formData.year}
                     onChange={(e) => setFormData({ ...formData, year: e.target.value })}
                     placeholder="2025"
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -703,15 +703,15 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                     type="number"
                     value={formData.order}
                     onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value, 10) || 1 })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
               </div>
 
               {/* Upload Dimension Indicator: 1080 x 1920 px (Width 1080px, Height 1920px) */}
-              <div className="p-3.5 rounded-2xl bg-[#FF4D00]/10 border border-[#FF4D00]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
+              <div className="p-3.5 rounded-2xl bg-[#DC2626]/10 border border-[#DC2626]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
                 <div className="flex items-center gap-2.5">
-                  <Sparkles className="w-4 h-4 text-[#FF4D00] flex-shrink-0" />
+                  <Sparkles className="w-4 h-4 text-[#DC2626] flex-shrink-0" />
                   <div>
                     <p className="text-xs font-bold text-white">
                       Upload Standard Dimensions: Width 1080px × Height 1920px
@@ -721,7 +721,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                     </p>
                   </div>
                 </div>
-                <span className="self-start sm:self-center px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-[#FF4D00] text-black">
+                <span className="self-start sm:self-center px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-[#DC2626] text-white">
                   1080 × 1920 PX
                 </span>
               </div>
@@ -755,12 +755,12 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                       placeholder="Image URL (e.g. https://...)"
                       value={formData.coverImage}
                       onChange={(e) => setFormData({ ...formData, coverImage: e.target.value })}
-                      className="w-full px-4 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                      className="w-full px-4 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                     />
 
                     <div className="flex items-center gap-2">
                       <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs cursor-pointer text-white transition-colors">
-                        <Upload className="w-3.5 h-3.5 text-[#FF4D00]" />
+                        <Upload className="w-3.5 h-3.5 text-[#DC2626]" />
                         <span>{uploadingCover ? 'Uploading...' : 'Upload Cover File'}</span>
                         <input
                           type="file"
@@ -783,7 +783,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                       placeholder="Image Alt Text (accessibility)"
                       value={formData.imageAlt}
                       onChange={(e) => setFormData({ ...formData, imageAlt: e.target.value })}
-                      className="w-full px-4 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                      className="w-full px-4 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                     />
                   </div>
                 </div>
@@ -796,7 +796,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                     Gallery Mockups & Media Assets ({formData.galleryImages?.length || 0})
                   </label>
                   <label className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs cursor-pointer text-white transition-colors">
-                    <Upload className="w-3.5 h-3.5 text-[#FF4D00]" />
+                    <Upload className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>{uploadingGallery ? 'Uploading...' : 'Upload Media'}</span>
                     <input
                       type="file"
@@ -833,7 +833,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                         }
                       }
                     }}
-                    className="flex-1 px-4 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="flex-1 px-4 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                   <button
                     type="button"
@@ -862,7 +862,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                           {isVid ? (
                             <div className="relative w-full h-full bg-black">
                               <video src={resolveMediaUrl(mediaUrl)} className="w-full h-full object-cover" muted playsInline />
-                              <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[9px] bg-black/80 text-[#FF4D00] font-mono flex items-center gap-0.5">
+                              <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[9px] bg-black/80 text-[#DC2626] font-mono flex items-center gap-0.5">
                                 <Play className="w-2.5 h-2.5 fill-current" /> Video
                               </span>
                             </div>
@@ -893,7 +893,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
               <div className="space-y-4 p-4 rounded-2xl bg-[#141414] border border-white/10">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Video className="w-4 h-4 text-[#FF4D00]" />
+                    <Video className="w-4 h-4 text-[#DC2626]" />
                     <label className="block text-xs uppercase font-semibold text-[#A3A3A3]">
                       Project Video / Motion Showcase (Optional)
                     </label>
@@ -925,11 +925,11 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                       onClick={() => setFormData((prev) => ({ ...prev, videoAspectRatio: '16:9' }))}
                       className={`flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${
                         (formData.videoAspectRatio || '16:9') === '16:9'
-                          ? 'bg-[#FF4D00]/15 border-[#FF4D00] text-white shadow-[0_0_15px_rgba(255,77,0,0.25)]'
+                          ? 'bg-[#DC2626]/15 border-[#DC2626] text-white shadow-[0_0_15px_rgba(220, 38, 38,0.25)]'
                           : 'bg-[#141414] border-white/10 text-[#A3A3A3] hover:text-white hover:border-white/20'
                       }`}
                     >
-                      <div className="p-2 rounded-lg bg-black/60 border border-white/10 text-[#FF4D00]">
+                      <div className="p-2 rounded-lg bg-black/60 border border-white/10 text-[#DC2626]">
                         <Monitor className="w-4 h-4" />
                       </div>
                       <div>
@@ -943,11 +943,11 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                       onClick={() => setFormData((prev) => ({ ...prev, videoAspectRatio: '9:16' }))}
                       className={`flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${
                         formData.videoAspectRatio === '9:16'
-                          ? 'bg-[#FF4D00]/15 border-[#FF4D00] text-white shadow-[0_0_15px_rgba(255,77,0,0.25)]'
+                          ? 'bg-[#DC2626]/15 border-[#DC2626] text-white shadow-[0_0_15px_rgba(220, 38, 38,0.25)]'
                           : 'bg-[#141414] border-white/10 text-[#A3A3A3] hover:text-white hover:border-white/20'
                       }`}
                     >
-                      <div className="p-2 rounded-lg bg-black/60 border border-white/10 text-[#FF4D00]">
+                      <div className="p-2 rounded-lg bg-black/60 border border-white/10 text-[#DC2626]">
                         <Smartphone className="w-4 h-4" />
                       </div>
                       <div>
@@ -965,7 +965,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                       <span className="text-[11px] font-semibold text-[#A3A3A3]">
                         Live Player Preview:
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#FF4D00]/20 text-[#FF4D00] border border-[#FF4D00]/40">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#DC2626]/20 text-[#DC2626] border border-[#DC2626]/40">
                         {formData.videoAspectRatio === '9:16' ? (
                           <>
                             <Smartphone className="w-3 h-3" /> 9:16 Story Size
@@ -1016,11 +1016,11 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                       placeholder="Paste video URL (e.g. /uploads/...mp4 or https://youtube.com/watch?v=...)"
                       value={formData.videoUrl || ''}
                       onChange={(e) => setFormData({ ...formData, videoUrl: e.target.value })}
-                      className="flex-1 px-4 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                      className="flex-1 px-4 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                     />
 
                     <label className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs cursor-pointer text-white transition-colors flex-shrink-0">
-                      <Upload className="w-3.5 h-3.5 text-[#FF4D00]" />
+                      <Upload className="w-3.5 h-3.5 text-[#DC2626]" />
                       <span>{uploadingVideo ? 'Uploading Video...' : 'Upload Video File'}</span>
                       <input
                         type="file"
@@ -1058,7 +1058,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                     value={formData.overview}
                     onChange={(e) => setFormData({ ...formData, overview: e.target.value })}
                     placeholder="Concise overview of the client brief and outcome..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -1071,7 +1071,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                     value={servicesInput}
                     onChange={(e) => setServicesInput(e.target.value)}
                     placeholder="e.g. Brand Strategy, Custom Lettering, Packaging Architecture"
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -1084,7 +1084,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                     value={formData.approach}
                     onChange={(e) => setFormData({ ...formData, approach: e.target.value })}
                     placeholder="Narrative explaining the creative process, typography choices, color theory..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -1097,7 +1097,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                     value={formData.externalLink}
                     onChange={(e) => setFormData({ ...formData, externalLink: e.target.value })}
                     placeholder="https://behance.net/..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
               </div>
@@ -1109,7 +1109,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                     type="checkbox"
                     checked={formData.isFeatured}
                     onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
-                    className="w-4 h-4 rounded text-[#FF4D00] focus:ring-0"
+                    className="w-4 h-4 rounded text-[#DC2626] focus:ring-0"
                   />
                   <span>Feature on Highlight Grid</span>
                 </label>
@@ -1119,7 +1119,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                     type="checkbox"
                     checked={formData.published}
                     onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
-                    className="w-4 h-4 rounded text-[#FF4D00] focus:ring-0"
+                    className="w-4 h-4 rounded text-[#DC2626] focus:ring-0"
                   />
                   <span>Published (Visible to public)</span>
                 </label>
@@ -1138,7 +1138,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-[#FF4D00] hover:bg-[#FF7A00] transition-all shadow-[0_0_20px_rgba(255,77,0,0.4)] disabled:opacity-50"
+                  className="px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-[#DC2626] hover:bg-[#EF4444] transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.4)] disabled:opacity-50"
                 >
                   {saving ? 'Saving...' : editingProject ? 'Save Changes' : 'Create Project'}
                 </button>

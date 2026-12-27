@@ -18,17 +18,17 @@ export default function ProcessSection({ content }: ProcessSectionProps) {
   const steps = content?.steps || [];
 
   return (
-    <section id="process" className="py-28 bg-[#050505] relative border-b border-white/[0.06]">
+    <section id="process" className="py-28 bg-transparent relative border-b border-white/[0.06]">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         {/* Section Header */}
         <div className="max-w-3xl mb-20 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141414] border border-[#FF4D00]/30 text-xs font-semibold text-[#FF4D00] uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141414] border border-[#DC2626]/30 text-xs font-semibold text-[#DC2626] uppercase tracking-wider">
             <span>{badge}</span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#F5F5F5]">
             How We Bring Brands{' '}
-            <span className="font-serif italic font-normal text-white orange-gradient-text">
+            <span className="font-bold text-white orange-gradient-text">
               To Life.
             </span>
           </h2>
@@ -43,14 +43,14 @@ export default function ProcessSection({ content }: ProcessSectionProps) {
           {steps.map((step, index) => (
             <div
               key={step.number || index}
-              className="luxury-card rounded-3xl p-6 sm:p-10 border border-white/10 hover:border-[#FF4D00]/40 transition-all duration-300 group"
+              className="luxury-card rounded-3xl p-6 sm:p-10 border border-white/10 hover:border-[#DC2626]/40 transition-all duration-300 group"
             >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 
                 {/* Step Number & Headline */}
                 <div className="lg:col-span-4 space-y-3">
                   <div className="flex items-center gap-4">
-                    <span className="text-3xl sm:text-4xl font-extrabold text-[#FF4D00] font-mono">
+                    <span className="text-3xl sm:text-4xl font-extrabold text-[#DC2626] font-mono">
                       {step.number}
                     </span>
                     <span className="h-[1px] w-12 bg-white/20" />
@@ -63,7 +63,7 @@ export default function ProcessSection({ content }: ProcessSectionProps) {
                     {step.title}
                   </h3>
 
-                  <p className="text-sm font-medium text-[#FF7A00]">
+                  <p className="text-sm font-medium text-[#EF4444]">
                     {step.subtitle}
                   </p>
                 </div>

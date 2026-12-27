@@ -229,7 +229,7 @@ export default function AdminClientModal({
         {/* Modal Header */}
         <div className="flex items-center justify-between p-5 sm:p-6 border-b border-white/10 bg-[#121212]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#FF4D00]/15 border border-[#FF4D00]/40 flex items-center justify-center text-[#FF4D00] shadow-[0_0_15px_rgba(255,77,0,0.2)]">
+            <div className="w-10 h-10 rounded-2xl bg-[#DC2626]/15 border border-[#DC2626]/40 flex items-center justify-center text-[#DC2626] shadow-[0_0_15px_rgba(220, 38, 38,0.2)]">
               <Building className="w-5 h-5" />
             </div>
             <div>
@@ -254,7 +254,7 @@ export default function AdminClientModal({
         <form onSubmit={handleSaveClient} className="p-5 sm:p-6 space-y-6 max-h-[78vh] overflow-y-auto">
           {/* Section 1: Client Contact & Business Details */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2 text-xs uppercase font-bold tracking-wider text-[#FF4D00]">
+            <div className="flex items-center gap-2 text-xs uppercase font-bold tracking-wider text-[#DC2626]">
               <Building className="w-4 h-4" />
               <span>Client & Business Information</span>
             </div>
@@ -265,7 +265,7 @@ export default function AdminClientModal({
                 {logo ? (
                   <img src={logo} alt="Client Logo" className="w-full h-full object-contain p-1" />
                 ) : (
-                  <div className="w-full h-full bg-[#180400] flex flex-col items-center justify-center text-[#FF4D00]">
+                  <div className="w-full h-full bg-[#180400] flex flex-col items-center justify-center text-[#DC2626]">
                     <Building className="w-6 h-6 opacity-60" />
                     <span className="text-[9px] uppercase font-bold mt-1">NO LOGO</span>
                   </div>
@@ -277,7 +277,7 @@ export default function AdminClientModal({
                 </label>
                 <div className="flex flex-wrap items-center gap-2">
                   <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs text-white cursor-pointer transition-colors">
-                    <Upload className="w-3.5 h-3.5 text-[#FF4D00]" />
+                    <Upload className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>{uploadingLogo ? 'Uploading...' : 'Upload Logo File'}</span>
                     <input
                       type="file"
@@ -295,7 +295,7 @@ export default function AdminClientModal({
                     placeholder="Or paste image URL (https://...)"
                     value={logo}
                     onChange={(e) => setLogo(e.target.value)}
-                    className="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                   {logo && (
                     <button
@@ -324,7 +324,7 @@ export default function AdminClientModal({
                   placeholder="e.g. BAITHULRASA"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00] transition-colors"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#DC2626] transition-colors"
                 />
               </div>
 
@@ -337,7 +337,7 @@ export default function AdminClientModal({
                   placeholder="e.g. Baithulrasa Hospitality & Estate"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00] transition-colors"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#DC2626] transition-colors"
                 />
               </div>
 
@@ -352,7 +352,7 @@ export default function AdminClientModal({
                     placeholder="e.g. +91 9544931226"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00] transition-colors font-mono"
+                    className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#DC2626] transition-colors font-mono"
                   />
                 </div>
               </div>
@@ -368,7 +368,7 @@ export default function AdminClientModal({
                     placeholder="e.g. accounts@baithulrasa.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00] transition-colors"
+                    className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#DC2626] transition-colors"
                   />
                 </div>
               </div>
@@ -384,7 +384,7 @@ export default function AdminClientModal({
                     placeholder="e.g. Level 42, Al Saada Tower, Downtown Dubai, UAE"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00] transition-colors"
+                    className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#DC2626] transition-colors"
                   />
                 </div>
               </div>
@@ -394,7 +394,7 @@ export default function AdminClientModal({
           {/* Section 2: Custom Service Pricing & Rates */}
           <div className="space-y-4 pt-4 border-t border-white/10">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs uppercase font-bold tracking-wider text-[#FF4D00]">
+              <div className="flex items-center gap-2 text-xs uppercase font-bold tracking-wider text-[#DC2626]">
                 <Tag className="w-4 h-4" />
                 <span>Client Service Rates (INR ₹)</span>
               </div>
@@ -422,7 +422,7 @@ export default function AdminClientModal({
                       className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all flex items-center gap-1.5 ${
                         alreadyAdded
                           ? 'bg-white/5 text-[#525252] cursor-not-allowed border border-white/5'
-                          : 'bg-[#FF4D00]/10 hover:bg-[#FF4D00]/25 text-[#FF4D00] border border-[#FF4D00]/30 hover:border-[#FF4D00]'
+                          : 'bg-[#DC2626]/10 hover:bg-[#DC2626]/25 text-[#DC2626] border border-[#DC2626]/30 hover:border-[#DC2626]'
                       }`}
                     >
                       {alreadyAdded ? <Check className="w-3 h-3 text-emerald-400" /> : <Plus className="w-3 h-3" />}
@@ -448,7 +448,7 @@ export default function AdminClientModal({
                       className="flex items-center justify-between p-3 rounded-xl bg-[#141414] border border-white/10 hover:border-white/20 transition-colors"
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-lg bg-[#FF4D00]/10 flex items-center justify-center text-[#FF4D00] font-bold text-xs">
+                        <div className="w-7 h-7 rounded-lg bg-[#DC2626]/10 flex items-center justify-center text-[#DC2626] font-bold text-xs">
                           {idx + 1}
                         </div>
                         <div>
@@ -461,7 +461,7 @@ export default function AdminClientModal({
 
                       <div className="flex items-center gap-3">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-[#FF4D00]">₹</span>
+                          <span className="text-xs font-bold text-[#DC2626]">₹</span>
                           <input
                             type="number"
                             min="0"
@@ -470,7 +470,7 @@ export default function AdminClientModal({
                             onChange={(e) =>
                               handleUpdateServiceRate(s.serviceName, Number(e.target.value) || 0)
                             }
-                            className="w-24 px-2.5 py-1 rounded-lg bg-black/80 border border-white/10 text-xs font-mono font-bold text-emerald-400 focus:outline-none focus:border-[#FF4D00] text-right"
+                            className="w-24 px-2.5 py-1 rounded-lg bg-black/80 border border-white/10 text-xs font-mono font-bold text-emerald-400 focus:outline-none focus:border-[#DC2626] text-right"
                           />
                           <span className="text-[10px] text-[#737373] font-mono">INR</span>
                         </div>
@@ -501,11 +501,11 @@ export default function AdminClientModal({
                   placeholder="Service Name (e.g. Video, 3D Render, Banner)"
                   value={newServiceName}
                   onChange={(e) => setNewServiceName(e.target.value)}
-                  className="flex-1 w-full px-3.5 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00]"
+                  className="flex-1 w-full px-3.5 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#DC2626]"
                 />
                 <div className="flex items-center gap-2 w-full sm:w-auto">
                   <div className="relative flex-1 sm:w-28">
-                    <span className="absolute left-3 top-2 text-xs font-bold text-[#FF4D00]">₹</span>
+                    <span className="absolute left-3 top-2 text-xs font-bold text-[#DC2626]">₹</span>
                     <input
                       type="number"
                       min="0"
@@ -513,7 +513,7 @@ export default function AdminClientModal({
                       placeholder="Rate"
                       value={newServiceRate}
                       onChange={(e) => setNewServiceRate(Number(e.target.value) || 0)}
-                      className="w-full pl-7 pr-3 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white font-mono font-bold focus:outline-none focus:border-[#FF4D00]"
+                      className="w-full pl-7 pr-3 py-2 rounded-xl bg-[#141414] border border-white/10 text-xs text-white font-mono font-bold focus:outline-none focus:border-[#DC2626]"
                     />
                   </div>
                   <button
@@ -521,7 +521,7 @@ export default function AdminClientModal({
                     onClick={handleAddCustomService}
                     className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-colors flex items-center gap-1.5 flex-shrink-0"
                   >
-                    <Plus className="w-3.5 h-3.5 text-[#FF4D00]" />
+                    <Plus className="w-3.5 h-3.5 text-[#DC2626]" />
                     <span>Add</span>
                   </button>
                 </div>
@@ -539,7 +539,7 @@ export default function AdminClientModal({
               placeholder="e.g. Special billing instructions, preferred deliverables format, revision policy..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#FF4D00] transition-colors resize-none"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white placeholder-[#525252] focus:outline-none focus:border-[#DC2626] transition-colors resize-none"
             />
           </div>
 
@@ -556,7 +556,7 @@ export default function AdminClientModal({
             <button
               type="submit"
               disabled={saving || !name.trim()}
-              className="px-6 py-2.5 rounded-full text-xs font-extrabold bg-[#FF4D00] text-black hover:bg-[#FF7A00] transition-all shadow-[0_0_20px_rgba(255,77,0,0.3)] disabled:opacity-50 flex items-center gap-2"
+              className="px-6 py-2.5 rounded-full text-xs font-extrabold bg-[#DC2626] text-white hover:bg-[#EF4444] transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.3)] disabled:opacity-50 flex items-center gap-2"
             >
               <Check className="w-4 h-4" />
               <span>{saving ? 'Saving Client Profile...' : editingClient ? 'Update Client Profile' : 'Save Client & Rates'}</span>

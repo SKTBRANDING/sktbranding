@@ -16,7 +16,7 @@ function ModalMediaImage({ src, alt, className = '' }: { src: string; alt: strin
       )}
       {hasError ? (
         <div className="w-full h-48 flex flex-col items-center justify-center bg-black p-4 text-center">
-          <Sparkles className="w-5 h-5 text-[#FF4D00]/50 mb-1" />
+          <Sparkles className="w-5 h-5 text-[#DC2626]/50 mb-1" />
           <span className="text-xs text-[#737373]">{alt}</span>
         </div>
       ) : (
@@ -108,7 +108,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
         {/* Sticky Close Button */}
         <div className="sticky top-0 z-20 flex justify-between items-center p-5 sm:p-6 bg-[#0d0d0d]/90 backdrop-blur-md border-b border-white/10">
           <div className="flex items-center gap-3">
-            <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#FF4D00]/15 text-[#FF4D00] border border-[#FF4D00]/30">
+            <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#DC2626]/15 text-[#DC2626] border border-[#DC2626]/30">
               {project.category}
             </span>
             {project.isSample && (
@@ -120,7 +120,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full bg-white/5 hover:bg-white/15 text-[#A3A3A3] hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-[#FF4D00]"
+            className="p-2 rounded-full bg-white/5 hover:bg-white/15 text-[#A3A3A3] hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-[#DC2626]"
             aria-label="Close Case Study"
           >
             <X className="w-5 h-5" />
@@ -137,11 +137,11 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
 
             <div className="flex flex-wrap items-center gap-y-2 gap-x-6 text-sm text-[#A3A3A3]">
               <div className="flex items-center gap-2">
-                <User className="w-4 h-4 text-[#FF4D00]" />
+                <User className="w-4 h-4 text-[#DC2626]" />
                 <span>Client: <strong className="text-white font-medium">{project.client}</strong></span>
               </div>
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[#FF4D00]" />
+                <Calendar className="w-4 h-4 text-[#DC2626]" />
                 <span>Year: <strong className="text-white font-medium">{project.year}</strong></span>
               </div>
               {project.externalLink && (
@@ -149,7 +149,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                   href={project.externalLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[#FF4D00] hover:text-[#FF7A00] font-medium transition-colors"
+                  className="inline-flex items-center gap-1.5 text-[#DC2626] hover:text-[#EF4444] font-medium transition-colors"
                 >
                   <span>Visit Project</span>
                   <ExternalLink className="w-4 h-4" />
@@ -174,11 +174,11 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             <div className="space-y-4 pt-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-1.5 rounded-lg bg-[#FF4D00]/15 text-[#FF4D00] border border-[#FF4D00]/30">
+                  <div className="p-1.5 rounded-lg bg-[#DC2626]/15 text-[#DC2626] border border-[#DC2626]/30">
                     <Video className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-xs uppercase tracking-widest text-[#FF4D00] font-bold">
+                    <h3 className="text-xs uppercase tracking-widest text-[#DC2626] font-bold">
                       Motion & Video Reel
                     </h3>
                     <p className="text-xs text-[#A3A3A3]">
@@ -192,12 +192,12 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                 <span className="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-semibold bg-[#141414] border border-white/10 text-white">
                   {project.videoAspectRatio === '9:16' ? (
                     <>
-                      <Smartphone className="w-3.5 h-3.5 text-[#FF4D00]" />
+                      <Smartphone className="w-3.5 h-3.5 text-[#DC2626]" />
                       <span>Story Size (9:16)</span>
                     </>
                   ) : (
                     <>
-                      <Monitor className="w-3.5 h-3.5 text-[#FF4D00]" />
+                      <Monitor className="w-3.5 h-3.5 text-[#DC2626]" />
                       <span>YouTube Size (16:9)</span>
                     </>
                   )}

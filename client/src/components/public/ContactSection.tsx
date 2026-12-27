@@ -136,11 +136,11 @@ export default function ContactSection({
   );
 
   return (
-    <section id="contact" className="py-32 bg-[#050505] relative overflow-hidden cta-glow-bg">
+    <section id="contact" className="py-32 bg-transparent relative overflow-hidden cta-glow-bg">
       {/* Subtle orange curved glow effect inspired by reference */}
       <div 
         aria-hidden="true"
-        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-t from-[#FF4D00]/25 to-transparent rounded-[100%] blur-[100px] pointer-events-none" 
+        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-t from-[#DC2626]/25 to-transparent rounded-[100%] blur-[100px] pointer-events-none" 
       />
 
       <div className="max-w-7xl mx-auto px-5 sm:px-8 relative z-10">
@@ -149,7 +149,7 @@ export default function ContactSection({
           {/* Left Column: Heading & Contact Info */}
           <div className="lg:col-span-5 space-y-8">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141414] border border-[#FF4D00]/30 text-xs font-semibold text-[#FF4D00] uppercase tracking-wider">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141414] border border-[#DC2626]/30 text-xs font-semibold text-[#DC2626] uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{content?.badge || 'START A CONVERSATION'}</span>
               </div>
@@ -157,7 +157,7 @@ export default function ContactSection({
               {/* Headline */}
               <h2 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#F5F5F5] leading-[1.08]">
                 Let&apos;s Build Something{' '}
-                <span className="font-serif italic font-normal text-white orange-gradient-text block">
+                <span className="font-bold text-white orange-gradient-text block">
                   Remarkable.
                 </span>
               </h2>
@@ -173,10 +173,10 @@ export default function ContactSection({
               {settings?.email && (
                 <a
                   href={`mailto:${settings.email}`}
-                  className="flex items-center gap-3.5 text-sm text-[#A3A3A3] hover:text-[#FF4D00] transition-colors group"
+                  className="flex items-center gap-3.5 text-sm text-[#A3A3A3] hover:text-[#DC2626] transition-colors group"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#141414] border border-white/10 flex items-center justify-center group-hover:border-[#FF4D00]/40">
-                    <Mail className="w-4 h-4 text-[#FF4D00]" />
+                  <div className="w-10 h-10 rounded-xl bg-[#141414] border border-white/10 flex items-center justify-center group-hover:border-[#DC2626]/40">
+                    <Mail className="w-4 h-4 text-[#DC2626]" />
                   </div>
                   <div>
                     <span className="block text-[11px] uppercase tracking-wider text-[#737373]">Email Studio</span>
@@ -188,10 +188,10 @@ export default function ContactSection({
               {settings?.phone && (
                 <a
                   href={`tel:${settings.phone}`}
-                  className="flex items-center gap-3.5 text-sm text-[#A3A3A3] hover:text-[#FF4D00] transition-colors group"
+                  className="flex items-center gap-3.5 text-sm text-[#A3A3A3] hover:text-[#DC2626] transition-colors group"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#141414] border border-white/10 flex items-center justify-center group-hover:border-[#FF4D00]/40">
-                    <Phone className="w-4 h-4 text-[#FF4D00]" />
+                  <div className="w-10 h-10 rounded-xl bg-[#141414] border border-white/10 flex items-center justify-center group-hover:border-[#DC2626]/40">
+                    <Phone className="w-4 h-4 text-[#DC2626]" />
                   </div>
                   <div>
                     <span className="block text-[11px] uppercase tracking-wider text-[#737373]">Direct Line</span>
@@ -205,10 +205,10 @@ export default function ContactSection({
                   href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3.5 text-sm text-[#A3A3A3] hover:text-[#FF4D00] transition-colors group"
+                  className="flex items-center gap-3.5 text-sm text-[#A3A3A3] hover:text-[#DC2626] transition-colors group"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#141414] border border-white/10 flex items-center justify-center group-hover:border-[#FF4D00]/40">
-                    <MessageSquare className="w-4 h-4 text-[#FF4D00]" />
+                  <div className="w-10 h-10 rounded-xl bg-[#141414] border border-white/10 flex items-center justify-center group-hover:border-[#DC2626]/40">
+                    <MessageSquare className="w-4 h-4 text-[#DC2626]" />
                   </div>
                   <div>
                     <span className="block text-[11px] uppercase tracking-wider text-[#737373]">WhatsApp Direct</span>
@@ -232,7 +232,7 @@ export default function ContactSection({
                       rel="noopener noreferrer"
                       className="px-3.5 py-1.5 rounded-full text-xs bg-[#141414] hover:bg-white/10 border border-white/10 text-white flex items-center gap-1.5 transition-colors"
                     >
-                      <InstagramIcon className="w-3.5 h-3.5 text-[#FF4D00]" />
+                      <InstagramIcon className="w-3.5 h-3.5 text-[#DC2626]" />
                       <span>Instagram</span>
                     </a>
                   )}
@@ -243,7 +243,7 @@ export default function ContactSection({
                       rel="noopener noreferrer"
                       className="px-3.5 py-1.5 rounded-full text-xs bg-[#141414] hover:bg-white/10 border border-white/10 text-white flex items-center gap-1.5 transition-colors"
                     >
-                      <BehanceIcon className="w-3.5 h-3.5 text-[#FF4D00]" />
+                      <BehanceIcon className="w-3.5 h-3.5 text-[#DC2626]" />
                       <span>Behance</span>
                     </a>
                   )}
@@ -254,7 +254,7 @@ export default function ContactSection({
                       rel="noopener noreferrer"
                       className="px-3.5 py-1.5 rounded-full text-xs bg-[#141414] hover:bg-white/10 border border-white/10 text-white flex items-center gap-1.5 transition-colors"
                     >
-                      <LinkedinIcon className="w-3.5 h-3.5 text-[#FF4D00]" />
+                      <LinkedinIcon className="w-3.5 h-3.5 text-[#DC2626]" />
                       <span>LinkedIn</span>
                     </a>
                   )}
@@ -278,8 +278,8 @@ export default function ContactSection({
 
               {/* Success Notification */}
               {successMessage ? (
-                <div className="p-8 rounded-2xl bg-[#0a0a0a] border border-[#FF4D00]/50 text-center space-y-4">
-                  <div className="w-14 h-14 rounded-full bg-[#FF4D00]/20 text-[#FF4D00] flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(255,77,0,0.4)]">
+                <div className="p-8 rounded-2xl bg-[#0a0a0a] border border-[#DC2626]/50 text-center space-y-4">
+                  <div className="w-14 h-14 rounded-full bg-[#DC2626]/20 text-[#DC2626] flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(220, 38, 38,0.4)]">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
                   <h4 className="text-xl font-bold text-white">Inquiry Received</h4>
@@ -308,7 +308,7 @@ export default function ContactSection({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="space-y-1.5">
                       <label htmlFor="name" className="block text-xs uppercase tracking-wider font-semibold text-[#A3A3A3]">
-                        Your Name <span className="text-[#FF4D00]">*</span>
+                        Your Name <span className="text-[#DC2626]">*</span>
                       </label>
                       <input
                         type="text"
@@ -320,7 +320,7 @@ export default function ContactSection({
                         className={`w-full px-4 py-3 rounded-xl bg-[#0a0a0a] border text-sm text-[#F5F5F5] placeholder-[#525252] focus:outline-none transition-colors ${
                           fieldErrors.name
                             ? 'border-red-500 focus:border-red-500'
-                            : 'border-white/10 focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00]'
+                            : 'border-white/10 focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
                         }`}
                       />
                       {fieldErrors.name && (
@@ -330,7 +330,7 @@ export default function ContactSection({
 
                     <div className="space-y-1.5">
                       <label htmlFor="email" className="block text-xs uppercase tracking-wider font-semibold text-[#A3A3A3]">
-                        Email Address <span className="text-[#FF4D00]">*</span>
+                        Email Address <span className="text-[#DC2626]">*</span>
                       </label>
                       <input
                         type="email"
@@ -342,7 +342,7 @@ export default function ContactSection({
                         className={`w-full px-4 py-3 rounded-xl bg-[#0a0a0a] border text-sm text-[#F5F5F5] placeholder-[#525252] focus:outline-none transition-colors ${
                           fieldErrors.email
                             ? 'border-red-500 focus:border-red-500'
-                            : 'border-white/10 focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00]'
+                            : 'border-white/10 focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
                         }`}
                       />
                       {fieldErrors.email && (
@@ -355,7 +355,7 @@ export default function ContactSection({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="space-y-1.5">
                       <label htmlFor="phone" className="block text-xs uppercase tracking-wider font-semibold text-[#A3A3A3]">
-                        Phone / WhatsApp <span className="text-[#FF4D00]">*</span>
+                        Phone / WhatsApp <span className="text-[#DC2626]">*</span>
                       </label>
                       <input
                         type="tel"
@@ -367,7 +367,7 @@ export default function ContactSection({
                         className={`w-full px-4 py-3 rounded-xl bg-[#0a0a0a] border text-sm text-[#F5F5F5] placeholder-[#525252] focus:outline-none transition-colors ${
                           fieldErrors.phone
                             ? 'border-red-500 focus:border-red-500'
-                            : 'border-white/10 focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00]'
+                            : 'border-white/10 focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
                         }`}
                       />
                       {fieldErrors.phone && (
@@ -386,7 +386,7 @@ export default function ContactSection({
                         value={formData.company}
                         onChange={handleChange}
                         placeholder="e.g. Atelier Vantage"
-                        className="w-full px-4 py-3 rounded-xl bg-[#0a0a0a] border border-white/10 text-sm text-[#F5F5F5] placeholder-[#525252] focus:outline-none focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00] transition-colors"
+                        className="w-full px-4 py-3 rounded-xl bg-[#0a0a0a] border border-white/10 text-sm text-[#F5F5F5] placeholder-[#525252] focus:outline-none focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626] transition-colors"
                       />
                     </div>
                   </div>
@@ -394,7 +394,7 @@ export default function ContactSection({
                   {/* Service Required Dropdown */}
                   <div className="space-y-1.5">
                     <label htmlFor="service" className="block text-xs uppercase tracking-wider font-semibold text-[#A3A3A3]">
-                      Service Required <span className="text-[#FF4D00]">*</span>
+                      Service Required <span className="text-[#DC2626]">*</span>
                     </label>
                     <div className="relative">
                       <select
@@ -405,7 +405,7 @@ export default function ContactSection({
                         className={`w-full px-4 py-3 rounded-xl bg-[#0a0a0a] border text-sm text-[#F5F5F5] focus:outline-none transition-colors appearance-none cursor-pointer ${
                           fieldErrors.service
                             ? 'border-red-500 focus:border-red-500'
-                            : 'border-white/10 focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00]'
+                            : 'border-white/10 focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
                         }`}
                       >
                         <option value="" disabled>Select a capability...</option>
@@ -433,7 +433,7 @@ export default function ContactSection({
                   {/* Project Description */}
                   <div className="space-y-1.5">
                     <label htmlFor="description" className="block text-xs uppercase tracking-wider font-semibold text-[#A3A3A3]">
-                      Project Description <span className="text-[#FF4D00]">*</span>
+                      Project Description <span className="text-[#DC2626]">*</span>
                     </label>
                     <textarea
                       id="description"
@@ -445,7 +445,7 @@ export default function ContactSection({
                       className={`w-full px-4 py-3 rounded-xl bg-[#0a0a0a] border text-sm text-[#F5F5F5] placeholder-[#525252] focus:outline-none transition-colors resize-y ${
                         fieldErrors.description
                           ? 'border-red-500 focus:border-red-500'
-                          : 'border-white/10 focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00]'
+                          : 'border-white/10 focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
                       }`}
                     />
                     {fieldErrors.description && (
@@ -457,7 +457,7 @@ export default function ContactSection({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full inline-flex items-center justify-center gap-2.5 py-4 px-8 rounded-full text-sm font-bold uppercase tracking-wider text-black bg-[#FF4D00] hover:bg-[#FF7A00] transition-all duration-300 shadow-[0_0_25px_rgba(255,77,0,0.45)] hover:shadow-[0_0_35px_rgba(255,122,0,0.6)] disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#FF4D00]"
+                    className="w-full inline-flex items-center justify-center gap-2.5 py-4 px-8 rounded-full text-sm font-bold uppercase tracking-wider text-white bg-[#DC2626] hover:bg-[#EF4444] transition-all duration-300 shadow-[0_0_25px_rgba(220, 38, 38,0.45)] hover:shadow-[0_0_35px_rgba(239, 68, 68,0.6)] disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#DC2626]"
                   >
                     {loading ? (
                       <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" />

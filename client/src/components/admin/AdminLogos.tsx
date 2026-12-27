@@ -160,13 +160,13 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
       {/* Top Header & Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6 rounded-3xl bg-[#0e0e0e] border border-white/[0.08] shadow-lg">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-[#141414] border border-[#FF4D00]/40 flex items-center justify-center text-[#FF4D00] shadow-[0_0_16px_rgba(255,77,0,0.2)]">
+          <div className="w-12 h-12 rounded-2xl bg-[#141414] border border-[#DC2626]/40 flex items-center justify-center text-[#DC2626] shadow-[0_0_16px_rgba(220, 38, 38,0.2)]">
             <Sliders className="w-6 h-6" />
           </div>
           <div>
             <h2 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
               <span>Client Logos Slide Manager</span>
-              <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-[#FF4D00]/10 text-[#FF4D00] border border-[#FF4D00]/30 font-bold">
+              <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-[#DC2626]/10 text-[#DC2626] border border-[#DC2626]/30 font-bold">
                 {logos.length} Logos Live
               </span>
             </h2>
@@ -191,7 +191,7 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
             type="button"
             onClick={() => handleSave()}
             disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF4D00] hover:bg-[#FF6A26] disabled:opacity-50 text-xs font-bold text-black transition-all shadow-[0_0_20px_rgba(255,77,0,0.35)] active:scale-95"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-50 text-xs font-bold text-white transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.35)] active:scale-95"
           >
             <Save className={`w-4 h-4 ${saving ? 'animate-spin' : ''}`} />
             <span>{saving ? 'Publishing...' : 'Save All Changes'}</span>
@@ -216,12 +216,12 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
         {/* Mini Preview Box */}
         <div className="relative w-full rounded-2xl bg-[#050505] border border-white/10 py-6 overflow-hidden select-none">
           {/* Ambient center lighting */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-16 bg-[#FF4D00]/5 blur-2xl pointer-events-none" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-16 bg-[#DC2626]/5 blur-2xl pointer-events-none" />
 
           {/* Title in preview */}
           <div className="text-center mb-4">
             <div className="inline-flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D00] animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626] animate-pulse" />
               <p className="text-[10px] font-mono tracking-[0.2em] text-[#A3A3A3] uppercase font-semibold">
                 {marqueeTitle}
               </p>
@@ -257,7 +257,7 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
       {/* Marquee Header / Title Configuration */}
       <div className="p-6 rounded-3xl bg-[#0e0e0e] border border-white/[0.08] space-y-4">
         <h3 className="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#FF4D00]" />
+          <Sparkles className="w-4 h-4 text-[#DC2626]" />
           <span>Slide Header & Subtitle</span>
         </h3>
         <div>
@@ -269,10 +269,10 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
             value={marqueeTitle}
             onChange={(e) => setMarqueeTitle(e.target.value)}
             placeholder="TRUSTED BY VISIONARY BRANDS & GLOBAL ENTERPRISES"
-            className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-white text-sm font-medium focus:border-[#FF4D00] focus:outline-none transition-colors"
+            className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-white text-sm font-medium focus:border-[#DC2626] focus:outline-none transition-colors"
           />
           <p className="text-[11px] text-[#737373] mt-1.5">
-            Default: <code className="text-[#FF4D00]/80">TRUSTED BY VISIONARY BRANDS & GLOBAL ENTERPRISES</code>
+            Default: <code className="text-[#DC2626]/80">TRUSTED BY VISIONARY BRANDS & GLOBAL ENTERPRISES</code>
           </p>
         </div>
       </div>
@@ -297,7 +297,7 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
             onClick={handleAddLogo}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-colors"
           >
-            <Plus className="w-4 h-4 text-[#FF4D00]" />
+            <Plus className="w-4 h-4 text-[#DC2626]" />
             <span>Add Another Brand Logo</span>
           </button>
         </div>
@@ -309,7 +309,7 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
               key={logo.id || index}
               className={`p-4 sm:p-5 rounded-2xl bg-[#141414] border transition-all ${
                 dragOverIndex === index
-                  ? 'border-[#FF4D00] bg-[#FF4D00]/5 scale-[1.01]'
+                  ? 'border-[#DC2626] bg-[#DC2626]/5 scale-[1.01]'
                   : 'border-white/[0.07] hover:border-white/20'
               }`}
             >
@@ -337,7 +337,7 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
                         handleLogoUpload(e.dataTransfer.files[0], index);
                       }
                     }}
-                    className="relative w-28 h-16 rounded-xl bg-[#090909] border border-white/10 hover:border-[#FF4D00] flex items-center justify-center cursor-pointer overflow-hidden p-2 group transition-all"
+                    className="relative w-28 h-16 rounded-xl bg-[#090909] border border-white/10 hover:border-[#DC2626] flex items-center justify-center cursor-pointer overflow-hidden p-2 group transition-all"
                     title="Click or drop file to upload a new logo image"
                   >
                     {logo.image ? (
@@ -352,7 +352,7 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
 
                     {/* Hover Upload Overlay */}
                     <div className="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity text-center p-1">
-                      <Upload className="w-4 h-4 text-[#FF4D00] mb-0.5" />
+                      <Upload className="w-4 h-4 text-[#DC2626] mb-0.5" />
                       <span className="text-[9px] font-bold text-white uppercase tracking-wider">
                         Change Logo
                       </span>
@@ -372,7 +372,7 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
                   </label>
 
                   {uploadingIndex === index && (
-                    <span className="text-xs text-[#FF4D00] animate-pulse font-medium">
+                    <span className="text-xs text-[#DC2626] animate-pulse font-medium">
                       Uploading...
                     </span>
                   )}
@@ -396,7 +396,7 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
                         });
                       }}
                       placeholder="e.g. Orbit"
-                      className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-white text-xs font-semibold focus:border-[#FF4D00] focus:outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-white text-xs font-semibold focus:border-[#DC2626] focus:outline-none"
                     />
                   </div>
 
@@ -416,7 +416,7 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
                         });
                       }}
                       placeholder="e.g. Technologies Singapore"
-                      className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-white text-xs font-medium focus:border-[#FF4D00] focus:outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-white text-xs font-medium focus:border-[#DC2626] focus:outline-none"
                     />
                   </div>
 
@@ -437,7 +437,7 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
                           });
                         }}
                         placeholder="/logos/logo-1.svg or URL"
-                        className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-white text-xs font-mono focus:border-[#FF4D00] focus:outline-none truncate"
+                        className="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-white/10 text-white text-xs font-mono focus:border-[#DC2626] focus:outline-none truncate"
                       />
                     </div>
                   </div>
@@ -486,7 +486,7 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
             onClick={handleAddLogo}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white transition-colors justify-center"
           >
-            <Plus className="w-4 h-4 text-[#FF4D00]" />
+            <Plus className="w-4 h-4 text-[#DC2626]" />
             <span>Add Brand Logo</span>
           </button>
 
@@ -494,7 +494,7 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
             type="button"
             onClick={() => handleSave()}
             disabled={saving}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#FF4D00] hover:bg-[#FF6A26] disabled:opacity-50 text-xs font-bold text-black transition-all shadow-[0_0_20px_rgba(255,77,0,0.35)] justify-center"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-50 text-xs font-bold text-white transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.35)] justify-center"
           >
             <Save className={`w-4 h-4 ${saving ? 'animate-spin' : ''}`} />
             <span>{saving ? 'Publishing...' : 'Save All Changes'}</span>

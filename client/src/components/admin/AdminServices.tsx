@@ -170,7 +170,7 @@ export default function AdminServices({ services, onRefresh, showToast }: AdminS
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-[#FF4D00] hover:bg-[#FF7A00] transition-all shadow-[0_0_20px_rgba(255,77,0,0.4)]"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-[#DC2626] hover:bg-[#EF4444] transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.4)]"
         >
           <Plus className="w-4 h-4" />
           <span>Add New Service</span>
@@ -182,11 +182,11 @@ export default function AdminServices({ services, onRefresh, showToast }: AdminS
         {services.map((service, index) => (
           <div
             key={service.id}
-            className="luxury-card rounded-3xl p-6 border border-white/10 flex flex-col justify-between group hover:border-[#FF4D00]/40 transition-all"
+            className="luxury-card rounded-3xl p-6 border border-white/10 flex flex-col justify-between group hover:border-[#DC2626]/40 transition-all"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-[#FF4D00] font-bold">
+                <span className="text-xs font-mono text-[#DC2626] font-bold">
                   0{index + 1}
                 </span>
                 <div className="flex items-center gap-2">
@@ -206,7 +206,7 @@ export default function AdminServices({ services, onRefresh, showToast }: AdminS
               </div>
 
               <div>
-                <h3 className="text-lg font-bold text-white group-hover:text-[#FF4D00] transition-colors">
+                <h3 className="text-lg font-bold text-white group-hover:text-[#DC2626] transition-colors">
                   {service.title}
                 </h3>
                 <span className="text-[10px] font-mono text-[#737373]">
@@ -301,7 +301,7 @@ export default function AdminServices({ services, onRefresh, showToast }: AdminS
             
             <div className="flex items-center justify-between p-6 bg-[#141414] border-b border-white/10">
               <div className="flex items-center gap-2">
-                <Edit2 className="w-4 h-4 text-[#FF4D00]" />
+                <Edit2 className="w-4 h-4 text-[#DC2626]" />
                 <h3 className="text-base font-bold text-white">
                   {editingService ? `Edit Service: ${editingService.title}` : 'Add New Service Capability'}
                 </h3>
@@ -326,7 +326,7 @@ export default function AdminServices({ services, onRefresh, showToast }: AdminS
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="e.g. Brand Strategy & Identity"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                 />
               </div>
 
@@ -338,7 +338,7 @@ export default function AdminServices({ services, onRefresh, showToast }: AdminS
                   <select
                     value={formData.icon}
                     onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   >
                     {AVAILABLE_ICONS.map((ic) => (
                       <option key={ic} value={ic}>
@@ -356,7 +356,7 @@ export default function AdminServices({ services, onRefresh, showToast }: AdminS
                     type="number"
                     value={formData.order}
                     onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value, 10) || 1 })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
               </div>
@@ -371,7 +371,7 @@ export default function AdminServices({ services, onRefresh, showToast }: AdminS
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Concise, impactful explanation of what this service delivers..."
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                 />
               </div>
 
@@ -384,7 +384,7 @@ export default function AdminServices({ services, onRefresh, showToast }: AdminS
                   value={deliverablesInput}
                   onChange={(e) => setDeliverablesInput(e.target.value)}
                   placeholder="Brand Architecture&#10;Logo Monogram & Guidelines&#10;Packaging Specifications"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FF4D00]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#141414] border border-white/10 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                 />
               </div>
 
@@ -394,7 +394,7 @@ export default function AdminServices({ services, onRefresh, showToast }: AdminS
                     type="checkbox"
                     checked={formData.published}
                     onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
-                    className="w-4 h-4 rounded text-[#FF4D00] focus:ring-0"
+                    className="w-4 h-4 rounded text-[#DC2626] focus:ring-0"
                   />
                   <span>Published (Visible to visitors on homepage)</span>
                 </label>
@@ -412,7 +412,7 @@ export default function AdminServices({ services, onRefresh, showToast }: AdminS
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-black bg-[#FF4D00] hover:bg-[#FF7A00] transition-all shadow-[0_0_20px_rgba(255,77,0,0.4)]"
+                  className="px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-[#DC2626] hover:bg-[#EF4444] transition-all shadow-[0_0_20px_rgba(220, 38, 38,0.4)]"
                 >
                   {saving ? 'Saving...' : editingService ? 'Save Changes' : 'Create Service'}
                 </button>
