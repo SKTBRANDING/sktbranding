@@ -263,12 +263,70 @@ button, a, input, select, textarea {
     0 0 30px rgba(220, 38, 38, 0.35);
 }
 
+.glass-cube.cube-hover .glass-top {
+  transform: rotateX(118deg) translateZ(calc(var(--cube-half) + 18px));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .glass-front  { transform: translateZ(var(--cube-half)); }
 .glass-back   { transform: rotateY(180deg) translateZ(var(--cube-half)); }
 .glass-right  { transform: rotateY(90deg) translateZ(var(--cube-half)); }
 .glass-left   { transform: rotateY(-90deg) translateZ(var(--cube-half)); }
-.glass-top    { transform: rotateX(90deg) translateZ(var(--cube-half)); }
+.glass-top    { transform: rotateX(90deg) translateZ(var(--cube-half)); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
 .glass-bottom { transform: rotateX(-90deg) translateZ(var(--cube-half)); }
+
+/* Button physically positioned INSIDE the center of the 3D glass cube */
+.glass-cube-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  animation: glass-cube-counter-rotate 20s linear infinite;
+  pointer-events: none;
+}
+
+.glass-cube.cube-hover .glass-cube-inner {
+  animation-play-state: paused;
+  transform: rotateY(-32deg) rotateX(20deg);
+}
+
+@keyframes glass-cube-counter-rotate {
+  0% {
+    transform: rotateY(0deg) rotateX(22deg);
+  }
+  100% {
+    transform: rotateY(-360deg) rotateX(22deg);
+  }
+}
+
+@keyframes glass-item-drop {
+  0% {
+    opacity: 0.4;
+    transform: translate3d(0, -68px, 0) scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, 8px, 0) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.glass-drop-bounce {
+  animation: glass-item-drop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Front glass pane gets slightly softer sheen so the button inside feels visibly behind glass */
+.glass-front,
+.glass-right,
+.glass-left,
+.glass-back {
+  backface-visibility: visible;
+}
 
 /* Clean Normal Round Red Button */
 .btn-3d-red {
@@ -298,5 +356,9 @@ button, a, input, select, textarea {
   .glass-cube {
     animation: none;
     transform: rotateX(-22deg) rotateY(34deg);
+  }
+  .glass-cube-inner {
+    animation: none;
+    transform: rotateY(-34deg) rotateX(22deg);
   }
 }

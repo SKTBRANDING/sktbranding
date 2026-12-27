@@ -258,9 +258,13 @@ function RoundDraggableButton({
         touchAction: 'none',
         position: 'relative',
       }}
-      className={`btn-3d-red w-[100px] h-[100px] sm:w-[116px] sm:h-[116px] rounded-full p-2.5 flex items-center justify-center text-center text-[11px] sm:text-xs font-extrabold tracking-tight leading-tight text-white select-none ${
-        dragging ? 'cursor-grabbing is-active' : 'cursor-grab'
-      } ${isActive ? 'is-active' : ''}`}
+      className={`w-[100px] h-[100px] sm:w-[116px] sm:h-[116px] rounded-full p-2.5 flex items-center justify-center text-center text-[11px] sm:text-xs font-extrabold tracking-tight leading-tight text-white select-none transition-opacity ${
+        isActive && !dragging
+          ? 'bg-transparent border border-dashed border-red-200/40 text-red-100/45 shadow-none cursor-grab'
+          : dragging
+          ? 'btn-3d-red is-active cursor-grabbing'
+          : 'btn-3d-red cursor-grab'
+      }`}
     >
       <span className="pointer-events-none relative z-10 drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]">
         {btn.label}
@@ -462,39 +466,42 @@ export default function Portfolio({ projects }: PortfolioProps) {
             }`}
           />
 
-          {/* 3D Rotating Transparent Glass Cube */}
+          {/* 3D Rotating Transparent Glass Cube — button physically lives INSIDE the 6 panes */}
           <div className="glass-cube-stage">
             <div className={`glass-cube ${boxHover ? 'cube-hover' : ''}`}>
-              <div className="glass-face glass-front" />
               <div className="glass-face glass-back" />
-              <div className="glass-face glass-right" />
-              <div className="glass-face glass-left" />
-              <div className="glass-face glass-top" />
               <div className="glass-face glass-bottom" />
-            </div>
-          </div>
+              <div className="glass-face glass-left" />
+              <div className="glass-face glass-right" />
 
-          {/* Crisp centered overlay INSIDE the transparent glass cube (always upright & readable!) */}
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10 px-4">
-            {boxHover ? (
-              <div className="btn-3d-red is-active w-[108px] h-[108px] sm:w-[122px] sm:h-[122px] rounded-full flex items-center justify-center text-center p-2.5 text-xs font-extrabold text-white animate-pulse">
-                <span className="relative z-10">Drop {draggingLabel}</span>
+              {/* Center slot physically INSIDE the rotating 3D glass cube (counter-rotated to stay upright!) */}
+              <div className="glass-cube-inner">
+                {boxHover ? (
+                  <div className="btn-3d-red is-active w-[96px] h-[96px] sm:w-[112px] sm:h-[112px] rounded-full flex items-center justify-center text-center p-2.5 text-[11px] sm:text-xs font-extrabold text-white opacity-90">
+                    <span className="relative z-10">Drop {draggingLabel}</span>
+                  </div>
+                ) : activeButton ? (
+                  <div
+                    key={activeButton.key}
+                    className="btn-3d-red is-active glass-drop-bounce w-[102px] h-[102px] sm:w-[120px] sm:h-[120px] rounded-full flex items-center justify-center text-center p-3 text-[11px] sm:text-xs font-extrabold text-white leading-tight"
+                  >
+                    <span className="relative z-10">{activeButton.label}</span>
+                  </div>
+                ) : (
+                  <span
+                    className={`text-[10.5px] font-mono uppercase tracking-[0.2em] text-center transition-colors ${
+                      hintFlash ? 'text-white font-bold' : 'text-red-100/60'
+                    }`}
+                  >
+                    Drop Here
+                  </span>
+                )}
               </div>
-            ) : activeButton ? (
-              <div className="btn-3d-red is-active w-[110px] h-[110px] sm:w-[128px] sm:h-[128px] rounded-full flex items-center justify-center text-center p-3 text-xs sm:text-sm font-extrabold text-white leading-tight">
-                <span className="relative z-10 drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]">
-                  {activeButton.label}
-                </span>
-              </div>
-            ) : (
-              <span
-                className={`text-[11px] font-mono uppercase tracking-[0.2em] text-center transition-colors ${
-                  hintFlash ? 'text-white font-bold' : 'text-red-100/55'
-                }`}
-              >
-                Drop Here
-              </span>
-            )}
+
+              {/* Front & Top glass panes rendered AFTER the button so they genuinely glaze in front of it */}
+              <div className="glass-face glass-front" />
+              <div className="glass-face glass-top" />
+            </div>
           </div>
         </div>
 
