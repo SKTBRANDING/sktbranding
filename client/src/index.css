@@ -202,7 +202,7 @@ button, a, input, select, textarea {
   animation-play-state: paused;
 }
 
-/* 3D Rotating Transparent Acrylic Glass Cube */
+/* 3D Rotating Smoked-Ruby Glass Cube (Blended seamlessly into red gradient background) */
 .glass-cube-stage {
   perspective: 950px;
 }
@@ -214,7 +214,7 @@ button, a, input, select, textarea {
   width: var(--cube-size);
   height: var(--cube-size);
   transform-style: preserve-3d;
-  animation: glass-cube-rotate 18s linear infinite;
+  animation: glass-cube-rotate 20s linear infinite;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -233,31 +233,33 @@ button, a, input, select, textarea {
 .glass-face {
   position: absolute;
   inset: 0;
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 175, 175, 0.24);
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.03) 48%,
-    rgba(255, 255, 255, 0.1) 100%
+    rgba(255, 140, 140, 0.09) 0%,
+    rgba(127, 29, 29, 0.05) 48%,
+    rgba(45, 4, 8, 0.14) 100%
   );
   box-shadow:
-    inset 0 0 22px rgba(255, 255, 255, 0.1),
-    0 0 18px rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(1.5px);
+    inset 0 0 28px rgba(239, 68, 68, 0.08),
+    inset 0 1px 0 rgba(255, 200, 200, 0.18),
+    0 0 22px rgba(127, 29, 29, 0.18);
+  mix-blend-mode: screen;
+  backdrop-filter: blur(1px);
   pointer-events: none;
 }
 
 .glass-cube.cube-hover .glass-face {
-  border-color: rgba(255, 255, 255, 0.85);
+  border-color: rgba(255, 195, 195, 0.62);
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(239, 68, 68, 0.14) 50%,
-    rgba(255, 255, 255, 0.2) 100%
+    rgba(255, 160, 160, 0.2) 0%,
+    rgba(220, 38, 38, 0.14) 52%,
+    rgba(127, 29, 29, 0.18) 100%
   );
   box-shadow:
-    inset 0 0 28px rgba(255, 255, 255, 0.22),
-    0 0 30px rgba(239, 68, 68, 0.35);
+    inset 0 0 34px rgba(248, 113, 113, 0.24),
+    0 0 36px rgba(220, 38, 38, 0.42);
 }
 
 .glass-front  { transform: translateZ(var(--cube-half)); }
@@ -266,6 +268,61 @@ button, a, input, select, textarea {
 .glass-left   { transform: rotateY(-90deg) translateZ(var(--cube-half)); }
 .glass-top    { transform: rotateX(90deg) translateZ(var(--cube-half)); }
 .glass-bottom { transform: rotateX(-90deg) translateZ(var(--cube-half)); }
+
+/* Tactile 3D Red Glossy Sphere Button */
+.btn-3d-red {
+  position: relative;
+  background: radial-gradient(
+    circle at 30% 24%,
+    #ff8b8b 0%,
+    #ef4444 26%,
+    #b91c1c 64%,
+    #58080e 94%,
+    #2e0306 100%
+  );
+  border: 1px solid rgba(255, 185, 185, 0.42);
+  box-shadow:
+    0 14px 28px rgba(18, 0, 2, 0.56),
+    0 6px 12px rgba(127, 29, 29, 0.48),
+    inset 0 -9px 16px rgba(36, 2, 5, 0.68),
+    inset 0 4px 8px rgba(255, 210, 210, 0.42);
+  overflow: hidden;
+}
+
+.btn-3d-red::before {
+  content: '';
+  position: absolute;
+  top: 7%;
+  left: 16%;
+  width: 58%;
+  height: 30%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+.btn-3d-red:hover,
+.btn-3d-red.is-active {
+  background: radial-gradient(
+    circle at 30% 24%,
+    #ffb4b4 0%,
+    #f87171 22%,
+    #dc2626 58%,
+    #7f1d1d 92%,
+    #3f0509 100%
+  );
+  border-color: rgba(255, 220, 220, 0.72);
+  box-shadow:
+    0 18px 36px rgba(220, 38, 38, 0.52),
+    0 8px 18px rgba(18, 0, 2, 0.55),
+    inset 0 -9px 16px rgba(45, 2, 6, 0.62),
+    inset 0 4px 10px rgba(255, 235, 235, 0.58);
+}
 
 @keyframes glass-cube-rotate {
   0% {

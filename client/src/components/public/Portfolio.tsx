@@ -258,15 +258,13 @@ function RoundDraggableButton({
         touchAction: 'none',
         position: 'relative',
       }}
-      className={`w-[98px] h-[98px] sm:w-[114px] sm:h-[114px] rounded-full p-2.5 flex items-center justify-center text-center text-[11px] sm:text-xs font-bold leading-tight select-none border backdrop-blur-md ${
-        dragging ? 'cursor-grabbing' : 'cursor-grab'
-      } ${
-        dragging || isActive
-          ? 'bg-gradient-to-br from-[#EF4444] via-[#DC2626] to-[#7F1D1D] text-white border-white/65 shadow-[0_12px_34px_rgba(239,68,68,0.58)]'
-          : 'bg-white/10 text-white border-white/30 hover:bg-gradient-to-br hover:from-[#DC2626]/80 hover:to-[#7F1D1D]/85 hover:border-white/55 shadow-[0_8px_24px_rgba(20,0,2,0.35),inset_0_1px_1px_rgba(255,255,255,0.28)]'
-      }`}
+      className={`btn-3d-red w-[100px] h-[100px] sm:w-[116px] sm:h-[116px] rounded-full p-2.5 flex items-center justify-center text-center text-[11px] sm:text-xs font-extrabold tracking-tight leading-tight text-white select-none ${
+        dragging ? 'cursor-grabbing is-active' : 'cursor-grab'
+      } ${isActive ? 'is-active' : ''}`}
     >
-      <span className="pointer-events-none">{btn.label}</span>
+      <span className="pointer-events-none relative z-10 drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]">
+        {btn.label}
+      </span>
     </button>
   );
 }
@@ -456,11 +454,11 @@ export default function Portfolio({ projects }: PortfolioProps) {
           ref={boxRef}
           className="relative flex items-center justify-center w-[240px] h-[240px] sm:w-[290px] sm:h-[290px] mb-4"
         >
-          {/* Subtle floor reflection beneath the floating glass cube */}
+          {/* Subtle crimson ambient shadow beneath the floating blended glass cube */}
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute bottom-3 w-36 sm:w-44 h-6 rounded-full blur-xl transition-all duration-300 ${
-              boxHover ? 'bg-red-400/50 scale-110' : 'bg-white/15'
+              boxHover ? 'bg-red-500/45 scale-110' : 'bg-[#2a0205]/70'
             }`}
           />
 
@@ -479,20 +477,22 @@ export default function Portfolio({ projects }: PortfolioProps) {
           {/* Crisp centered overlay INSIDE the transparent glass cube (always upright & readable!) */}
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10 px-4">
             {boxHover ? (
-              <div className="w-[104px] h-[104px] sm:w-[120px] sm:h-[120px] rounded-full bg-white/25 border-2 border-white/80 backdrop-blur-md flex items-center justify-center text-center p-2 text-xs font-extrabold text-white shadow-[0_0_30px_rgba(255,255,255,0.45)] animate-pulse">
-                Drop {draggingLabel}
+              <div className="btn-3d-red is-active w-[108px] h-[108px] sm:w-[122px] sm:h-[122px] rounded-full flex items-center justify-center text-center p-2.5 text-xs font-extrabold text-white animate-pulse">
+                <span className="relative z-10">Drop {draggingLabel}</span>
               </div>
             ) : activeButton ? (
-              <div className="w-[108px] h-[108px] sm:w-[126px] sm:h-[126px] rounded-full bg-gradient-to-br from-[#EF4444] via-[#DC2626] to-[#7F1D1D] border-2 border-white/75 flex items-center justify-center text-center p-3 text-xs sm:text-sm font-extrabold text-white leading-tight shadow-[0_0_38px_rgba(239,68,68,0.65)]">
-                {activeButton.label}
+              <div className="btn-3d-red is-active w-[110px] h-[110px] sm:w-[128px] sm:h-[128px] rounded-full flex items-center justify-center text-center p-3 text-xs sm:text-sm font-extrabold text-white leading-tight">
+                <span className="relative z-10 drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]">
+                  {activeButton.label}
+                </span>
               </div>
             ) : (
               <span
                 className={`text-[11px] font-mono uppercase tracking-[0.2em] text-center transition-colors ${
-                  hintFlash ? 'text-white font-bold' : 'text-white/70'
+                  hintFlash ? 'text-white font-bold' : 'text-red-100/55'
                 }`}
               >
-                {hintFlash ? 'Drop Here' : 'Drop Here'}
+                Drop Here
               </span>
             )}
           </div>
