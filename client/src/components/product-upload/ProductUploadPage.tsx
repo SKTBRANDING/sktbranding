@@ -15,6 +15,7 @@ import {
   ArrowLeft,
   Loader2,
   Plus,
+  RotateCcw,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/apiBase';
 import {
@@ -24,6 +25,7 @@ import {
   detectProductFileKind,
   formatFileSize,
   getProductClientToken,
+  prefetchUploadSignature,
   setProductClientToken,
   uploadProductFile,
 } from '@/lib/productUploadHelper';
@@ -32,9 +34,10 @@ import type { ProductPortalConfig, ProductSubmission, ProductUploadFile } from '
 const DEFAULT_CONFIG: ProductPortalConfig = {
   brandName: 'SKT Branding',
   brandMonogram: 'S',
+  brandLogoUrl: '',
   pageTitle: 'Upload Your Product Details',
   pageSubtitle:
-    'Upload product photos, HEIC images, PDF brochures, and videos along with your contact details.',
+    'Upload product photos, HEIC images, PDF brochures, and videos along with your product details.',
   welcomeNote:
     'Accepted formats: JPG, JPEG, PNG, WEBP, GIF, HEIC, HEIF, PDF, and Videos (MP4, MOV, WEBM, MKV, AVI).',
   footerText:
@@ -49,13 +52,23 @@ interface QueuedFile {
   file: File;
   kind: ProductUploadFile['kind'];
   previewUrl?: string;
+  status: 'uploading' | 'ready' | 'error';
+  progress: number;
+  uploaded?: ProductUploadFile;
+  error?: string;
 }
 
 interface SessionUser {
   id: string;
   username: string;
   displayName: string;
+  logoUrl?: string;
   role: 'client' | 'admin';
+}
+
+interface ExistingNumber {
+  number: string;
+  productName: string;
 }
 
 export default function ProductUploadPage() {
@@ -63,6 +76,10 @@ export default function ProductUploadPage() {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [authToken, setAuthToken] = useState<string | null>(() => getProductClientToken());
   const [checking, setChecking] = useState(true);
+
+  // Meta: submitted categories & existing product numbers (for instant duplicate detection)
+  const [savedCategories, setSavedCategories] = useState<string[]>([]);
+  const [existingNumbers, setExistingNumbers] = useState<ExistingNumber[]>([]);
 
   // Login state
   const [loginId, setLoginId] = useState('');
@@ -79,14 +96,13 @@ export default function ProductUploadPage() {
   const [queue, setQueue] = useState<QueuedFile[]>([]);
   const [dragActive, setDragActive] = useState(false);
   const [formError, setFormError] = useState('');
-  const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [uploadStatusText, setUploadStatusText] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [lastCreated, setLastCreated] = useState<ProductSubmission | null>(null);
   const [recentSubmissions, setRecentSubmissions] = useState<ProductSubmission[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const accent = config.accentColor || '#FF4D00';
+  const activeLogo = user?.logoUrl || config.brandLogoUrl || '';
 
   const authHeaders = useMemo<Record<string, string>>(() => {
     const h: Record<string, string> = {};
@@ -96,29 +112,54 @@ export default function ProductUploadPage() {
     return h;
   }, [authToken]);
 
-  const loadRecent = async (tokOverride?: string | null) => {
+  // Instant 0ms duplicate Product Number detection as user types
+  const duplicateNumberMatch = useMemo(() => {
+    const num = productNumber.trim().toLowerCase();
+    if (!num) return null;
+    return existingNumbers.find((item) => item.number.trim().toLowerCase() === num) || null;
+  }, [productNumber, existingNumbers]);
+
+  // Fast upload counts
+  const uploadingCount = useMemo(() => queue.filter((q) => q.status === 'uploading').length, [queue]);
+  const readyCount = useMemo(() => queue.filter((q) => q.status === 'ready').length, [queue]);
+  const errorCount = useMemo(() => queue.filter((q) => q.status === 'error').length, [queue]);
+  const overallProgress = useMemo(() => {
+    if (queue.length === 0) return 0;
+    const sum = queue.reduce((a, q) => a + (q.status === 'ready' ? 100 : q.progress), 0);
+    return Math.round(sum / queue.length);
+  }, [queue]);
+
+  const loadMetaAndRecent = async (tokOverride?: string | null) => {
+    const headers: Record<string, string> = {};
+    const tok =
+      tokOverride ??
+      authToken ??
+      (typeof window !== 'undefined' ? localStorage.getItem('skt_admin_token') : null);
+    if (tok) headers.Authorization = `Bearer ${tok}`;
+
     try {
-      const headers: Record<string, string> = {};
-      const tok =
-        tokOverride ??
-        authToken ??
-        (typeof window !== 'undefined' ? localStorage.getItem('skt_admin_token') : null);
-      if (tok) headers.Authorization = `Bearer ${tok}`;
-      const res = await apiFetch('/api/product-portal/submissions/mine', {
-        credentials: 'include',
-        headers,
-      });
-      if (res.ok) {
-        const json = await res.json();
-        setRecentSubmissions(Array.isArray(json.submissions) ? json.submissions : []);
+      const [metaRes, mineRes] = await Promise.all([
+        apiFetch('/api/product-portal/meta', { credentials: 'include', headers }),
+        apiFetch('/api/product-portal/submissions/mine', { credentials: 'include', headers }),
+      ]);
+      if (metaRes.ok) {
+        const meta = await metaRes.json();
+        if (Array.isArray(meta.categories)) setSavedCategories(meta.categories);
+        if (Array.isArray(meta.productNumbers)) setExistingNumbers(meta.productNumbers);
+      }
+      if (mineRes.ok) {
+        const mine = await mineRes.json();
+        if (Array.isArray(mine.submissions)) setRecentSubmissions(mine.submissions);
       }
     } catch {
-      // ignore
+      // ignore transient
     }
   };
 
   useEffect(() => {
     let active = true;
+    prefetchUploadSignature(); // Warm Cloudinary signature immediately!
+
     async function init() {
       try {
         const savedClient = getProductClientToken();
@@ -135,9 +176,19 @@ export default function ProductUploadPage() {
         const json = await res.json().catch(() => ({}));
         if (!active) return;
         if (json.config) setConfig({ ...DEFAULT_CONFIG, ...json.config });
+        if (json.meta) {
+          if (Array.isArray(json.meta.categories)) setSavedCategories(json.meta.categories);
+          if (Array.isArray(json.meta.productNumbers)) setExistingNumbers(json.meta.productNumbers);
+        }
         if (json.authenticated && json.user) {
           setUser(json.user);
-          loadRecent(savedClient || savedAdmin);
+          // Load recent submissions in background without blocking UI render
+          apiFetch('/api/product-portal/submissions/mine', { credentials: 'include', headers })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((mine) => {
+              if (active && mine?.submissions) setRecentSubmissions(mine.submissions);
+            })
+            .catch(() => {});
         }
       } catch {
         // Keep defaults
@@ -151,7 +202,7 @@ export default function ProductUploadPage() {
     };
   }, []);
 
-  // Cleanup preview URLs on unmount
+  // Cleanup preview object URLs on unmount
   useEffect(() => {
     return () => {
       queue.forEach((item) => {
@@ -189,7 +240,8 @@ export default function ProductUploadPage() {
       }
       setUser(json.user);
       setLoginPassword('');
-      loadRecent(json.token);
+      prefetchUploadSignature();
+      loadMetaAndRecent(json.token);
     } catch {
       setLoginError('Unable to reach server. Please try again.');
     } finally {
@@ -209,6 +261,37 @@ export default function ProductUploadPage() {
     setUser(null);
     setRecentSubmissions([]);
     setLastCreated(null);
+  };
+
+  // Start uploading a single queued file IMMEDIATELY in background
+  const startBackgroundUpload = (item: QueuedFile) => {
+    uploadProductFile(
+      item.file,
+      (pct) => {
+        setQueue((prev) =>
+          prev.map((q) => (q.localId === item.localId ? { ...q, progress: pct } : q))
+        );
+      },
+      authToken
+    )
+      .then((uploaded) => {
+        setQueue((prev) =>
+          prev.map((q) =>
+            q.localId === item.localId
+              ? { ...q, status: 'ready', progress: 100, uploaded, error: undefined }
+              : q
+          )
+        );
+      })
+      .catch((err: any) => {
+        setQueue((prev) =>
+          prev.map((q) =>
+            q.localId === item.localId
+              ? { ...q, status: 'error', error: err?.message || 'Upload failed' }
+              : q
+          )
+        );
+      });
   };
 
   const addFiles = (fileList: FileList | null) => {
@@ -236,6 +319,8 @@ export default function ProductUploadPage() {
         file,
         kind,
         previewUrl,
+        status: 'uploading',
+        progress: 2,
       });
     }
 
@@ -246,14 +331,66 @@ export default function ProductUploadPage() {
     }
 
     if (accepted.length > 0) {
+      const toAdd = config.allowMultipleFiles === false ? [accepted[0]] : accepted;
       setQueue((prev) => {
         if (config.allowMultipleFiles === false) {
           prev.forEach((p) => p.previewUrl && URL.revokeObjectURL(p.previewUrl));
-          return [accepted[0]];
+          return toAdd;
         }
-        return [...prev, ...accepted].slice(0, 30);
+        return [...prev, ...toAdd].slice(0, 30);
       });
+
+      // Kick off parallel background uploads right now (4 at a time)!
+      const MAX_CONCURRENCY = 4;
+      let cursor = 0;
+      const runNext = () => {
+        if (cursor >= toAdd.length) return;
+        const nextItem = toAdd[cursor++];
+        uploadProductFile(
+          nextItem.file,
+          (pct) => {
+            setQueue((prev) =>
+              prev.map((q) => (q.localId === nextItem.localId ? { ...q, progress: pct } : q))
+            );
+          },
+          authToken
+        )
+          .then((uploaded) => {
+            setQueue((prev) =>
+              prev.map((q) =>
+                q.localId === nextItem.localId
+                  ? { ...q, status: 'ready', progress: 100, uploaded, error: undefined }
+                  : q
+              )
+            );
+          })
+          .catch((err: any) => {
+            setQueue((prev) =>
+              prev.map((q) =>
+                q.localId === nextItem.localId
+                  ? { ...q, status: 'error', error: err?.message || 'Upload failed' }
+                  : q
+              )
+            );
+          })
+          .finally(() => {
+            runNext();
+          });
+      };
+      const starters = Math.min(MAX_CONCURRENCY, toAdd.length);
+      for (let i = 0; i < starters; i++) runNext();
     }
+  };
+
+  const retryFile = (localId: string) => {
+    const item = queue.find((q) => q.localId === localId);
+    if (!item) return;
+    setQueue((prev) =>
+      prev.map((q) =>
+        q.localId === localId ? { ...q, status: 'uploading', progress: 2, error: undefined } : q
+      )
+    );
+    startBackgroundUpload(item);
   };
 
   const removeQueued = (localId: string) => {
@@ -268,35 +405,29 @@ export default function ProductUploadPage() {
     e.preventDefault();
     setFormError('');
 
-    if (!productName.trim()) return setFormError('Please enter the Product Name.');
+    const cleanName = productName.trim();
+    const cleanNum = productNumber.trim();
+    const cleanCat = category.trim();
+
+    if (!cleanName) return setFormError('Please enter the Product Name.');
+    if (duplicateNumberMatch) {
+      return setFormError(
+        `Product Number "${cleanNum}" is already used by "${duplicateNumberMatch.productName}". Please enter a different number.`
+      );
+    }
     if (queue.length === 0) {
-      return setFormError('Please upload at least one photo or video (JPG, PNG, HEIC, PDF, or Video).');
+      return setFormError('Please upload at least one photo or video.');
+    }
+    if (uploadingCount > 0) {
+      return setFormError('Please wait a moment for the remaining file(s) to finish uploading.');
+    }
+    const readyFiles = queue.filter((q) => q.status === 'ready' && q.uploaded).map((q) => q.uploaded!);
+    if (readyFiles.length === 0) {
+      return setFormError('No files finished uploading. Please retry failed files.');
     }
 
-    setUploading(true);
-    setUploadProgress(2);
-
+    setSubmitting(true);
     try {
-      const uploadedFiles: ProductUploadFile[] = [];
-      const total = queue.length;
-
-      for (let i = 0; i < total; i++) {
-        const item = queue[i];
-        setUploadStatusText(`Uploading ${i + 1} of ${total}: ${item.file.name}`);
-        const uploaded = await uploadProductFile(
-          item.file,
-          (pct) => {
-            const overall = Math.round(((i + pct / 100) / total) * 90);
-            setUploadProgress(Math.max(4, overall));
-          },
-          authToken
-        );
-        uploadedFiles.push(uploaded);
-      }
-
-      setUploadStatusText('Saving product details...');
-      setUploadProgress(95);
-
       const res = await apiFetch('/api/product-portal/submissions', {
         method: 'POST',
         credentials: 'include',
@@ -305,46 +436,56 @@ export default function ProductUploadPage() {
           ...authHeaders,
         },
         body: JSON.stringify({
-          productName: productName.trim(),
-          productNumber: productNumber.trim(),
-          category: category.trim(),
+          productName: cleanName,
+          productNumber: cleanNum,
+          category: cleanCat,
           details: details.trim(),
-          files: uploadedFiles,
+          files: readyFiles,
         }),
       });
 
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.submission) {
-        throw new Error(json.error || 'Failed to save product submission.');
+        if (res.status === 409 && json.duplicate) {
+          setExistingNumbers((prev) => [
+            { number: json.duplicate.number, productName: json.duplicate.productName },
+            ...prev,
+          ]);
+        }
+        throw new Error(json.error || 'Failed to save product.');
       }
 
-      setUploadProgress(100);
-      setLastCreated(json.submission);
+      const created: ProductSubmission = json.submission;
+
+      // Instantly update local category list & product number list (zero wait!)
+      if (cleanCat) {
+        setSavedCategories((prev) =>
+          prev.some((c) => c.toLowerCase() === cleanCat.toLowerCase()) ? prev : [cleanCat, ...prev]
+        );
+      }
+      if (cleanNum) {
+        setExistingNumbers((prev) => [{ number: cleanNum, productName: cleanName }, ...prev]);
+      }
+
+      setRecentSubmissions((prev) => [created, ...prev].slice(0, 20));
+      setLastCreated(created);
       queue.forEach((i) => i.previewUrl && URL.revokeObjectURL(i.previewUrl));
       setQueue([]);
       setProductName('');
       setProductNumber('');
       setCategory('');
       setDetails('');
-      loadRecent();
     } catch (err: any) {
-      setFormError(err?.message || 'Upload failed. Please try again.');
+      setFormError(err?.message || 'Submit failed. Please try again.');
     } finally {
-      setUploading(false);
-      setUploadStatusText('');
-      setUploadProgress(0);
+      setSubmitting(false);
     }
   };
 
   if (checking) {
     return (
       <div className="min-h-screen bg-[#050505] text-white flex items-center justify-center p-6">
-        <div className="text-center space-y-3">
-          <Loader2 className="w-8 h-8 animate-spin mx-auto" style={{ color: accent }} />
-          <p className="text-xs font-mono uppercase tracking-widest text-[#A3A3A3]">
-            Loading Upload Portal...
-          </p>
-        </div>
+        <Loader2 className="w-7 h-7 animate-spin" style={{ color: accent }} />
       </div>
     );
   }
@@ -359,12 +500,22 @@ export default function ProductUploadPage() {
             style={{ backgroundColor: accent }}
           />
           <div className="relative z-10 flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-black shadow-lg"
-              style={{ backgroundColor: accent }}
-            >
-              {(config.brandMonogram || 'S').slice(0, 4)}
-            </div>
+            {config.brandLogoUrl ? (
+              <div className="h-11 px-3 rounded-xl bg-white/95 border border-white/20 flex items-center justify-center shadow-lg">
+                <img
+                  src={config.brandLogoUrl}
+                  alt={config.brandName}
+                  className="h-7 w-auto max-w-[140px] object-contain"
+                />
+              </div>
+            ) : (
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-black shadow-lg"
+                style={{ backgroundColor: accent }}
+              >
+                {(config.brandMonogram || 'S').slice(0, 4)}
+              </div>
+            )}
             <div>
               <div className="font-bold tracking-wide text-white">{config.brandName}</div>
               <div className="text-[11px] uppercase tracking-widest text-[#888]">
@@ -495,16 +646,28 @@ export default function ProductUploadPage() {
   return (
     <div className="min-h-screen bg-[#050505] text-[#F5F5F5] flex flex-col">
       <header className="sticky top-0 z-30 bg-[#0a0a0a]/90 backdrop-blur-md border-b border-white/[0.08]">
-        <div className="max-w-5xl mx-auto px-5 py-3.5 flex items-center justify-between gap-4">
+        <div className="max-w-5xl mx-auto px-5 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-black flex-shrink-0"
-              style={{ backgroundColor: accent }}
-            >
-              {(config.brandMonogram || 'S').slice(0, 4)}
-            </div>
+            {activeLogo ? (
+              <div className="h-10 px-2.5 rounded-xl bg-white/95 border border-white/20 flex items-center justify-center flex-shrink-0 shadow">
+                <img
+                  src={activeLogo}
+                  alt={user.displayName || config.brandName}
+                  className="h-7 w-auto max-w-[130px] object-contain"
+                />
+              </div>
+            ) : (
+              <div
+                className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-black flex-shrink-0"
+                style={{ backgroundColor: accent }}
+              >
+                {(config.brandMonogram || 'S').slice(0, 4)}
+              </div>
+            )}
             <div className="min-w-0">
-              <div className="text-sm font-bold text-white truncate">{config.brandName}</div>
+              <div className="text-sm font-bold text-white truncate">
+                {user.role === 'client' && user.displayName ? user.displayName : config.brandName}
+              </div>
               <div className="text-[10px] uppercase tracking-widest text-[#888]">
                 Product Upload Portal
               </div>
@@ -537,15 +700,28 @@ export default function ProductUploadPage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-5 py-10 space-y-8">
-        <div className="space-y-2">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-5 py-8 space-y-6">
+        {/* Prominent Client Logo Banner on Top */}
+        {activeLogo && (
+          <div className="flex justify-center pb-1">
+            <div className="px-6 py-3 rounded-2xl bg-white/[0.97] border border-white/20 shadow-xl inline-flex items-center justify-center">
+              <img
+                src={activeLogo}
+                alt={user.displayName || config.brandName}
+                className="h-14 sm:h-16 w-auto max-w-[260px] object-contain"
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="space-y-1.5 text-center sm:text-left">
           <span
             className="text-[11px] font-bold uppercase tracking-widest"
             style={{ color: accent }}
           >
             Product Submission
           </span>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
             {config.pageTitle}
           </h1>
           <p className="text-sm text-[#A3A3A3] max-w-2xl leading-relaxed">
@@ -555,7 +731,7 @@ export default function ProductUploadPage() {
 
         {config.welcomeNote && (
           <div
-            className="px-4 py-3 rounded-2xl border text-xs leading-relaxed"
+            className="px-4 py-2.5 rounded-2xl border text-xs leading-relaxed"
             style={{
               backgroundColor: `${accent}14`,
               borderColor: `${accent}44`,
@@ -572,12 +748,13 @@ export default function ProductUploadPage() {
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <div className="space-y-1.5">
-              <h2 className="text-2xl font-black text-white">Product Uploaded Successfully</h2>
+              <h2 className="text-2xl font-black text-white">Product Submitted!</h2>
               <p className="text-sm text-[#A3A3A3]">
                 <strong className="text-white">{lastCreated.productName}</strong>
-                {lastCreated.productNumber ? ` (#${lastCreated.productNumber})` : ''} (
-                {lastCreated.files.length} file{lastCreated.files.length === 1 ? '' : 's'}) has been
-                sent to the admin panel.
+                {lastCreated.productNumber ? ` (#${lastCreated.productNumber})` : ''}
+                {lastCreated.category ? ` · ${lastCreated.category}` : ''} (
+                {lastCreated.files.length} file{lastCreated.files.length === 1 ? '' : 's'}) saved
+                instantly.
               </p>
             </div>
             <div className="flex items-center justify-center gap-3 flex-wrap pt-2">
@@ -603,7 +780,7 @@ export default function ProductUploadPage() {
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="bg-[#0f0f0f] border border-white/10 rounded-3xl p-6 sm:p-8 space-y-7"
+            className="bg-[#0f0f0f] border border-white/10 rounded-3xl p-6 sm:p-8 space-y-6"
           >
             {formError && (
               <div className="p-3.5 rounded-2xl bg-red-950/50 border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5">
@@ -650,15 +827,47 @@ export default function ProductUploadPage() {
                     <input
                       id="category"
                       type="text"
+                      list="skt-category-list"
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
-                      placeholder="e.g., Packaging, Fashion, Electronics"
+                      placeholder="Type or select a category"
                       className="w-full px-4 py-3 rounded-xl bg-[#050505] border border-white/15 text-sm text-white placeholder-[#666] focus:outline-none focus:border-white/40"
                     />
+                    <datalist id="skt-category-list">
+                      {savedCategories.map((c) => (
+                        <option key={c} value={c} />
+                      ))}
+                    </datalist>
+                    {savedCategories.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {savedCategories.slice(0, 14).map((c) => {
+                          const selected = category.trim().toLowerCase() === c.toLowerCase();
+                          return (
+                            <button
+                              key={c}
+                              type="button"
+                              onClick={() => setCategory(c)}
+                              className="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer"
+                              style={{
+                                backgroundColor: selected ? accent : 'rgba(255,255,255,0.05)',
+                                color: selected ? '#000000' : '#D4D4D4',
+                                borderColor: selected ? accent : 'rgba(255,255,255,0.12)',
+                              }}
+                            >
+                              {c}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 )}
 
-                <div className={`space-y-1.5 ${config.showCategoryField === false ? 'sm:col-span-2' : ''}`}>
+                <div
+                  className={`space-y-1.5 ${
+                    config.showCategoryField === false ? 'sm:col-span-2' : ''
+                  }`}
+                >
                   <label className="text-xs font-semibold text-[#D4D4D4]" htmlFor="productNumber">
                     Product Number <span className="text-[#737373] font-normal">(Optional)</span>
                   </label>
@@ -666,10 +875,27 @@ export default function ProductUploadPage() {
                     id="productNumber"
                     type="text"
                     value={productNumber}
-                    onChange={(e) => setProductNumber(e.target.value)}
+                    onChange={(e) => {
+                      setProductNumber(e.target.value);
+                      if (formError) setFormError('');
+                    }}
                     placeholder="e.g., PRD-102 or Model No."
-                    className="w-full px-4 py-3 rounded-xl bg-[#050505] border border-white/15 text-sm text-white placeholder-[#666] focus:outline-none focus:border-white/40"
+                    className={`w-full px-4 py-3 rounded-xl bg-[#050505] border text-sm text-white placeholder-[#666] focus:outline-none ${
+                      duplicateNumberMatch
+                        ? 'border-red-500 ring-1 ring-red-500/40'
+                        : 'border-white/15 focus:border-white/40'
+                    }`}
                   />
+                  {duplicateNumberMatch && (
+                    <div className="p-2.5 rounded-xl bg-red-950/60 border border-red-500/50 text-red-200 text-[11.5px] flex items-start gap-2">
+                      <AlertCircle className="w-3.5 h-3.5 text-red-400 flex-shrink-0 mt-0.5" />
+                      <span>
+                        Product Number <strong>{duplicateNumberMatch.number}</strong> is already
+                        added for <strong>&ldquo;{duplicateNumberMatch.productName}&rdquo;</strong>.
+                        Please use a different number.
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-1.5 sm:col-span-2">
@@ -678,7 +904,7 @@ export default function ProductUploadPage() {
                   </label>
                   <textarea
                     id="details"
-                    rows={4}
+                    rows={3}
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
                     placeholder="Size, colors, materials, price, quantity, or special instructions..."
@@ -690,18 +916,35 @@ export default function ProductUploadPage() {
 
             <div className="border-t border-white/[0.08]" />
 
-            {/* Step 2: Multi-format Upload */}
+            {/* Step 2: Instant Multi-format Upload */}
             <div className="space-y-4">
-              <div className="flex items-center gap-2.5">
-                <span
-                  className="w-6 h-6 rounded-full text-xs font-black text-black flex items-center justify-center"
-                  style={{ backgroundColor: accent }}
-                >
-                  2
-                </span>
-                <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-                  Upload Photos or Videos <span style={{ color: accent }}>*</span>
-                </h2>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className="w-6 h-6 rounded-full text-xs font-black text-black flex items-center justify-center"
+                    style={{ backgroundColor: accent }}
+                  >
+                    2
+                  </span>
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-white">
+                    Upload Photos or Videos <span style={{ color: accent }}>*</span>
+                  </h2>
+                </div>
+                {queue.length > 0 && (
+                  <span className="text-[11px] font-semibold">
+                    {uploadingCount > 0 ? (
+                      <span style={{ color: accent }}>
+                        Uploading in background ({overallProgress}%)...
+                      </span>
+                    ) : errorCount > 0 ? (
+                      <span className="text-red-400">{errorCount} failed — tap retry</span>
+                    ) : (
+                      <span className="text-emerald-400">
+                        All {readyCount} file{readyCount === 1 ? '' : 's'} ready — instant submit!
+                      </span>
+                    )}
+                  </span>
+                )}
               </div>
 
               <div
@@ -716,18 +959,18 @@ export default function ProductUploadPage() {
                   setDragActive(false);
                   addFiles(e.dataTransfer.files);
                 }}
-                className="rounded-2xl border-2 border-dashed p-8 text-center cursor-pointer transition-all"
+                className="rounded-2xl border-2 border-dashed p-7 text-center cursor-pointer transition-all"
                 style={{
                   borderColor: dragActive ? accent : 'rgba(255,255,255,0.18)',
                   backgroundColor: dragActive ? `${accent}14` : '#080808',
                 }}
               >
-                <UploadCloud className="w-10 h-10 mx-auto mb-3" style={{ color: accent }} />
+                <UploadCloud className="w-9 h-9 mx-auto mb-2.5" style={{ color: accent }} />
                 <div className="text-sm font-bold text-white mb-1">
                   Drag &amp; drop files here, or click to browse
                 </div>
-                <div className="text-xs text-[#888] mb-4">
-                  Up to 30 files · Max 100 MB per file
+                <div className="text-xs text-[#888] mb-3.5">
+                  Files upload instantly in parallel while you type
                 </div>
                 <div className="flex flex-wrap justify-center gap-1.5">
                   {['JPG', 'JPEG', 'PNG', 'WEBP', 'GIF', 'HEIC / HEIF', 'PDF', 'MP4 / MOV / WEBM'].map(
@@ -755,7 +998,7 @@ export default function ProductUploadPage() {
               </div>
 
               {queue.length > 0 && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                   {queue.map((item) => {
                     const ext = (item.file.name.split('.').pop() || '').toUpperCase();
                     return (
@@ -766,12 +1009,12 @@ export default function ProductUploadPage() {
                         <button
                           type="button"
                           onClick={() => removeQueued(item.localId)}
-                          className="absolute top-1.5 right-1.5 z-10 w-6 h-6 rounded-full bg-black/80 hover:bg-red-600 text-white flex items-center justify-center cursor-pointer"
+                          className="absolute top-1.5 right-1.5 z-20 w-6 h-6 rounded-full bg-black/80 hover:bg-red-600 text-white flex items-center justify-center cursor-pointer"
                           aria-label={`Remove ${item.file.name}`}
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
-                        <div className="aspect-[4/3] bg-[#0a0a0a] flex flex-col items-center justify-center overflow-hidden relative">
+                        <div className="aspect-[4/3] bg-[#080808] flex flex-col items-center justify-center overflow-hidden relative">
                           {item.kind === 'image' && item.previewUrl && (
                             <img
                               src={item.previewUrl}
@@ -806,6 +1049,32 @@ export default function ProductUploadPage() {
                               <div className="text-[10px] font-bold">{ext}</div>
                             </div>
                           )}
+
+                          {/* Live status overlay */}
+                          {item.status === 'uploading' && (
+                            <div className="absolute inset-0 bg-black/55 flex flex-col items-center justify-center gap-1.5 z-10">
+                              <Loader2 className="w-5 h-5 animate-spin text-white" />
+                              <span className="text-[11px] font-bold text-white">
+                                {item.progress}%
+                              </span>
+                            </div>
+                          )}
+                          {item.status === 'ready' && (
+                            <span className="absolute top-1.5 left-1.5 z-10 w-5 h-5 rounded-full bg-emerald-500 text-black flex items-center justify-center shadow">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                            </span>
+                          )}
+                          {item.status === 'error' && (
+                            <button
+                              type="button"
+                              onClick={() => retryFile(item.localId)}
+                              className="absolute inset-0 bg-red-950/80 flex flex-col items-center justify-center gap-1 z-10 text-red-100 text-[11px] font-bold cursor-pointer"
+                            >
+                              <RotateCcw className="w-4 h-4" />
+                              Retry
+                            </button>
+                          )}
+
                           <span className="absolute left-1.5 bottom-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-bold uppercase text-white">
                             {ext}
                           </span>
@@ -824,18 +1093,12 @@ export default function ProductUploadPage() {
                 </div>
               )}
 
-              {uploading && (
-                <div className="space-y-2 pt-2">
-                  <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-                    <div
-                      className="h-full transition-all duration-200"
-                      style={{ width: `${uploadProgress}%`, backgroundColor: accent }}
-                    />
-                  </div>
-                  <div className="flex justify-between text-xs text-[#A3A3A3]">
-                    <span className="truncate">{uploadStatusText}</span>
-                    <span className="font-mono">{uploadProgress}%</span>
-                  </div>
+              {uploadingCount > 0 && (
+                <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full transition-all duration-150"
+                    style={{ width: `${overallProgress}%`, backgroundColor: accent }}
+                  />
                 </div>
               )}
             </div>
@@ -844,24 +1107,30 @@ export default function ProductUploadPage() {
               <div className="text-xs text-[#888]">
                 {queue.length === 0
                   ? 'No files selected yet.'
-                  : `${queue.length} file${queue.length === 1 ? '' : 's'} selected (${formatFileSize(
+                  : `${readyCount}/${queue.length} uploaded · ${formatFileSize(
                       queue.reduce((a, i) => a + i.file.size, 0)
-                    )})`}
+                    )}`}
               </div>
               <button
                 type="submit"
-                disabled={uploading}
-                className="px-7 py-3.5 rounded-xl font-extrabold text-sm text-black inline-flex items-center gap-2 disabled:opacity-60 cursor-pointer"
+                disabled={submitting || uploadingCount > 0 || Boolean(duplicateNumberMatch)}
+                className="px-7 py-3.5 rounded-xl font-extrabold text-sm text-black inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 style={{ backgroundColor: accent }}
               >
-                {uploading && <Loader2 className="w-4 h-4 animate-spin" />}
-                <span>{uploading ? 'Uploading...' : 'Upload Product'}</span>
+                {(submitting || uploadingCount > 0) && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>
+                  {submitting
+                    ? 'Saving...'
+                    : uploadingCount > 0
+                    ? `Uploading ${overallProgress}%`
+                    : 'Submit Product'}
+                </span>
               </button>
             </div>
           </form>
         )}
 
-        {/* Recent Uploads for this login */}
+        {/* Recent Submissions */}
         {recentSubmissions.length > 0 && (
           <section className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-wider text-[#A3A3A3]">
@@ -883,6 +1152,7 @@ export default function ProductUploadPage() {
                         <img
                           src={cover.url}
                           alt={item.productName}
+                          loading="lazy"
                           className="w-full h-full object-cover"
                         />
                       ) : cover?.kind === 'video' ? (
@@ -903,8 +1173,14 @@ export default function ProductUploadPage() {
                       <div className="text-xs font-bold text-white truncate">
                         {item.productName}
                       </div>
-                      <div className="text-[10px] text-[#737373]">
-                        {item.files.length} file{item.files.length === 1 ? '' : 's'}
+                      <div className="text-[10px] text-[#737373] truncate">
+                        {[
+                          item.productNumber ? `#${item.productNumber}` : '',
+                          item.category || '',
+                          `${item.files.length} file${item.files.length === 1 ? '' : 's'}`,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </div>
                     </div>
                   </div>

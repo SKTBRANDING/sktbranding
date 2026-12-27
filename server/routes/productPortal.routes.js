@@ -25,6 +25,7 @@ const DEFAULT_CONFIG = {
   key: 'default',
   brandName: 'SKT Branding',
   brandMonogram: 'S',
+  brandLogoUrl: '',
   pageTitle: 'Upload Your Product Details',
   pageSubtitle: 'Upload product photos, HEIC images, PDF brochures, and videos along with your contact details.',
   welcomeNote: 'Accepted formats: JPG, JPEG, PNG, WEBP, GIF, HEIC, HEIF, PDF, and Videos (MP4, MOV, WEBM, MKV, AVI).',
@@ -118,17 +119,100 @@ function normalizeFiles(rawFiles) {
   return clean;
 }
 
+function escapeRegex(str) {
+  return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function publicUser(user) {
   return {
     id: user.id,
     username: user.username,
     displayName: user.displayName || user.username,
+    logoUrl: user.logoUrl || '',
     active: user.active !== false,
     notes: user.notes || '',
     lastLoginAt: user.lastLoginAt || null,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };
+}
+
+async function resolveClientLogo(user) {
+  if (user && user.logoUrl && isSafeUrl(user.logoUrl)) return user.logoUrl;
+  // Optional auto-match against existing SKT Clients directory logo
+  const targets = [user?.displayName, user?.username]
+    .map((s) => String(s || '').trim().toLowerCase())
+    .filter(Boolean);
+  if (targets.length === 0) return '';
+  try {
+    if (isMongoConnected()) {
+      const Client = require('../models/Client');
+      const clients = await Client.find({ logo: { $exists: true, $ne: '' } }).select('name logo');
+      const match = clients.find((c) => c.logo && targets.includes(String(c.name || '').trim().toLowerCase()));
+      if (match && isSafeUrl(match.logo)) return match.logo;
+    } else {
+      const db = getJsonDb();
+      const match = (db.clients || []).find(
+        (c) => c.logo && targets.includes(String(c.name || '').trim().toLowerCase())
+      );
+      if (match && isSafeUrl(match.logo)) return match.logo;
+    }
+  } catch {}
+  return '';
+}
+
+async function getPortalMeta() {
+  let docs = [];
+  if (isMongoConnected()) {
+    docs = await ProductSubmission.find({}, 'category productNumber productName').sort({ createdAt: -1 }).lean();
+  } else {
+    const db = getJsonDb();
+    docs = db.productSubmissions || [];
+  }
+
+  const catSeen = new Set();
+  const categories = [];
+  const numSeen = new Set();
+  const productNumbers = [];
+
+  for (const d of docs) {
+    const cat = String(d.category || '').trim();
+    if (cat && !catSeen.has(cat.toLowerCase())) {
+      catSeen.add(cat.toLowerCase());
+      categories.push(cat);
+    }
+    const num = String(d.productNumber || '').trim();
+    if (num && !numSeen.has(num.toLowerCase())) {
+      numSeen.add(num.toLowerCase());
+      productNumbers.push({
+        number: num,
+        productName: String(d.productName || '').trim(),
+      });
+    }
+  }
+
+  return { categories, productNumbers };
+}
+
+async function findDuplicateProductNumber(productNumber, excludeId = null) {
+  const num = String(productNumber || '').trim();
+  if (!num) return null;
+  if (isMongoConnected()) {
+    const query = {
+      productNumber: { $regex: `^${escapeRegex(num)}$`, $options: 'i' },
+    };
+    if (excludeId) query.id = { $ne: excludeId };
+    return ProductSubmission.findOne(query, 'id productName productNumber').lean();
+  }
+  const db = getJsonDb();
+  const lower = num.toLowerCase();
+  return (
+    (db.productSubmissions || []).find(
+      (p) =>
+        p.id !== excludeId &&
+        String(p.productNumber || '').trim().toLowerCase() === lower
+    ) || null
+  );
 }
 
 function serializeSubmission(doc) {
@@ -176,6 +260,7 @@ async function getOrInitConfig() {
     return {
       brandName: obj.brandName || DEFAULT_CONFIG.brandName,
       brandMonogram: obj.brandMonogram || DEFAULT_CONFIG.brandMonogram,
+      brandLogoUrl: obj.brandLogoUrl || '',
       pageTitle: obj.pageTitle || DEFAULT_CONFIG.pageTitle,
       pageSubtitle: obj.pageSubtitle || '',
       welcomeNote: obj.welcomeNote || '',
@@ -259,11 +344,13 @@ async function resolveSession(req) {
         await ensureDefaultClientUser();
         const user = await findPortalUserById(decoded.sub);
         if (user && user.active !== false) {
+          const logoUrl = await resolveClientLogo(user);
           return {
             role: 'client',
             userId: user.id,
             username: user.username,
             displayName: user.displayName || user.username,
+            logoUrl,
           };
         }
       }
@@ -365,12 +452,14 @@ router.post('/auth/login', async (req, res) => {
       maxAge: 1000 * 60 * 60 * 24 * 7,
     });
 
+    const logoUrl = await resolveClientLogo(user);
     return res.json({
       token,
       user: {
         id: user.id,
         username: user.username,
         displayName: user.displayName || user.username,
+        logoUrl,
         role: 'client',
       },
     });
@@ -396,19 +485,35 @@ router.get('/auth/me', async (req, res) => {
     if (!session) {
       return res.json({ authenticated: false, user: null, config });
     }
+    const meta = await getPortalMeta();
     return res.json({
       authenticated: true,
       user: {
         id: session.userId,
         username: session.username,
         displayName: session.displayName,
+        logoUrl: session.logoUrl || '',
         role: session.role,
       },
       config,
+      meta,
     });
   } catch (err) {
     console.error('[ProductPortal me error]:', err);
     return res.json({ authenticated: false, user: null, config: DEFAULT_CONFIG });
+  }
+});
+
+// Meta endpoint: saved categories + existing product numbers for duplicate check
+router.get('/meta', async (req, res) => {
+  try {
+    const session = await resolveSession(req);
+    if (!session) return res.status(401).json({ error: 'Authentication required.' });
+    const meta = await getPortalMeta();
+    return res.json(meta);
+  } catch (err) {
+    console.error('[ProductPortal meta error]:', err);
+    return res.status(500).json({ error: 'Failed to load portal metadata.' });
   }
 });
 
@@ -448,6 +553,19 @@ router.post('/submissions', async (req, res) => {
       return res.status(400).json({
         error: 'Please upload at least one photo or video (JPG, PNG, HEIC, PDF, or Video).',
       });
+    }
+
+    if (productNumber) {
+      const dup = await findDuplicateProductNumber(productNumber);
+      if (dup) {
+        return res.status(409).json({
+          error: `Product Number "${productNumber}" is already used by "${dup.productName}". Please enter a different number.`,
+          duplicate: {
+            number: dup.productNumber,
+            productName: dup.productName,
+          },
+        });
+      }
     }
 
     const payload = {
@@ -579,7 +697,16 @@ router.patch('/admin/submissions/:id', requireAdmin, async (req, res) => {
       updates.productName = val;
     }
     if (req.body.productNumber !== undefined) {
-      updates.productNumber = sanitizeText(req.body.productNumber, 100);
+      const num = sanitizeText(req.body.productNumber, 100);
+      if (num) {
+        const dup = await findDuplicateProductNumber(num, id);
+        if (dup) {
+          return res.status(409).json({
+            error: `Product Number "${num}" is already used by "${dup.productName}". Please enter a different number.`,
+          });
+        }
+      }
+      updates.productNumber = num;
     }
     if (req.body.clientName !== undefined) {
       updates.clientName = sanitizeText(req.body.clientName, 160);
@@ -722,6 +849,7 @@ router.put('/admin/config', requireAdmin, async (req, res) => {
       key: 'default',
       brandName: sanitizeText(req.body?.brandName, 80) || DEFAULT_CONFIG.brandName,
       brandMonogram: (sanitizeText(req.body?.brandMonogram, 4) || 'S').toUpperCase(),
+      brandLogoUrl: isSafeUrl(req.body?.brandLogoUrl) ? req.body.brandLogoUrl.trim() : '',
       pageTitle: sanitizeText(req.body?.pageTitle, 140) || DEFAULT_CONFIG.pageTitle,
       pageSubtitle: sanitizeText(req.body?.pageSubtitle, 320),
       welcomeNote: sanitizeText(req.body?.welcomeNote, 400),
@@ -796,6 +924,7 @@ router.post('/admin/users', requireAdmin, async (req, res) => {
       id: `pu_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
       username,
       displayName,
+      logoUrl: isSafeUrl(req.body?.logoUrl) ? req.body.logoUrl.trim() : '',
       passwordHash: hashPassword(password),
       active: true,
       notes,
@@ -847,6 +976,9 @@ router.patch('/admin/users/:id', requireAdmin, async (req, res) => {
     }
     if (req.body.displayName !== undefined) {
       updates.displayName = sanitizeText(req.body.displayName, 100);
+    }
+    if (req.body.logoUrl !== undefined) {
+      updates.logoUrl = isSafeUrl(req.body.logoUrl) ? req.body.logoUrl.trim() : '';
     }
     if (req.body.notes !== undefined) {
       updates.notes = sanitizeText(req.body.notes, 240);

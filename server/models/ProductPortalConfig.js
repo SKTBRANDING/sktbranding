@@ -5,6 +5,7 @@ const ProductPortalConfigSchema = new mongoose.Schema(
     key: { type: String, default: 'default', unique: true, index: true },
     brandName: { type: String, default: 'SKT Branding', trim: true },
     brandMonogram: { type: String, default: 'S', trim: true },
+    brandLogoUrl: { type: String, default: '', trim: true },
     pageTitle: { type: String, default: 'Upload Your Product Details', trim: true },
     pageSubtitle: {
       type: String,

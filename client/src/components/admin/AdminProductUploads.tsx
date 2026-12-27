@@ -44,6 +44,7 @@ interface AdminProductUploadsProps {
 const DEFAULT_CONFIG: ProductPortalConfig = {
   brandName: 'SKT Branding',
   brandMonogram: 'S',
+  brandLogoUrl: '',
   pageTitle: 'Upload Your Product Details',
   pageSubtitle:
     'Upload product photos, HEIC images, PDF brochures, and videos along with your contact details.',
@@ -128,11 +129,16 @@ export default function AdminProductUploads({
   const [newUserDisplay, setNewUserDisplay] = useState('');
   const [newUserId, setNewUserId] = useState('');
   const [newUserPw, setNewUserPw] = useState('');
+  const [newUserLogo, setNewUserLogo] = useState('');
+  const [uploadingNewLogo, setUploadingNewLogo] = useState(false);
   const [creatingUser, setCreatingUser] = useState(false);
   const [editingUser, setEditingUser] = useState<ProductPortalUser | null>(null);
   const [euDisplay, setEuDisplay] = useState('');
   const [euUsername, setEuUsername] = useState('');
   const [euPassword, setEuPassword] = useState('');
+  const [euLogo, setEuLogo] = useState('');
+  const [uploadingEuLogo, setUploadingEuLogo] = useState(false);
+  const [uploadingBrandLogo, setUploadingBrandLogo] = useState(false);
   const [euActive, setEuActive] = useState(true);
   const [savingUser, setSavingUser] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -254,10 +260,7 @@ export default function AdminProductUploads({
     if (!active || fileList.length === 0) return;
     setAddingFiles(true);
     try {
-      const uploaded: ProductUploadFile[] = [];
-      for (const f of fileList) {
-        uploaded.push(await uploadProductFile(f));
-      }
+      const uploaded = await Promise.all(fileList.map((f) => uploadProductFile(f)));
       const res = await adminFetch(`/api/product-portal/admin/submissions/${active.id}/files`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -327,6 +330,23 @@ export default function AdminProductUploads({
     }
   };
 
+  const uploadLogoImage = async (
+    file: File,
+    setBusy: (b: boolean) => void,
+    onDone: (url: string) => void
+  ) => {
+    setBusy(true);
+    try {
+      const uploaded = await uploadProductFile(file);
+      onDone(uploaded.url);
+      showToast('Logo uploaded!');
+    } catch (err: any) {
+      showToast(err?.message || 'Logo upload failed', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     setCreatingUser(true);
@@ -338,6 +358,7 @@ export default function AdminProductUploads({
           displayName: newUserDisplay.trim(),
           username: newUserId.trim(),
           password: newUserPw,
+          logoUrl: newUserLogo.trim(),
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -345,6 +366,7 @@ export default function AdminProductUploads({
       setNewUserDisplay('');
       setNewUserId('');
       setNewUserPw('');
+      setNewUserLogo('');
       showToast(`Created client login "${json.user.username}"!`);
       loadUsers();
     } catch (err: any) {
@@ -362,6 +384,7 @@ export default function AdminProductUploads({
       const payload: Record<string, any> = {
         displayName: euDisplay.trim(),
         username: euUsername.trim(),
+        logoUrl: euLogo.trim(),
         active: euActive,
       };
       const newPw = euPassword.trim();
@@ -810,6 +833,46 @@ export default function AdminProductUploads({
               </div>
             </div>
 
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#D4D4D4]">
+                Default Logo on Top <span className="text-[#737373] font-normal">(Optional)</span>
+              </label>
+              <div className="flex items-center gap-3 flex-wrap">
+                {config.brandLogoUrl && (
+                  <div className="h-11 px-3 rounded-xl bg-white/95 border border-white/20 flex items-center gap-2">
+                    <img
+                      src={config.brandLogoUrl}
+                      alt="Brand Logo"
+                      className="h-7 w-auto max-w-[140px] object-contain"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setConfig({ ...config, brandLogoUrl: '' })}
+                      className="text-black/60 hover:text-red-600 cursor-pointer"
+                      title="Remove logo"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+                <label className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white inline-flex items-center gap-2 cursor-pointer">
+                  {uploadingBrandLogo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5 text-[#FF4D00]" />}
+                  {uploadingBrandLogo ? 'Uploading...' : config.brandLogoUrl ? 'Change Logo' : 'Upload Logo'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploadingBrandLogo}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = '';
+                      if (f) uploadLogoImage(f, setUploadingBrandLogo, (url) => setConfig((prev) => ({ ...prev, brandLogoUrl: url })));
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+
             <div className="space-y-1">
               <label className="text-xs font-semibold text-[#D4D4D4]">Main Page Heading</label>
               <input
@@ -917,12 +980,22 @@ export default function AdminProductUploads({
           {/* Mini Preview */}
           <div className="lg:col-span-5 rounded-3xl overflow-hidden bg-[#050505] border border-white/15 shadow-2xl">
             <div className="px-4 py-3 bg-[#0a0a0a] border-b border-white/10 flex items-center gap-2.5">
-              <div
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black text-black"
-                style={{ backgroundColor: config.accentColor }}
-              >
-                {(config.brandMonogram || 'S').slice(0, 4)}
-              </div>
+              {config.brandLogoUrl ? (
+                <div className="h-7 px-2 rounded-lg bg-white/95 flex items-center">
+                  <img
+                    src={config.brandLogoUrl}
+                    alt="Logo"
+                    className="h-5 w-auto max-w-[90px] object-contain"
+                  />
+                </div>
+              ) : (
+                <div
+                  className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black text-black"
+                  style={{ backgroundColor: config.accentColor }}
+                >
+                  {(config.brandMonogram || 'S').slice(0, 4)}
+                </div>
+              )}
               <span className="text-xs font-bold text-white">{config.brandName}</span>
             </div>
             <div className="p-5 space-y-3">
@@ -1041,8 +1114,25 @@ export default function AdminProductUploads({
                         className="border-b border-white/[0.06] last:border-0"
                       >
                         <td className="p-3.5">
-                          <div className="text-sm font-bold text-white">{u.username}</div>
-                          <div className="text-[11px] text-[#888]">{u.displayName || 'Client Account'}</div>
+                          <div className="flex items-center gap-3">
+                            {u.logoUrl ? (
+                              <div className="w-10 h-10 rounded-lg bg-white/95 border border-white/20 p-1 flex items-center justify-center flex-shrink-0">
+                                <img
+                                  src={u.logoUrl}
+                                  alt={u.displayName || u.username}
+                                  className="w-full h-full object-contain"
+                                />
+                              </div>
+                            ) : (
+                              <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-xs font-black text-[#FF4D00] flex-shrink-0 uppercase">
+                                {(u.displayName || u.username || 'C').slice(0, 1)}
+                              </div>
+                            )}
+                            <div>
+                              <div className="text-sm font-bold text-white">{u.username}</div>
+                              <div className="text-[11px] text-[#888]">{u.displayName || 'Client Account'}</div>
+                            </div>
+                          </div>
                         </td>
                         <td className="p-3.5">
                           <span
@@ -1076,6 +1166,7 @@ export default function AdminProductUploads({
                                 setEditingUser(u);
                                 setEuDisplay(u.displayName || '');
                                 setEuUsername(u.username);
+                                setEuLogo(u.logoUrl || '');
                                 setEuPassword('');
                                 setEuActive(u.active !== false);
                               }}
@@ -1160,9 +1251,43 @@ export default function AdminProductUploads({
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#050505] border border-white/15 text-sm text-white"
                 />
               </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#D4D4D4]">
+                  Client Logo <span className="text-[#737373] font-normal">(Shown on top of upload page)</span>
+                </label>
+                <div className="flex items-center gap-3 flex-wrap">
+                  {newUserLogo && (
+                    <div className="h-10 px-2.5 rounded-xl bg-white/95 border border-white/20 flex items-center gap-2">
+                      <img src={newUserLogo} alt="Client Logo" className="h-6 w-auto max-w-[100px] object-contain" />
+                      <button
+                        type="button"
+                        onClick={() => setNewUserLogo('')}
+                        className="text-black/60 hover:text-red-600 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+                  <label className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer">
+                    {uploadingNewLogo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5 text-[#FF4D00]" />}
+                    {uploadingNewLogo ? 'Uploading...' : newUserLogo ? 'Change Logo' : 'Upload Logo'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={uploadingNewLogo}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = '';
+                        if (f) uploadLogoImage(f, setUploadingNewLogo, (url) => setNewUserLogo(url));
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
               <button
                 type="submit"
-                disabled={creatingUser}
+                disabled={creatingUser || uploadingNewLogo}
                 className="w-full py-3 rounded-xl bg-[#FF4D00] hover:bg-[#ff6624] text-black text-xs font-extrabold cursor-pointer disabled:opacity-60"
               >
                 {creatingUser ? 'Creating...' : 'Create Client User ID & Password'}
@@ -1434,6 +1559,40 @@ export default function AdminProductUploads({
                 placeholder="Enter new password (min 6 chars)"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#050505] border border-white/15 text-sm text-white"
               />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#D4D4D4]">
+                Client Logo <span className="text-[#737373] font-normal">(Shown on top of upload page)</span>
+              </label>
+              <div className="flex items-center gap-3 flex-wrap">
+                {euLogo && (
+                  <div className="h-11 px-3 rounded-xl bg-white/95 border border-white/20 flex items-center gap-2">
+                    <img src={euLogo} alt="Client Logo" className="h-7 w-auto max-w-[120px] object-contain" />
+                    <button
+                      type="button"
+                      onClick={() => setEuLogo('')}
+                      className="text-black/60 hover:text-red-600 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+                <label className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer">
+                  {uploadingEuLogo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5 text-[#FF4D00]" />}
+                  {uploadingEuLogo ? 'Uploading...' : euLogo ? 'Change Logo' : 'Upload Logo'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploadingEuLogo}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = '';
+                      if (f) uploadLogoImage(f, setUploadingEuLogo, (url) => setEuLogo(url));
+                    }}
+                  />
+                </label>
+              </div>
             </div>
             <label className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-white cursor-pointer">
               <span>Account Active</span>

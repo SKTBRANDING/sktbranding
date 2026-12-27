@@ -39,6 +39,115 @@ function makeFileId() {
   return `f_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
+// ---------------------------------------------------------------------------
+// Fast Client-Side Signature Caching (avoids a round-trip per file)
+// ---------------------------------------------------------------------------
+interface CachedSignature {
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  signature: string;
+  folder: string;
+  fetchedAt: number;
+}
+
+let cachedSig: CachedSignature | null = null;
+let sigPromise: Promise<CachedSignature | null> | null = null;
+const SIG_CACHE_TTL_MS = 45 * 60 * 1000; // 45 minutes
+
+export async function getUploadSignature(forceRefresh = false): Promise<CachedSignature | null> {
+  if (!forceRefresh && cachedSig && Date.now() - cachedSig.fetchedAt < SIG_CACHE_TTL_MS) {
+    return cachedSig;
+  }
+  if (!forceRefresh && sigPromise) return sigPromise;
+
+  sigPromise = (async () => {
+    try {
+      const res = await apiFetch('/api/upload/signature', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ folder: 'sktbranding/product-uploads' }),
+      });
+      if (!res.ok) return null;
+      const sig = await res.json();
+      if (sig?.cloudName && sig?.apiKey && sig?.signature) {
+        cachedSig = {
+          cloudName: sig.cloudName,
+          apiKey: sig.apiKey,
+          timestamp: sig.timestamp,
+          signature: sig.signature,
+          folder: sig.folder || 'sktbranding/product-uploads',
+          fetchedAt: Date.now(),
+        };
+        return cachedSig;
+      }
+      return null;
+    } catch {
+      return null;
+    } finally {
+      sigPromise = null;
+    }
+  })();
+
+  return sigPromise;
+}
+
+// Warm signature in the background on page load for instant uploads
+export function prefetchUploadSignature() {
+  getUploadSignature().catch(() => {});
+}
+
+// ---------------------------------------------------------------------------
+// Fast Image Compression (ONLY oversized JPG/PNG/WEBP > 1.2 MB)
+// HEIC, PDF, GIF, SVG, and Videos stay 100% untouched!
+// ---------------------------------------------------------------------------
+async function maybeCompressImage(file: File): Promise<File> {
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  if (!['jpg', 'jpeg', 'jfif', 'png', 'webp'].includes(ext)) return file;
+  if (file.size <= 1.2 * 1024 * 1024) return file; // Already small & fast
+
+  try {
+    const imgUrl = URL.createObjectURL(file);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('Image decode failed'));
+        el.src = imgUrl;
+      });
+
+      const MAX_DIM = 2000;
+      let { width, height } = img;
+      if (width > MAX_DIM || height > MAX_DIM) {
+        const scale = MAX_DIM / Math.max(width, height);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const targetType = ext === 'png' ? 'image/webp' : 'image/jpeg';
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((b) => resolve(b), targetType, 0.84)
+      );
+      if (!blob || blob.size >= file.size * 0.92) return file;
+
+      const outExt = targetType === 'image/webp' ? '.webp' : '.jpg';
+      const outName = file.name.replace(/\.[^/.]+$/, '') + outExt;
+      return new File([blob], outName, { type: targetType, lastModified: file.lastModified });
+    } finally {
+      URL.revokeObjectURL(imgUrl);
+    }
+  } catch {
+    return file;
+  }
+}
+
 function uploadViaXhr(
   url: string,
   formData: FormData,
@@ -73,50 +182,62 @@ function uploadViaXhr(
 }
 
 export async function uploadProductFile(
-  file: File,
+  rawFile: File,
   onProgress?: (pct: number) => void,
   authToken?: string | null
 ): Promise<ProductUploadFile> {
-  const ext = file.name.includes('.') ? `.${file.name.split('.').pop()?.toLowerCase()}` : '';
-  const kind = detectProductFileKind(file.name, file.type);
+  const originalName = rawFile.name;
+  const origExt = originalName.includes('.') ? `.${originalName.split('.').pop()?.toLowerCase()}` : '';
+  const origKind = detectProductFileKind(originalName, rawFile.type);
 
-  // 1. Prefer signed direct-to-Cloudinary upload (bypasses Vercel 4.5MB limit for videos/HEIC/PDFs)
+  // Compress oversized raster photos for super-fast uploads
+  const file = origKind === 'image' ? await maybeCompressImage(rawFile) : rawFile;
+
+  // 1. Direct-to-Cloudinary upload using cached signature (fastest, bypasses Vercel 4.5MB limit)
   try {
-    const sigRes = await apiFetch('/api/upload/signature', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ folder: 'sktbranding/product-uploads' }),
-    });
-    if (sigRes.ok) {
-      const sig = await sigRes.json();
-      if (sig?.cloudName && sig?.apiKey && sig?.signature) {
-        const fd = new FormData();
-        fd.append('file', file);
-        fd.append('api_key', sig.apiKey);
-        fd.append('timestamp', String(sig.timestamp));
-        fd.append('signature', sig.signature);
-        fd.append('folder', sig.folder || 'sktbranding/product-uploads');
+    let sig = await getUploadSignature(false);
+    if (sig) {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('api_key', sig.apiKey);
+      fd.append('timestamp', String(sig.timestamp));
+      fd.append('signature', sig.signature);
+      fd.append('folder', sig.folder);
 
-        // PDFs and non-preview raw formats work cleanly with 'auto' on Cloudinary
-        const endpoint = `https://api.cloudinary.com/v1_1/${sig.cloudName}/auto/upload`;
-        const cloudRes = await uploadViaXhr(endpoint, fd, (loaded, total) => {
+      const endpoint = `https://api.cloudinary.com/v1_1/${sig.cloudName}/auto/upload`;
+      let cloudRes: any;
+      try {
+        cloudRes = await uploadViaXhr(endpoint, fd, (loaded, total) => {
           onProgress?.(Math.min(100, Math.round((loaded / total) * 100)));
         });
+      } catch (firstErr) {
+        // Retry once with a fresh signature in case cached signature expired
+        sig = await getUploadSignature(true);
+        if (!sig) throw firstErr;
+        const fdRetry = new FormData();
+        fdRetry.append('file', file);
+        fdRetry.append('api_key', sig.apiKey);
+        fdRetry.append('timestamp', String(sig.timestamp));
+        fdRetry.append('signature', sig.signature);
+        fdRetry.append('folder', sig.folder);
+        cloudRes = await uploadViaXhr(endpoint, fdRetry, (loaded, total) => {
+          onProgress?.(Math.min(100, Math.round((loaded / total) * 100)));
+        });
+      }
 
-        if (cloudRes?.secure_url || cloudRes?.url) {
-          return {
-            id: makeFileId(),
-            name: file.name,
-            url: cloudRes.secure_url || cloudRes.url,
-            kind,
-            mime: file.type || 'application/octet-stream',
-            ext,
-            size: cloudRes.bytes || file.size,
-            storage: 'cloudinary',
-            publicId: cloudRes.public_id || '',
-            uploadedAt: new Date().toISOString(),
-          };
-        }
+      if (cloudRes?.secure_url || cloudRes?.url) {
+        return {
+          id: makeFileId(),
+          name: originalName,
+          url: cloudRes.secure_url || cloudRes.url,
+          kind: origKind,
+          mime: file.type || rawFile.type || 'application/octet-stream',
+          ext: origExt,
+          size: cloudRes.bytes || file.size,
+          storage: 'cloudinary',
+          publicId: cloudRes.public_id || '',
+          uploadedAt: new Date().toISOString(),
+        };
       }
     }
   } catch (err) {
@@ -140,16 +261,16 @@ export async function uploadProductFile(
   );
 
   if (!serverRes?.url) {
-    throw new Error(`Failed to upload "${file.name}".`);
+    throw new Error(`Failed to upload "${originalName}".`);
   }
 
   return {
     id: makeFileId(),
-    name: file.name,
+    name: originalName,
     url: serverRes.url,
-    kind,
-    mime: file.type || 'application/octet-stream',
-    ext,
+    kind: origKind,
+    mime: file.type || rawFile.type || 'application/octet-stream',
+    ext: origExt,
     size: serverRes.size || file.size,
     storage: serverRes.storage || 'server',
     publicId: serverRes.public_id || '',

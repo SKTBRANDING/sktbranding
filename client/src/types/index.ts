@@ -427,6 +427,7 @@ export interface ProductPortalUser {
   id: string;
   username: string;
   displayName?: string;
+  logoUrl?: string;
   active: boolean;
   notes?: string;
   lastLoginAt?: string | null;
@@ -437,6 +438,7 @@ export interface ProductPortalUser {
 export interface ProductPortalConfig {
   brandName: string;
   brandMonogram: string;
+  brandLogoUrl?: string;
   pageTitle: string;
   pageSubtitle: string;
   welcomeNote: string;
