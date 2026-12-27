@@ -20,8 +20,9 @@ const ProductSubmissionSchema = new mongoose.Schema(
   {
     id: { type: String, required: true, unique: true, index: true },
     productName: { type: String, required: true, trim: true, index: true },
-    clientName: { type: String, required: true, trim: true, index: true },
-    clientPhone: { type: String, required: true, trim: true, index: true },
+    productNumber: { type: String, default: '', trim: true, index: true },
+    clientName: { type: String, default: '', trim: true, index: true },
+    clientPhone: { type: String, default: '', trim: true, index: true },
     category: { type: String, default: '', trim: true },
     details: { type: String, default: '', trim: true },
     status: {

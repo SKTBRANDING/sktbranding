@@ -403,8 +403,9 @@ export interface ProductUploadFile {
 export interface ProductSubmission {
   id: string;
   productName: string;
-  clientName: string;
-  clientPhone: string;
+  productNumber?: string;
+  clientName?: string;
+  clientPhone?: string;
   category?: string;
   details?: string;
   status: ProductSubmissionStatus;

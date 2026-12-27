@@ -72,9 +72,8 @@ export default function ProductUploadPage() {
   const [loggingIn, setLoggingIn] = useState(false);
 
   // Upload form state
-  const [clientName, setClientName] = useState('');
-  const [clientPhone, setClientPhone] = useState('');
   const [productName, setProductName] = useState('');
+  const [productNumber, setProductNumber] = useState('');
   const [category, setCategory] = useState('');
   const [details, setDetails] = useState('');
   const [queue, setQueue] = useState<QueuedFile[]>([]);
@@ -269,11 +268,9 @@ export default function ProductUploadPage() {
     e.preventDefault();
     setFormError('');
 
-    if (!clientName.trim()) return setFormError('Please enter your Client Name.');
-    if (!clientPhone.trim()) return setFormError('Please enter your Phone Number.');
     if (!productName.trim()) return setFormError('Please enter the Product Name.');
     if (queue.length === 0) {
-      return setFormError('Please upload at least one photo, HEIC file, PDF, or video.');
+      return setFormError('Please upload at least one photo or video (JPG, PNG, HEIC, PDF, or Video).');
     }
 
     setUploading(true);
@@ -308,9 +305,8 @@ export default function ProductUploadPage() {
           ...authHeaders,
         },
         body: JSON.stringify({
-          clientName: clientName.trim(),
-          clientPhone: clientPhone.trim(),
           productName: productName.trim(),
+          productNumber: productNumber.trim(),
           category: category.trim(),
           details: details.trim(),
           files: uploadedFiles,
@@ -327,6 +323,7 @@ export default function ProductUploadPage() {
       queue.forEach((i) => i.previewUrl && URL.revokeObjectURL(i.previewUrl));
       setQueue([]);
       setProductName('');
+      setProductNumber('');
       setCategory('');
       setDetails('');
       loadRecent();
@@ -577,8 +574,8 @@ export default function ProductUploadPage() {
             <div className="space-y-1.5">
               <h2 className="text-2xl font-black text-white">Product Uploaded Successfully</h2>
               <p className="text-sm text-[#A3A3A3]">
-                <strong className="text-white">{lastCreated.productName}</strong> by{' '}
-                <strong className="text-white">{lastCreated.clientName}</strong> (
+                <strong className="text-white">{lastCreated.productName}</strong>
+                {lastCreated.productNumber ? ` (#${lastCreated.productNumber})` : ''} (
                 {lastCreated.files.length} file{lastCreated.files.length === 1 ? '' : 's'}) has been
                 sent to the admin panel.
               </p>
@@ -615,7 +612,7 @@ export default function ProductUploadPage() {
               </div>
             )}
 
-            {/* Step 1: Client Details */}
+            {/* Step 1: Product Details */}
             <div className="space-y-4">
               <div className="flex items-center gap-2.5">
                 <span
@@ -625,60 +622,12 @@ export default function ProductUploadPage() {
                   1
                 </span>
                 <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-                  Client Information
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#D4D4D4]" htmlFor="clientName">
-                    Client Name <span style={{ color: accent }}>*</span>
-                  </label>
-                  <input
-                    id="clientName"
-                    type="text"
-                    required
-                    value={clientName}
-                    onChange={(e) => setClientName(e.target.value)}
-                    placeholder="e.g., Rahul Sharma"
-                    className="w-full px-4 py-3 rounded-xl bg-[#050505] border border-white/15 text-sm text-white placeholder-[#666] focus:outline-none focus:border-white/40"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#D4D4D4]" htmlFor="clientPhone">
-                    Phone Number <span style={{ color: accent }}>*</span>
-                  </label>
-                  <input
-                    id="clientPhone"
-                    type="tel"
-                    required
-                    value={clientPhone}
-                    onChange={(e) => setClientPhone(e.target.value)}
-                    placeholder="e.g., +91 98765 43210"
-                    className="w-full px-4 py-3 rounded-xl bg-[#050505] border border-white/15 text-sm text-white placeholder-[#666] focus:outline-none focus:border-white/40"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="border-t border-white/[0.08]" />
-
-            {/* Step 2: Product Details */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2.5">
-                <span
-                  className="w-6 h-6 rounded-full text-xs font-black text-black flex items-center justify-center"
-                  style={{ backgroundColor: accent }}
-                >
-                  2
-                </span>
-                <h2 className="text-sm font-bold uppercase tracking-wider text-white">
                   Product Details
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className={`space-y-1.5 ${config.showCategoryField === false ? 'sm:col-span-2' : ''}`}>
+                <div className="space-y-1.5 sm:col-span-2">
                   <label className="text-xs font-semibold text-[#D4D4D4]" htmlFor="productName">
                     Product Name <span style={{ color: accent }}>*</span>
                   </label>
@@ -692,21 +641,37 @@ export default function ProductUploadPage() {
                     className="w-full px-4 py-3 rounded-xl bg-[#050505] border border-white/15 text-sm text-white placeholder-[#666] focus:outline-none focus:border-white/40"
                   />
                 </div>
+
                 {config.showCategoryField !== false && (
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-[#D4D4D4]" htmlFor="category">
-                      Category / SKU <span className="text-[#737373] font-normal">(Optional)</span>
+                      Category <span className="text-[#737373] font-normal">(Optional)</span>
                     </label>
                     <input
                       id="category"
                       type="text"
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
-                      placeholder="e.g., Packaging / SKU-102"
+                      placeholder="e.g., Packaging, Fashion, Electronics"
                       className="w-full px-4 py-3 rounded-xl bg-[#050505] border border-white/15 text-sm text-white placeholder-[#666] focus:outline-none focus:border-white/40"
                     />
                   </div>
                 )}
+
+                <div className={`space-y-1.5 ${config.showCategoryField === false ? 'sm:col-span-2' : ''}`}>
+                  <label className="text-xs font-semibold text-[#D4D4D4]" htmlFor="productNumber">
+                    Product Number <span className="text-[#737373] font-normal">(Optional)</span>
+                  </label>
+                  <input
+                    id="productNumber"
+                    type="text"
+                    value={productNumber}
+                    onChange={(e) => setProductNumber(e.target.value)}
+                    placeholder="e.g., PRD-102 or Model No."
+                    className="w-full px-4 py-3 rounded-xl bg-[#050505] border border-white/15 text-sm text-white placeholder-[#666] focus:outline-none focus:border-white/40"
+                  />
+                </div>
+
                 <div className="space-y-1.5 sm:col-span-2">
                   <label className="text-xs font-semibold text-[#D4D4D4]" htmlFor="details">
                     Details &amp; Notes <span className="text-[#737373] font-normal">(Optional)</span>
@@ -725,17 +690,17 @@ export default function ProductUploadPage() {
 
             <div className="border-t border-white/[0.08]" />
 
-            {/* Step 3: Multi-format Upload */}
+            {/* Step 2: Multi-format Upload */}
             <div className="space-y-4">
               <div className="flex items-center gap-2.5">
                 <span
                   className="w-6 h-6 rounded-full text-xs font-black text-black flex items-center justify-center"
                   style={{ backgroundColor: accent }}
                 >
-                  3
+                  2
                 </span>
                 <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-                  Upload Photos, HEIC, PDF &amp; Videos <span style={{ color: accent }}>*</span>
+                  Upload Photos or Videos <span style={{ color: accent }}>*</span>
                 </h2>
               </div>
 

@@ -137,8 +137,9 @@ function serializeSubmission(doc) {
   return {
     id: obj.id,
     productName: obj.productName,
-    clientName: obj.clientName,
-    clientPhone: obj.clientPhone,
+    productNumber: obj.productNumber || '',
+    clientName: obj.clientName || '',
+    clientPhone: obj.clientPhone || '',
     category: obj.category || '',
     details: obj.details || '',
     status: obj.status || 'New',
@@ -423,15 +424,16 @@ router.post('/submissions', async (req, res) => {
       return res.status(401).json({ error: 'Please sign in to upload products.' });
     }
 
+    const productName = sanitizeText(req.body?.productName, 200);
+    const productNumber = sanitizeText(req.body?.productNumber, 100);
     const clientName = sanitizeText(req.body?.clientName, 160);
     const clientPhone = sanitizeText(req.body?.clientPhone, 40);
-    const productName = sanitizeText(req.body?.productName, 200);
     const category = sanitizeText(req.body?.category, 100);
     const details = sanitizeText(req.body?.details, 4000);
 
-    if (!clientName || !clientPhone || !productName) {
+    if (!productName) {
       return res.status(400).json({
-        error: 'Client Name, Phone Number, and Product Name are required.',
+        error: 'Product Name is required.',
       });
     }
 
@@ -444,14 +446,15 @@ router.post('/submissions', async (req, res) => {
 
     if (files.length === 0) {
       return res.status(400).json({
-        error: 'Please upload at least one file (JPG, PNG, HEIC, PDF, or Video).',
+        error: 'Please upload at least one photo or video (JPG, PNG, HEIC, PDF, or Video).',
       });
     }
 
     const payload = {
       id: `ps_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
       productName,
-      clientName,
+      productNumber,
+      clientName: clientName || (session.role === 'client' ? sanitizeText(session.displayName || '', 160) : ''),
       clientPhone,
       category,
       details,
@@ -541,10 +544,12 @@ router.get('/admin/submissions', requireAdmin, async (req, res) => {
       filtered = filtered.filter(
         (p) =>
           p.productName.toLowerCase().includes(q) ||
-          p.clientName.toLowerCase().includes(q) ||
-          p.clientPhone.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q) ||
-          p.details.toLowerCase().includes(q)
+          (p.productNumber || '').toLowerCase().includes(q) ||
+          (p.clientName || '').toLowerCase().includes(q) ||
+          (p.clientPhone || '').toLowerCase().includes(q) ||
+          (p.category || '').toLowerCase().includes(q) ||
+          (p.details || '').toLowerCase().includes(q) ||
+          (p.submittedByUsername || '').toLowerCase().includes(q)
       );
     }
     if (status && status !== 'all') {
@@ -573,15 +578,14 @@ router.patch('/admin/submissions/:id', requireAdmin, async (req, res) => {
       if (!val) return res.status(400).json({ error: 'Product Name cannot be empty.' });
       updates.productName = val;
     }
+    if (req.body.productNumber !== undefined) {
+      updates.productNumber = sanitizeText(req.body.productNumber, 100);
+    }
     if (req.body.clientName !== undefined) {
-      const val = sanitizeText(req.body.clientName, 160);
-      if (!val) return res.status(400).json({ error: 'Client Name cannot be empty.' });
-      updates.clientName = val;
+      updates.clientName = sanitizeText(req.body.clientName, 160);
     }
     if (req.body.clientPhone !== undefined) {
-      const val = sanitizeText(req.body.clientPhone, 40);
-      if (!val) return res.status(400).json({ error: 'Phone Number cannot be empty.' });
-      updates.clientPhone = val;
+      updates.clientPhone = sanitizeText(req.body.clientPhone, 40);
     }
     if (req.body.category !== undefined) updates.category = sanitizeText(req.body.category, 100);
     if (req.body.details !== undefined) updates.details = sanitizeText(req.body.details, 4000);

@@ -105,6 +105,7 @@ export default function AdminProductUploads({
   // Edit product modal
   const [active, setActive] = useState<ProductSubmission | null>(null);
   const [editName, setEditName] = useState('');
+  const [editProductNumber, setEditProductNumber] = useState('');
   const [editClient, setEditClient] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [editCategory, setEditCategory] = useState('');
@@ -209,8 +210,9 @@ export default function AdminProductUploads({
   const openProduct = (item: ProductSubmission) => {
     setActive(item);
     setEditName(item.productName);
-    setEditClient(item.clientName);
-    setEditPhone(item.clientPhone);
+    setEditProductNumber(item.productNumber || '');
+    setEditClient(item.clientName || '');
+    setEditPhone(item.clientPhone || '');
     setEditCategory(item.category || '');
     setEditStatus(item.status || 'New');
     setEditDetails(item.details || '');
@@ -226,6 +228,7 @@ export default function AdminProductUploads({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           productName: editName.trim(),
+          productNumber: editProductNumber.trim(),
           clientName: editClient.trim(),
           clientPhone: editPhone.trim(),
           category: editCategory.trim(),
@@ -656,10 +659,21 @@ export default function AdminProductUploads({
                           ))}
                         </div>
                       </td>
-                      <td className="p-3.5 text-sm font-bold text-white">{item.productName}</td>
                       <td className="p-3.5">
-                        <div className="text-xs font-semibold text-white">{item.clientName}</div>
-                        <div className="text-[11px] text-[#888]">{item.clientPhone}</div>
+                        <div className="text-sm font-bold text-white">{item.productName}</div>
+                        {(item.productNumber || item.category) && (
+                          <div className="text-[11px] text-[#888]">
+                            {[item.category, item.productNumber ? `#${item.productNumber}` : ''].filter(Boolean).join(' · ')}
+                          </div>
+                        )}
+                      </td>
+                      <td className="p-3.5">
+                        <div className="text-xs font-semibold text-white">
+                          {item.clientName || item.submittedByUsername || '—'}
+                        </div>
+                        {item.clientPhone && (
+                          <div className="text-[11px] text-[#888]">{item.clientPhone}</div>
+                        )}
                       </td>
                       <td className="p-3.5 text-xs text-[#A3A3A3]">{item.files.length} total</td>
                       <td className="p-3.5">
@@ -722,16 +736,32 @@ export default function AdminProductUploads({
                       <h3 className="text-base font-extrabold text-white group-hover:text-[#FF4D00] transition-colors truncate">
                         {item.productName}
                       </h3>
-                      <div className="text-xs text-[#A3A3A3] flex items-center gap-3 flex-wrap">
-                        <span className="inline-flex items-center gap-1">
-                          <User className="w-3 h-3 text-[#737373]" />
-                          {item.clientName}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Phone className="w-3 h-3 text-[#737373]" />
-                          {item.clientPhone}
-                        </span>
-                      </div>
+                      {(item.category || item.productNumber) && (
+                        <div className="text-[11px] text-[#A3A3A3] flex items-center gap-2 flex-wrap">
+                          {item.category && (
+                            <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10">
+                              {item.category}
+                            </span>
+                          )}
+                          {item.productNumber && (
+                            <span className="font-mono text-[#D4D4D4]">#{item.productNumber}</span>
+                          )}
+                        </div>
+                      )}
+                      {(item.clientName || item.clientPhone || item.submittedByUsername) && (
+                        <div className="text-[11px] text-[#888] flex items-center gap-3 flex-wrap pt-0.5">
+                          <span className="inline-flex items-center gap-1">
+                            <User className="w-3 h-3 text-[#666]" />
+                            {item.clientName || item.submittedByUsername}
+                          </span>
+                          {item.clientPhone && (
+                            <span className="inline-flex items-center gap-1">
+                              <Phone className="w-3 h-3 text-[#666]" />
+                              {item.clientPhone}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </article>
                 );
@@ -846,7 +876,7 @@ export default function AdminProductUploads({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-white cursor-pointer">
-                <span>Show Category / SKU Field</span>
+                <span>Show Category Field</span>
                 <input
                   type="checkbox"
                   checked={config.showCategoryField}
@@ -916,30 +946,28 @@ export default function AdminProductUploads({
                 </div>
               )}
               <div className="p-3.5 rounded-2xl bg-[#0f0f0f] border border-white/10 space-y-2">
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="px-2.5 py-2 rounded-lg bg-[#050505] border border-white/10 text-[10px] text-[#737373]">
-                    Client Name *
-                  </div>
-                  <div className="px-2.5 py-2 rounded-lg bg-[#050505] border border-white/10 text-[10px] text-[#737373]">
-                    Phone Number *
-                  </div>
+                <div className="px-2.5 py-2 rounded-lg bg-[#050505] border border-white/10 text-[10px] text-[#737373]">
+                  Product Name *
                 </div>
                 <div className="grid grid-cols-2 gap-2">
+                  {config.showCategoryField && (
+                    <div className="px-2.5 py-2 rounded-lg bg-[#050505] border border-white/10 text-[10px] text-[#737373]">
+                      Category (Optional)
+                    </div>
+                  )}
                   <div
                     className={`px-2.5 py-2 rounded-lg bg-[#050505] border border-white/10 text-[10px] text-[#737373] ${
                       config.showCategoryField ? '' : 'col-span-2'
                     }`}
                   >
-                    Product Name *
+                    Product Number (Optional)
                   </div>
-                  {config.showCategoryField && (
-                    <div className="px-2.5 py-2 rounded-lg bg-[#050505] border border-white/10 text-[10px] text-[#737373]">
-                      Category / SKU
-                    </div>
-                  )}
+                </div>
+                <div className="px-2.5 py-2 rounded-lg bg-[#050505] border border-white/10 text-[10px] text-[#737373]">
+                  Details &amp; Notes (Optional)
                 </div>
                 <div className="p-4 rounded-xl border border-dashed border-white/20 text-center text-[10px] text-[#888]">
-                  JPG · PNG · HEIC · PDF · Videos
+                  Photos or Videos * (JPG · PNG · HEIC · PDF · Videos)
                 </div>
                 <div className="flex justify-end">
                   <span
@@ -1253,7 +1281,7 @@ export default function AdminProductUploads({
               <form onSubmit={handleSaveProduct} className="lg:col-span-5 space-y-3.5">
                 <h3 className="text-sm font-bold text-white">Edit Details (Admin Only)</h3>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-[#D4D4D4]">Product Name</label>
+                  <label className="text-xs font-semibold text-[#D4D4D4]">Product Name *</label>
                   <input
                     type="text"
                     required
@@ -1264,29 +1292,7 @@ export default function AdminProductUploads({
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[#D4D4D4]">Client Name</label>
-                    <input
-                      type="text"
-                      required
-                      value={editClient}
-                      onChange={(e) => setEditClient(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#050505] border border-white/15 text-sm text-white"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[#D4D4D4]">Phone Number</label>
-                    <input
-                      type="tel"
-                      required
-                      value={editPhone}
-                      onChange={(e) => setEditPhone(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#050505] border border-white/15 text-sm text-white"
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[#D4D4D4]">Category / SKU</label>
+                    <label className="text-xs font-semibold text-[#D4D4D4]">Category</label>
                     <input
                       type="text"
                       value={editCategory}
@@ -1295,18 +1301,54 @@ export default function AdminProductUploads({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[#D4D4D4]">Status</label>
-                    <select
-                      value={editStatus}
-                      onChange={(e) => setEditStatus(e.target.value as ProductSubmissionStatus)}
+                    <label className="text-xs font-semibold text-[#D4D4D4]">Product Number</label>
+                    <input
+                      type="text"
+                      value={editProductNumber}
+                      onChange={(e) => setEditProductNumber(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#050505] border border-white/15 text-sm text-white"
-                    >
-                      <option value="New">New</option>
-                      <option value="In Review">In Review</option>
-                      <option value="Approved">Approved</option>
-                      <option value="Completed">Completed</option>
-                    </select>
+                    />
                   </div>
+                </div>
+                <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-[#FF4D00]">
+                    Client Details (Admin Only)
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-[#A3A3A3]">Client Name</label>
+                      <input
+                        type="text"
+                        value={editClient}
+                        onChange={(e) => setEditClient(e.target.value)}
+                        placeholder="Optional"
+                        className="w-full px-3 py-2 rounded-xl bg-[#050505] border border-white/15 text-xs text-white"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-[#A3A3A3]">Phone Number</label>
+                      <input
+                        type="tel"
+                        value={editPhone}
+                        onChange={(e) => setEditPhone(e.target.value)}
+                        placeholder="Optional"
+                        className="w-full px-3 py-2 rounded-xl bg-[#050505] border border-white/15 text-xs text-white"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-[#D4D4D4]">Status</label>
+                  <select
+                    value={editStatus}
+                    onChange={(e) => setEditStatus(e.target.value as ProductSubmissionStatus)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#050505] border border-white/15 text-sm text-white"
+                  >
+                    <option value="New">New</option>
+                    <option value="In Review">In Review</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Completed">Completed</option>
+                  </select>
                 </div>
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-[#D4D4D4]">Details &amp; Notes</label>
