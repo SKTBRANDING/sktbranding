@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowUp, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Project } from '@/types';
 import { getMediaFallbackUrl, resolveMediaUrl } from '@/lib/apiBase';
 
@@ -126,7 +126,6 @@ function collectMedia(projects: Project[], key: WorkKey): MediaItem[] {
       continue;
     }
 
-    // Images only for non-video categories — preserve natural uploaded dimensions!
     if (p.coverImage && !isVideoUrl(p.coverImage)) {
       pushUnique({
         id: `${p.id}-cover`,
@@ -149,6 +148,124 @@ function collectMedia(projects: Project[], key: WorkKey): MediaItem[] {
   }
 
   return out;
+}
+
+/**
+ * Tactile Rounded Swipe-Up Button:
+ * - Drag/swipe UP past 36px lifts the pill button and opens its category page.
+ * - Tapping/clicking also opens its category page smoothly.
+ * - Horizontal touch scrolling remains effortless (`touch-action: pan-x`).
+ */
+function SwipeCategoryButton({
+  label,
+  selected,
+  compact,
+  buttonRef,
+  onOpen,
+}: {
+  label: string;
+  selected: boolean;
+  compact: boolean;
+  buttonRef?: React.Ref<HTMLButtonElement>;
+  onOpen: () => void;
+}) {
+  const startRef = useRef<{ x: number; y: number } | null>(null);
+  const movedRef = useRef(false);
+  const [dragY, setDragY] = useState(0);
+  const [dragging, setDragging] = useState(false);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (compact) return;
+    startRef.current = { x: e.clientX, y: e.clientY };
+    movedRef.current = false;
+    setDragging(true);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {}
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (compact || !startRef.current) return;
+    const dx = e.clientX - startRef.current.x;
+    const dy = e.clientY - startRef.current.y;
+
+    // Only track upward drag when motion is mostly vertical
+    if (Math.abs(dy) > Math.abs(dx) && dy < 0) {
+      movedRef.current = true;
+      setDragY(Math.max(-96, dy));
+    } else if (Math.abs(dx) > 10) {
+      // Horizontal swipe to browse buttons — cancel vertical drag
+      startRef.current = null;
+      setDragY(0);
+      setDragging(false);
+    }
+  };
+
+  const finishDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (compact) return;
+    const finalY = dragY;
+    const didDrag = movedRef.current;
+    startRef.current = null;
+    setDragging(false);
+    setDragY(0);
+
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {}
+
+    // Swipe UP threshold opens the category page immediately
+    if (didDrag && finalY <= -36) {
+      onOpen();
+    }
+  };
+
+  const readyToOpen = dragY <= -36;
+
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      role="tab"
+      aria-selected={selected}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={finishDrag}
+      onPointerCancel={finishDrag}
+      onClick={() => {
+        if (!movedRef.current) onOpen();
+        movedRef.current = false;
+      }}
+      style={{
+        transform: compact
+          ? undefined
+          : `translate3d(0, ${dragY}px, 0) scale(${readyToOpen ? 1.06 : 1})`,
+        transition: dragging
+          ? 'none'
+          : 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease',
+        touchAction: compact ? 'manipulation' : 'pan-x',
+      }}
+      className={`snap-start flex-shrink-0 inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-wide cursor-pointer whitespace-nowrap border select-none ${
+        compact
+          ? 'px-5 py-2.5 text-xs sm:text-sm'
+          : 'px-7 py-4 text-sm sm:text-base'
+      } ${
+        selected || readyToOpen
+          ? 'bg-gradient-to-r from-[#EF4444] via-[#DC2626] to-[#991B1B] text-white border-red-200/60 shadow-[0_0_28px_rgba(239,68,68,0.58)]'
+          : 'bg-[#3d050a]/80 text-white/95 border-red-300/25 hover:bg-gradient-to-r hover:from-[#dc2626] hover:to-[#7f1d1d] hover:border-red-200/55 shadow-[0_8px_24px_rgba(18,0,2,0.35)]'
+      }`}
+    >
+      <span>{label}</span>
+      {!compact && (
+        <ArrowUp
+          className={`w-4 h-4 transition-transform duration-200 ${
+            readyToOpen ? '-translate-y-1 text-white' : 'text-red-200/75'
+          }`}
+        />
+      )}
+    </button>
+  );
 }
 
 function SmartWorkImage({
@@ -279,13 +396,11 @@ export default function Portfolio({ projects }: PortfolioProps) {
   const handleSelect = (key: WorkKey) => {
     setActiveKey(key);
     setLightboxIndex(null);
-    // Smoothly bring the swipe buttons bar to the top when opening a work page
     requestAnimationFrame(() => {
       sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   };
 
-  // Auto-scroll selected pill into view inside the horizontal swipe bar
   useEffect(() => {
     activeBtnRef.current?.scrollIntoView({
       behavior: 'smooth',
@@ -294,7 +409,6 @@ export default function Portfolio({ projects }: PortfolioProps) {
     });
   }, [activeKey]);
 
-  // Keyboard navigation in lightbox
   useEffect(() => {
     if (lightboxIndex === null) return;
     document.body.style.overflow = 'hidden';
@@ -324,20 +438,32 @@ export default function Portfolio({ projects }: PortfolioProps) {
       id="works"
       ref={sectionRef}
       className={`relative bg-transparent border-b border-red-300/15 transition-all duration-300 scroll-mt-16 ${
-        activeKey ? 'py-10 sm:py-14 min-h-[70vh]' : 'py-24 sm:py-32'
+        activeKey ? 'py-10 sm:py-14 min-h-[75vh]' : 'py-24 sm:py-32'
       }`}
     >
-      {/* Rounded Swipeable Buttons — centered minimally at first, smoothly pinned to TOP when a button is tapped */}
+      {/* Subtle helper cue before any button is swiped up */}
+      {!activeKey && (
+        <div className="text-center mb-6 px-5">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.26em] text-red-200/75">
+            <ArrowUp className="w-3.5 h-3.5 animate-bounce" />
+            Swipe up or tap to open
+          </span>
+        </div>
+      )}
+
+      {/* Rounded Swipeable Buttons — swipe up to move to top & open that page */}
       <div
         className={
           activeKey
-            ? 'sticky top-16 z-30 bg-[#46050a]/88 backdrop-blur-md border-y border-red-300/15 py-3 mb-8'
+            ? 'sticky top-16 z-30 bg-[#46050a]/90 backdrop-blur-md border-y border-red-300/20 py-3 mb-8'
             : 'max-w-5xl mx-auto px-5 sm:px-8'
         }
       >
         <div
-          className={`flex items-center gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory ${
-            activeKey ? 'max-w-7xl mx-auto px-4 sm:px-8 justify-start' : 'justify-start sm:justify-center flex-nowrap sm:flex-wrap pb-2'
+          className={`flex items-center gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory ${
+            activeKey
+              ? 'max-w-7xl mx-auto px-4 sm:px-8 justify-start'
+              : 'justify-start sm:justify-center flex-nowrap sm:flex-wrap py-3'
           }`}
           role="tablist"
           aria-label="Work Categories"
@@ -349,39 +475,27 @@ export default function Portfolio({ projects }: PortfolioProps) {
                 setActiveKey(null);
                 setLightboxIndex(null);
               }}
-              aria-label="Close category"
-              className="snap-start flex-shrink-0 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border border-red-200/20 cursor-pointer transition-colors"
+              aria-label="Back to category buttons"
+              className="snap-start flex-shrink-0 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border border-red-200/25 cursor-pointer transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
           )}
 
-          {visibleButtons.map((btn) => {
-            const isSelected = activeKey === btn.key;
-            return (
-              <button
-                key={btn.key}
-                ref={isSelected ? activeBtnRef : null}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => handleSelect(btn.key)}
-                className={`snap-start flex-shrink-0 rounded-full font-semibold tracking-wide transition-all duration-300 cursor-pointer whitespace-nowrap border ${
-                  activeKey ? 'px-5 py-2.5 text-xs sm:text-sm' : 'px-7 py-4 text-sm sm:text-base'
-                } ${
-                  isSelected
-                    ? 'bg-gradient-to-r from-[#EF4444] via-[#DC2626] to-[#991B1B] text-white border-red-300/50 shadow-[0_0_26px_rgba(239,68,68,0.5)]'
-                    : 'bg-[#3d050a]/75 text-white/90 border-red-300/20 hover:bg-gradient-to-r hover:from-[#b91c1c] hover:to-[#7f1d1d] hover:border-red-300/45'
-                }`}
-              >
-                {btn.label}
-              </button>
-            );
-          })}
+          {visibleButtons.map((btn) => (
+            <SwipeCategoryButton
+              key={btn.key}
+              label={btn.label}
+              selected={activeKey === btn.key}
+              compact={Boolean(activeKey)}
+              buttonRef={activeKey === btn.key ? activeBtnRef : undefined}
+              onOpen={() => handleSelect(btn.key)}
+            />
+          ))}
         </div>
       </div>
 
-      {/* Category Design Gallery — ONLY images/videos at their EXACT natural uploaded size */}
+      {/* Category Page — ONLY designs images/videos at their EXACT natural uploaded size */}
       {activeKey && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
           {activeMedia.length === 0 ? (
