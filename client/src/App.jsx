@@ -3,6 +3,7 @@ import { Routes, Route, useSearchParams } from 'react-router-dom';
 import PublicWebsite from './components/public/PublicWebsite';
 import AdminRoot from './components/admin/AdminRoot';
 import DesignerRoot from './components/designer/DesignerRoot';
+import ProductUploadPage from './components/product-upload/ProductUploadPage';
 import { initialData as fallbackData } from './lib/initialData';
 import { api } from './api';
 import { apiFetch } from './lib/apiBase';
@@ -233,6 +234,8 @@ export default function App() {
         <Route path="/" element={<PublicWebsitePage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/designer" element={<DesignerPage />} />
+        <Route path="/product-upload" element={<ProductUploadPage />} />
+        <Route path="/upload" element={<ProductUploadPage />} />
         <Route
           path="*"
           element={

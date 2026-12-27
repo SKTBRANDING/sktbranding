@@ -21,6 +21,7 @@ const uploadRoutes = require('./routes/upload.routes');
 const invoiceRoutes = require('./routes/invoice.routes');
 const clientRoutes = require('./routes/client.routes');
 const reportRoutes = require('./routes/report.routes');
+const productPortalRoutes = require('./routes/productPortal.routes');
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -129,6 +130,7 @@ app.use('/api/invoices', invoiceRoutes);
 app.use('/api/billing', invoiceRoutes);
 app.use('/api/clients', clientRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/product-portal', productPortalRoutes);
 
 // Static client production build serving
 const clientDistPath = path.join(__dirname, '..', 'client', 'dist');

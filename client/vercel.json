@@ -8,7 +8,7 @@
   ],
   "headers": [
     {
-      "source": "/(admin|designer)?",
+      "source": "/(admin|designer|product-upload|upload)?",
       "headers": [
         {
           "key": "Cache-Control",

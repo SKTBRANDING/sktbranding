@@ -24,6 +24,7 @@ import {
   Sliders,
   Building,
   FileBarChart,
+  UploadCloud,
 } from 'lucide-react';
 import { DatabaseSchema, Inquiry, Client } from '@/types';
 import { clearAdminToken, adminFetch } from '@/lib/adminApi';
@@ -42,6 +43,7 @@ import AdminLogos from './AdminLogos';
 import AdminClients from './AdminClients';
 import AdminClientModal from './AdminClientModal';
 import { AdminReports } from './AdminReports';
+import AdminProductUploads from './AdminProductUploads';
 
 interface AdminDashboardProps {
   initialData: DatabaseSchema;
@@ -209,6 +211,11 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
       icon: FileBarChart,
       count: (data.reports || []).length,
       badge: 'PDF',
+    },
+    {
+      id: 'product-uploads',
+      label: 'Client Products',
+      icon: UploadCloud,
     },
     {
       id: 'clients',
@@ -520,6 +527,10 @@ export default function AdminDashboard({ initialData, onLogout }: AdminDashboard
               onRefresh={refreshData}
               showToast={showToast}
             />
+          )}
+
+          {activeTab === 'product-uploads' && (
+            <AdminProductUploads showToast={showToast} />
           )}
 
           {activeTab === 'projects' && (

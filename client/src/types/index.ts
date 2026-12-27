@@ -384,3 +384,63 @@ export interface Invoice {
   createdAt: string;
   updatedAt: string;
 }
+
+export type ProductSubmissionStatus = 'New' | 'In Review' | 'Approved' | 'Completed';
+
+export interface ProductUploadFile {
+  id: string;
+  name: string;
+  url: string;
+  kind: 'image' | 'heic' | 'pdf' | 'video' | 'other';
+  mime?: string;
+  ext?: string;
+  size: number;
+  storage?: string;
+  publicId?: string;
+  uploadedAt?: string;
+}
+
+export interface ProductSubmission {
+  id: string;
+  productName: string;
+  clientName: string;
+  clientPhone: string;
+  category?: string;
+  details?: string;
+  status: ProductSubmissionStatus;
+  files: ProductUploadFile[];
+  submittedByUserId?: string;
+  submittedByUsername?: string;
+  createdAt: string;
+  updatedAt: string;
+  counts?: {
+    total: number;
+    images: number;
+    heic: number;
+    pdfs: number;
+    videos: number;
+  };
+}
+
+export interface ProductPortalUser {
+  id: string;
+  username: string;
+  displayName?: string;
+  active: boolean;
+  notes?: string;
+  lastLoginAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ProductPortalConfig {
+  brandName: string;
+  brandMonogram: string;
+  pageTitle: string;
+  pageSubtitle: string;
+  welcomeNote: string;
+  footerText: string;
+  accentColor: string;
+  showCategoryField: boolean;
+  allowMultipleFiles: boolean;
+}

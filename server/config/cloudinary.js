@@ -25,9 +25,9 @@ function uploadToCloudinary(buffer, filename, folder = 'sktbranding') {
   const ext = filename.split('.').pop().toLowerCase();
   let resourceType = 'auto';
 
-  if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'].includes(ext)) {
+  if (['jpg', 'jpeg', 'jfif', 'png', 'webp', 'gif', 'svg', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif'].includes(ext)) {
     resourceType = 'image';
-  } else if (['mp3', 'wav', 'm4a', 'ogg', 'webm', 'aac', 'mp4', 'mov'].includes(ext)) {
+  } else if (['mp3', 'wav', 'm4a', 'ogg', 'webm', 'aac', 'mp4', 'm4v', 'mov', 'mkv', 'avi', '3gp', 'wmv'].includes(ext)) {
     resourceType = 'video';
   } else if (['obj', 'fbx', 'glb', 'gltf', 'blend', 'pdf', 'zip', 'rar', 'psd', 'ai'].includes(ext)) {
     resourceType = 'raw';

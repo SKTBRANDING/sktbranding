@@ -19,10 +19,10 @@ function getFileCategory(filename = '', mimetype = '') {
   const ext = path.extname(filename).toLowerCase().replace('.', '');
   if (['obj', 'fbx', 'glb', 'gltf', 'blend', 'c4d', '3ds', 'stl', 'dae', 'step', 'stp'].includes(ext)) return 'model';
   if (['mp3', 'wav', 'm4a', 'ogg', 'aac', 'webm'].includes(ext) || mimetype.includes('audio')) return 'audio';
-  if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'].includes(ext) || mimetype.includes('image')) return 'image';
+  if (['jpg', 'jpeg', 'jfif', 'png', 'webp', 'gif', 'svg', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'heif'].includes(ext) || mimetype.includes('image')) return 'image';
   if (ext === 'pdf' || mimetype.includes('pdf')) return 'pdf';
   if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return 'archive';
-  if (['mp4', 'mov', 'avi', 'mkv'].includes(ext) || mimetype.includes('video')) return 'video';
+  if (['mp4', 'm4v', 'mov', 'avi', 'mkv', 'webm', '3gp', 'wmv'].includes(ext) || mimetype.includes('video')) return 'video';
   if (['psd', 'ai', 'eps', 'indd', 'fig', 'sketch'].includes(ext)) return 'design';
   return 'doc';
 }
