@@ -15,7 +15,7 @@ export default function Navbar({ settings }: NavbarProps) {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > window.innerHeight * 2.2);
+      setIsScrolled(window.scrollY > window.innerHeight * 1.6);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);

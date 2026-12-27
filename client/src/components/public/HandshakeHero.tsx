@@ -9,10 +9,15 @@ import { WebsiteContent } from '@/types';
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Swap `count` (and `pad`) here if dropping in a higher-FPS ffmpeg WebP extract
- * from a video into `client/public/hero-sequence/`.
- * Example: ffmpeg -i handshake.mp4 -vf "fps=24,scale=1600:-2" -c:v libwebp -q:v 80 frame-%03d.webp
+ * Drop a real live-action handshake video at:
+ *   client/public/hero-sequence/handshake.mp4
+ * When present (and served as video/*), the hero automatically switches to
+ * real frame-accurate HTML5 <video> scroll scrubbing (zero code changes).
+ * Tip: encode with frequent keyframes for instant backward/forward scrubbing:
+ *   ffmpeg -i input.mp4 -c:v libx264 -g 1 -keyint_min 1 -pix_fmt yuv420p -movflags +faststart -an handshake.mp4
  */
+const VIDEO_URL = '/hero-sequence/handshake.mp4';
+
 const SEQUENCE_CONFIG = {
   folder: '/hero-sequence',
   prefix: 'frame-',
@@ -28,26 +33,10 @@ function frameUrl(index: number) {
   )}${SEQUENCE_CONFIG.ext}`;
 }
 
-const STAGE_LABELS = [
-  { at: 0, text: 'Stand Ready' },
-  { at: 0.25, text: 'Stepping In' },
-  { at: 0.5, text: 'Extending Trust' },
-  { at: 0.75, text: 'Reaching Out' },
-  { at: 1, text: 'Let’s Build Something Iconic' },
-];
-
-function getStageLabel(progress: number) {
-  let label = STAGE_LABELS[0].text;
-  for (const s of STAGE_LABELS) {
-    if (progress >= s.at - 0.08) label = s.text;
-  }
-  return label;
-}
-
 /**
- * Draws an image onto a full-bleed DPR-scaled canvas without ever scaling/zooming the character
- * for animation. Dynamically adapts focus horizontally on portrait mobile so BOTH the face
- * (top-center) and the reaching right hand (lower-left) stay completely visible.
+ * Draws an image edge-to-edge on a DPR-scaled canvas without whole-image zooming.
+ * On portrait mobile, adjusts focus horizontally between the face (~50%) and reaching hand (~28%)
+ * so both stay clearly visible, with soft feathered top/bottom blending into the studio backdrop.
  */
 function drawSequenceFrame(
   ctx: CanvasRenderingContext2D,
@@ -67,21 +56,16 @@ function drawSequenceFrame(
   let drawY: number;
 
   if (viewAspect >= imgAspect) {
-    // Wide desktop: edge-to-edge cover while locking top-center so face & crown stay preserved
     drawW = cssWidth;
     drawH = cssWidth / imgAspect;
     drawX = 0;
     drawY = Math.min(0, (cssHeight - drawH) * 0.14);
   } else if (viewAspect < 0.85) {
-    // Portrait mobile: keep width generous enough to show BOTH face and extended right hand
-    // smoothly blended into the deep crimson/black studio backdrop (never cropped awkwardly)
     drawW = cssWidth * 1.38;
     drawH = drawW / imgAspect;
-    // Focus slightly left-of-center (between face at ~50% and reaching hand at ~28%)
     drawX = cssWidth * 0.5 - drawW * 0.46;
     drawY = cssHeight * 0.5 - drawH * 0.5;
   } else {
-    // Tablet / square: full cover centered slightly left to protect face & hand
     drawH = cssHeight;
     drawW = cssHeight * imgAspect;
     drawX = (cssWidth - drawW) * 0.45;
@@ -101,13 +85,19 @@ interface HandshakeHeroProps {
 export default function HandshakeHero({ content }: HandshakeHeroProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const imagesRef = useRef<(HTMLImageElement | null)[]>(
     new Array(SEQUENCE_CONFIG.count).fill(null)
   );
-  const progressRef = useRef<number>(0);
 
+  // Target progress from ScrollTrigger (0..1) and smoothed inertia progress
+  const targetProgressRef = useRef<number>(0);
+  const smoothProgressRef = useRef<number>(0);
+  const rafRef = useRef<number | null>(null);
+  const useVideoRef = useRef<boolean>(false);
+
+  const [hasRealVideo, setHasRealVideo] = useState(false);
   const [firstFrameReady, setFirstFrameReady] = useState(false);
-  const [loadedCount, setLoadedCount] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -130,8 +120,28 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
     return () => mq.removeEventListener?.('change', update);
   }, []);
 
-  // Render helper (draws interpolated pair of closest loaded WebP sequence frames — zero zoom/scale!)
-  const renderFrame = (rawProgress: number) => {
+  // Auto-detect real live-action handshake.mp4 (verifies Content-Type is actually video/*)
+  useEffect(() => {
+    let active = true;
+    fetch(VIDEO_URL, { method: 'HEAD' })
+      .then((res) => {
+        if (!active) return;
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (res.ok && ct.includes('video')) {
+          useVideoRef.current = true;
+          setHasRealVideo(true);
+        }
+      })
+      .catch(() => {
+        // Silently stay on optimized WebP sequence fallback
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Draw current WebP sequence frame (sharp transitions with brief cinematic blend — zero zoom)
+  const renderCanvas = (rawProgress: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -149,12 +159,14 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
     const idxA = Math.floor(exactFrame);
     const idxB = Math.min(maxIdx, idxA + 1);
     const localT = exactFrame - idxA;
-    // Smooth cosine easing ONLY for cross-blend opacity between adjacent keyframes
-    const blend = 0.5 - 0.5 * Math.cos(localT * Math.PI);
 
-    // Clear with matching edge-to-edge deep red/black radial backdrop
+    // Tighter transition window keeps frames crisp like real motion instead of hazy dissolves
+    const blend = Math.max(0, Math.min(1, (localT - 0.15) / 0.7));
+    const eased = blend * blend * (3 - 2 * blend);
+
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
     const grad = ctx.createRadialGradient(
       cssWidth * 0.5,
       cssHeight * 0.42,
@@ -185,15 +197,11 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
     const imgA = findLoadedFallback(idxA);
     const imgB = findLoadedFallback(idxB);
 
-    if (imgA) {
-      drawSequenceFrame(ctx, imgA, cssWidth, cssHeight, 1);
-    }
-    if (imgB && imgB !== imgA && blend > 0.005) {
-      drawSequenceFrame(ctx, imgB, cssWidth, cssHeight, blend);
+    if (imgA) drawSequenceFrame(ctx, imgA, cssWidth, cssHeight, 1);
+    if (imgB && imgB !== imgA && eased > 0.005) {
+      drawSequenceFrame(ctx, imgB, cssWidth, cssHeight, eased);
     }
 
-    // Soft top/bottom feathered blend into pure black/deep-red on portrait mobile
-    // so there is zero visible frame seam while preserving face & hand 100%
     if (cssWidth / cssHeight < 0.85) {
       const topFade = ctx.createLinearGradient(0, 0, 0, cssHeight * 0.24);
       topFade.addColorStop(0, 'rgba(6,0,0,0.92)');
@@ -211,7 +219,7 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
     ctx.restore();
   };
 
-  // Resize canvas to crisp DPR dimensions
+  // Sync canvas dimensions to DPR
   const syncCanvasSize = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -222,10 +230,10 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
     canvas.height = Math.round(h * dpr);
     canvas.style.width = `${w}px`;
     canvas.style.height = `${h}px`;
-    renderFrame(reducedMotion ? 1 : progressRef.current);
+    renderCanvas(reducedMotion ? 1 : smoothProgressRef.current);
   };
 
-  // Progressive WebP Sequence Preloader
+  // Progressive WebP sequence loader (instant fallback when no handshake.mp4 is present)
   useEffect(() => {
     let cancelled = false;
     syncCanvasSize();
@@ -238,34 +246,23 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
         img.onload = () => {
           if (cancelled) return resolve();
           imagesRef.current[idx] = img;
-          setLoadedCount((prev) => prev + 1);
-          if (idx === 0) {
+          if (idx === 0 || (reducedMotion && idx === SEQUENCE_CONFIG.count - 1)) {
             setFirstFrameReady(true);
-            renderFrame(reducedMotion ? 1 : progressRef.current);
-          } else if (reducedMotion && idx === SEQUENCE_CONFIG.count - 1) {
-            renderFrame(1);
+            renderCanvas(reducedMotion ? 1 : smoothProgressRef.current);
           } else {
-            // Repaint if current scroll sits near this frame
-            const cur = progressRef.current * (SEQUENCE_CONFIG.count - 1);
-            if (Math.abs(cur - idx) <= 1.2) {
-              renderFrame(progressRef.current);
-            }
+            renderCanvas(smoothProgressRef.current);
           }
           resolve();
         };
         img.onerror = () => resolve();
       });
 
-    // Load frame 0 (or final frame for reduced-motion) FIRST for instant paint
     const priorityIdx = reducedMotion ? SEQUENCE_CONFIG.count - 1 : 0;
     loadImage(priorityIdx).then(() => {
       if (cancelled || reducedMotion) return;
-      // Then progressively load all remaining WebP frames in parallel
-      const rest: Promise<void>[] = [];
       for (let i = 0; i < SEQUENCE_CONFIG.count; i++) {
-        if (i !== priorityIdx) rest.push(loadImage(i));
+        if (i !== priorityIdx) loadImage(i);
       }
-      Promise.all(rest).catch(() => {});
     });
 
     const onResize = () => syncCanvasSize();
@@ -276,12 +273,55 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
     };
   }, [reducedMotion]);
 
-  // GSAP ScrollTrigger — pinned 250vh scroll-scrubbed experience (NO autoplay, NO loop)
+  // Smooth inertia render loop (feels like weighty live-action video scrubbing)
+  useEffect(() => {
+    if (reducedMotion) return;
+    let running = true;
+
+    const tick = () => {
+      if (!running) return;
+      const target = targetProgressRef.current;
+      const current = smoothProgressRef.current;
+      const diff = target - current;
+
+      if (Math.abs(diff) > 0.0005) {
+        const next = current + diff * 0.16;
+        smoothProgressRef.current = next;
+        setScrollProgress(next);
+
+        if (useVideoRef.current && videoRef.current && videoRef.current.duration) {
+          const desiredTime = next * videoRef.current.duration;
+          if (Math.abs(videoRef.current.currentTime - desiredTime) > 0.01) {
+            try {
+              videoRef.current.currentTime = desiredTime;
+            } catch {}
+          }
+        } else {
+          renderCanvas(next);
+        }
+      }
+
+      rafRef.current = requestAnimationFrame(tick);
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => {
+      running = false;
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, [reducedMotion]);
+
+  // GSAP ScrollTrigger — tuned to ~3 comfortable scroll gestures (+=180%)
   useEffect(() => {
     if (reducedMotion) {
-      progressRef.current = 1;
+      targetProgressRef.current = 1;
+      smoothProgressRef.current = 1;
       setScrollProgress(1);
-      renderFrame(1);
+      if (useVideoRef.current && videoRef.current && videoRef.current.duration) {
+        videoRef.current.currentTime = videoRef.current.duration;
+      } else {
+        renderCanvas(1);
+      }
       return;
     }
 
@@ -292,15 +332,13 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
       ScrollTrigger.create({
         trigger: section,
         start: 'top top',
-        end: '+=250%',
+        end: '+=180%',
         pin: true,
         pinSpacing: true,
         scrub: true,
         anticipatePin: 1,
         onUpdate: (self) => {
-          progressRef.current = self.progress;
-          setScrollProgress(self.progress);
-          renderFrame(self.progress);
+          targetProgressRef.current = self.progress;
         },
       });
     }, section);
@@ -310,11 +348,11 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
     };
   }, [reducedMotion]);
 
-  // Smooth headline reveal after completing the handshake (starts at 78%, full at 94%)
+  // Headline reveals cleanly once the handshake completes (78%–95%)
   const revealT = reducedMotion
     ? 1
-    : Math.max(0, Math.min(1, (scrollProgress - 0.76) / 0.18));
-  const cueOpacity = reducedMotion ? 0 : Math.max(0, 1 - scrollProgress / 0.1);
+    : Math.max(0, Math.min(1, (scrollProgress - 0.78) / 0.17));
+  const cueOpacity = reducedMotion ? 0 : Math.max(0, 1 - scrollProgress / 0.09);
   const headlineLines = headline.split('\n');
 
   return (
@@ -328,15 +366,33 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
           'radial-gradient(circle at 50% 42%, #5a0707 0%, #1d0202 56%, #040000 100%)',
       }}
     >
-      {/* Full-bleed HTML5 Canvas rendering the optimized WebP sequence */}
+      {/* Real live-action HTML5 video (activates automatically when /hero-sequence/handshake.mp4 is present) */}
+      {hasRealVideo && (
+        <video
+          ref={videoRef}
+          src={VIDEO_URL}
+          muted
+          playsInline
+          preload="auto"
+          poster={frameUrl(0)}
+          onLoadedMetadata={(e) => {
+            const v = e.currentTarget;
+            v.pause();
+            v.currentTime = reducedMotion ? v.duration : smoothProgressRef.current * v.duration;
+          }}
+          className="absolute inset-0 w-full h-full object-cover object-[48%_25%] sm:object-center block"
+        />
+      )}
+
+      {/* Optimized WebP Image Sequence Canvas (active until handshake.mp4 is supplied) */}
       <canvas
         ref={canvasRef}
         className={`absolute inset-0 w-full h-full block transition-opacity duration-500 ${
-          firstFrameReady || reducedMotion ? 'opacity-100' : 'opacity-0'
+          hasRealVideo ? 'opacity-0 pointer-events-none' : firstFrameReady || reducedMotion ? 'opacity-100' : 'opacity-0'
         }`}
       />
 
-      {/* Edge-to-edge subtle crimson/black vignette so nothing feels boxed */}
+      {/* Edge-to-edge vignette */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -346,10 +402,10 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
         }}
       />
 
-      {/* Seamless bottom scrim that activates ONLY as the headline reveals after the handshake */}
+      {/* Soft bottom scrim active only during headline reveal */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[56vh] transition-opacity duration-200"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[56vh]"
         style={{
           opacity: revealT,
           background:
@@ -357,40 +413,25 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
         }}
       />
 
-      {/* Minimal Scroll Cue (fades out immediately on scroll) */}
+      {/* Minimal scroll cue (disappears immediately when scrolling begins) */}
       {!reducedMotion && cueOpacity > 0.01 && (
         <div
           className="pointer-events-none absolute bottom-10 inset-x-0 flex flex-col items-center gap-2 z-20"
           style={{ opacity: cueOpacity }}
         >
           <span className="text-[11px] font-mono uppercase tracking-[0.28em] text-white/75">
-            Scroll to Connect
+            Scroll
           </span>
           <ArrowDown className="w-4 h-4 text-[#FF4D00] animate-bounce" />
         </div>
       )}
 
-      {/* Subtle stage indicator (no box, border, or card — pure floating editorial type) */}
-      {!reducedMotion && scrollProgress > 0.06 && revealT < 0.7 && (
-        <div
-          className="pointer-events-none absolute bottom-10 right-6 sm:right-10 z-20 text-right"
-          style={{ opacity: Math.min(1, (1 - revealT / 0.7) * 0.9) }}
-        >
-          <div className="text-[10px] font-mono uppercase tracking-[0.24em] text-[#FF4D00]">
-            {String(Math.round(scrollProgress * 100)).padStart(2, '0')}%
-          </div>
-          <div className="text-xs sm:text-sm font-medium tracking-wide text-white/80">
-            {getStageLabel(scrollProgress)}
-          </div>
-        </div>
-      )}
-
-      {/* Agency Headline & CTAs — revealed cleanly at the bottom edge once handshake completes */}
+      {/* Agency Headline & CTAs — smoothly revealed after handshake completes */}
       <div
         className="absolute inset-x-0 bottom-10 sm:bottom-14 z-20 px-6 sm:px-12 max-w-6xl mx-auto"
         style={{
           opacity: revealT,
-          transform: `translate3d(0, ${(1 - revealT) * 28}px, 0)`,
+          transform: `translate3d(0, ${(1 - revealT) * 26}px, 0)`,
           pointerEvents: revealT > 0.4 ? 'auto' : 'none',
         }}
       >
@@ -436,28 +477,16 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
         </div>
       </div>
 
-      {/* Ultra-slim edge-to-edge progress line at the very bottom */}
+      {/* Ultra-slim edge progress line */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-white/10 z-30"
       >
         <div
           className="h-full bg-[#FF4D00]"
-          style={{
-            width: `${Math.round((reducedMotion ? 1 : scrollProgress) * 100)}%`,
-          }}
+          style={{ width: `${Math.round((reducedMotion ? 1 : scrollProgress) * 100)}%` }}
         />
       </div>
-
-      {/* Progressive load hint only while initial frame decodes */}
-      {!firstFrameReady && !reducedMotion && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-24 right-6 text-[10px] font-mono uppercase tracking-widest text-white/40 z-20"
-        >
-          Loading {loadedCount}/{SEQUENCE_CONFIG.count}
-        </div>
-      )}
     </section>
   );
 }
