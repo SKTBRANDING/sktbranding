@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { resolveMediaUrl } from '@/lib/apiBase';
 
 export interface BrandLogo {
   id: string;
@@ -89,13 +90,18 @@ export default function LogoMarquee({
 }
 
 function LogoCard({ item }: { item: BrandLogo }) {
+  const resolvedImage = resolveMediaUrl(item.image);
   const [imageError, setImageError] = useState(false);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [resolvedImage]);
 
   return (
     <div className="flex-shrink-0 mx-4 sm:mx-6 px-6 sm:px-8 py-3.5 rounded-2xl bg-[#0D0D0D]/60 border border-white/[0.05] hover:border-[#FF4D00]/40 hover:bg-[#141414] transition-all duration-300 flex items-center justify-center min-w-[180px] sm:min-w-[210px] h-16 group shadow-sm hover:shadow-[0_0_20px_rgba(255,77,0,0.18)]">
-      {!imageError ? (
+      {!imageError && resolvedImage ? (
         <img
-          src={item.image}
+          src={resolvedImage}
           alt={`${item.name} Logo`}
           loading="lazy"
           onError={() => setImageError(true)}

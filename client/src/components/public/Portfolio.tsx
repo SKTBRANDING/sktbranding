@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowUpRight, Sparkles, Play, Smartphone } from 'lucide-react';
 import { Project, ProjectCategory } from '@/types';
+import { resolveMediaUrl } from '@/lib/apiBase';
 import ProjectModal from './ProjectModal';
 
 interface PortfolioProps {
@@ -19,8 +20,14 @@ const CATEGORIES: ProjectCategory[] = [
 ];
 
 function ProjectCardImage({ src, alt }: { src: string; alt: string }) {
+  const resolvedSrc = resolveMediaUrl(src);
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setIsLoaded(false);
+    setHasError(false);
+  }, [resolvedSrc]);
 
   return (
     <div className="relative w-full h-full bg-[#0a0a0a]">
@@ -29,14 +36,14 @@ function ProjectCardImage({ src, alt }: { src: string; alt: string }) {
         <div className="absolute inset-0 bg-gradient-to-r from-white/[0.02] via-white/[0.08] to-white/[0.02] animate-pulse" />
       )}
 
-      {hasError ? (
+      {hasError || !resolvedSrc ? (
         <div className="w-full h-full flex flex-col items-center justify-center bg-[#101010] p-4 text-center">
           <Sparkles className="w-5 h-5 text-[#FF4D00]/50 mb-1" />
           <span className="text-[10px] font-mono text-[#737373] line-clamp-1">{alt}</span>
         </div>
       ) : (
         <img
-          src={src}
+          src={resolvedSrc}
           alt={alt}
           loading="lazy"
           decoding="async"

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { Project, ProjectCategory } from '@/types';
 import { adminFetch, uploadMediaFile, uploadMultipleMediaFiles } from '@/lib/adminApi';
+import { resolveMediaUrl } from '@/lib/apiBase';
 
 interface AdminProjectsProps {
   projects: Project[];
@@ -459,7 +460,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                         <div className="w-14 h-11 rounded-lg overflow-hidden bg-black border border-white/10 flex-shrink-0">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={p.coverImage}
+                            src={resolveMediaUrl(p.coverImage)}
                             alt={p.title}
                             className="w-full h-full object-cover"
                           />
@@ -737,7 +738,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                     {formData.coverImage ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={formData.coverImage}
+                        src={resolveMediaUrl(formData.coverImage)}
                         alt="Preview"
                         className="w-full h-full object-contain"
                       />
@@ -860,14 +861,14 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                         <div key={idx} className="relative group aspect-[9/16] rounded-lg overflow-hidden bg-black border border-white/10 p-1 flex items-center justify-center">
                           {isVid ? (
                             <div className="relative w-full h-full bg-black">
-                              <video src={mediaUrl} className="w-full h-full object-cover" muted playsInline />
+                              <video src={resolveMediaUrl(mediaUrl)} className="w-full h-full object-cover" muted playsInline />
                               <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[9px] bg-black/80 text-[#FF4D00] font-mono flex items-center gap-0.5">
                                 <Play className="w-2.5 h-2.5 fill-current" /> Video
                               </span>
                             </div>
                           ) : (
                             /* eslint-disable-next-line @next/next/no-img-element */
-                            <img src={mediaUrl} alt={`Gallery ${idx + 1}`} className="w-full h-full object-contain" />
+                            <img src={resolveMediaUrl(mediaUrl)} alt={`Gallery ${idx + 1}`} className="w-full h-full object-contain" />
                           )}
                           <button
                             type="button"
@@ -994,7 +995,7 @@ export default function AdminProjects({ projects, onRefresh, showToast }: AdminP
                         />
                       ) : (
                         <video
-                          src={formData.videoUrl}
+                          src={resolveMediaUrl(formData.videoUrl)}
                           controls
                           playsInline
                           className={`w-full h-full bg-black ${

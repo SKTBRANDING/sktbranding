@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { WebsiteContent, AgencyStat, CoreValue, ProcessStep } from '@/types';
 import { adminFetch, uploadMediaFile } from '@/lib/adminApi';
+import { resolveMediaUrl } from '@/lib/apiBase';
 import AdminLogos from './AdminLogos';
 
 interface AdminContentProps {
@@ -423,7 +424,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
               <div className="w-36 aspect-[4/5] rounded-xl overflow-hidden bg-black border border-white/10 flex-shrink-0">
                 {formData.hero.heroImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={formData.hero.heroImage} alt="Hero" className="w-full h-full object-cover" />
+                  <img src={resolveMediaUrl(formData.hero.heroImage)} alt="Hero" className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-[10px] text-[#737373] p-2 text-center">
                     Default 3D Graphic
@@ -615,7 +616,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
               <div className="w-32 aspect-[4/5] rounded-xl overflow-hidden bg-black border border-white/10 flex-shrink-0">
                 {formData.about.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={formData.about.image} alt="About" className="w-full h-full object-cover" />
+                  <img src={resolveMediaUrl(formData.about.image)} alt="About" className="w-full h-full object-cover" />
                 ) : null}
               </div>
               <div className="space-y-3 flex-1 w-full">
@@ -774,7 +775,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                   <div className="w-12 h-12 rounded-full overflow-hidden bg-black border border-white/10 flex-shrink-0">
                     {formData.about.founder.photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={formData.about.founder.photo} alt="Founder" className="w-full h-full object-cover" />
+                      <img src={resolveMediaUrl(formData.about.founder.photo)} alt="Founder" className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-[10px] text-[#737373]">Photo</div>
                     )}
@@ -987,7 +988,7 @@ export default function AdminContent({ content, onRefresh, showToast }: AdminCon
                   <div className="w-16 h-10 rounded-lg overflow-hidden bg-black border border-white/10 flex-shrink-0">
                     {step.thumbnail ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={step.thumbnail} alt={step.title} className="w-full h-full object-cover" />
+                      <img src={resolveMediaUrl(step.thumbnail)} alt={step.title} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-[9px] text-[#737373]">Thumb</div>
                     )}

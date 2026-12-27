@@ -1,4 +1,5 @@
 import { resolveApiUrl } from './apiBase';
+import { uploadProductFile } from './productUploadHelper';
 
 /**
  * Central authenticated API client for SKT Branding Studio
@@ -44,10 +45,18 @@ export async function adminFetch(
 }
 
 /**
- * Uploads a single media file to the backend
- * Falls back to instantaneous Base64 Data URI if network or storage is unavailable
+ * Uploads a single media file using direct-to-Cloudinary signed upload (fast, permanent CDN URL,
+ * bypasses Vercel 4.5MB limit), falling back to /api/upload and finally Base64 Data URI.
  */
 export async function uploadMediaFile(file: File): Promise<string> {
+  try {
+    const token = getAdminToken();
+    const uploaded = await uploadProductFile(file, undefined, token);
+    if (uploaded?.url) return uploaded.url;
+  } catch (err) {
+    console.warn('[uploadMediaFile] Primary upload failed, trying /api/upload directly:', err);
+  }
+
   try {
     const data = new FormData();
     data.append('file', file);

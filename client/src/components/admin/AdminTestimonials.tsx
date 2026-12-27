@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Testimonial } from '@/types';
 import { adminFetch, uploadMediaFile } from '@/lib/adminApi';
+import { resolveMediaUrl } from '@/lib/apiBase';
 
 interface AdminTestimonialsProps {
   testimonials: Testimonial[];
@@ -216,7 +217,7 @@ export default function AdminTestimonials({
                   {t.avatar ? (
                     <div className="w-9 h-9 rounded-full overflow-hidden border border-white/10">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={t.avatar} alt={t.author} className="w-full h-full object-cover" />
+                      <img src={resolveMediaUrl(t.avatar)} alt={t.author} className="w-full h-full object-cover" />
                     </div>
                   ) : (
                     <div className="w-9 h-9 rounded-full bg-[#1c1c1c] text-[#FF4D00] font-bold text-xs flex items-center justify-center">

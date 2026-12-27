@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { WebsiteContent } from '@/types';
+import { resolveMediaUrl } from '@/lib/apiBase';
 import { Sparkles, CheckCircle, Award, Target, Zap } from 'lucide-react';
 
 interface AboutSectionProps {
@@ -19,7 +20,7 @@ export default function AboutSection({ content }: AboutSectionProps) {
     'We reject generic templates and sterile trends. Our work is grounded in deep strategic insight, meticulous typography, and bold creative courage.';
   const values = content?.values || [];
   const founder = content?.founder;
-  const image = content?.image || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=80';
+  const image = resolveMediaUrl(content?.image) || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=80';
 
   const headlineLines = headline.split('\n');
 
@@ -59,7 +60,7 @@ export default function AboutSection({ content }: AboutSectionProps) {
                   <div className="w-14 h-14 rounded-full overflow-hidden border border-[#FF4D00]/40 flex-shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={founder.photo}
+                      src={resolveMediaUrl(founder.photo)}
                       alt={founder.name}
                       className="w-full h-full object-cover object-center"
                     />

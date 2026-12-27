@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, ExternalLink, Tag, Calendar, User, CheckCircle2, Video, Play, Smartphone, Monitor, Sparkles } from 'lucide-react';
 import { Project } from '@/types';
+import { resolveMediaUrl } from '@/lib/apiBase';
 
 function ModalMediaImage({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -161,7 +162,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
           <div className="rounded-2xl sm:rounded-3xl overflow-hidden bg-black shadow-2xl p-0 border border-white/10 w-full max-w-[1080px] mx-auto flex items-center justify-center">
             <div className="w-full flex items-center justify-center bg-black overflow-hidden">
               <img
-                src={project.coverImage}
+                src={resolveMediaUrl(project.coverImage)}
                 alt={project.imageAlt || project.title}
                 className="w-full max-w-[1080px] h-auto max-h-[1920px] object-contain object-center rounded-2xl mx-auto block"
               />
@@ -222,11 +223,11 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                     />
                   ) : (
                     <video
-                      src={project.videoUrl}
+                      src={resolveMediaUrl(project.videoUrl)}
                       controls
                       playsInline
                       preload="metadata"
-                      poster={project.coverImage}
+                      poster={resolveMediaUrl(project.coverImage)}
                       className={`w-full h-full bg-black ${
                         project.videoAspectRatio === '9:16' ? 'object-cover' : 'object-contain'
                       }`}
@@ -252,7 +253,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                     >
                       {isVid ? (
                         <video
-                          src={mediaUrl}
+                          src={resolveMediaUrl(mediaUrl)}
                           controls
                           playsInline
                           preload="metadata"
@@ -261,7 +262,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                       ) : (
                         <div className="w-full flex items-center justify-center bg-black overflow-hidden">
                           <img
-                            src={mediaUrl}
+                            src={resolveMediaUrl(mediaUrl)}
                             alt={`${project.title} - Showcase Exhibit ${i + 1}`}
                             loading="lazy"
                             decoding="async"

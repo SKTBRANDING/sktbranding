@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { WebsiteContent } from '@/types';
+import { resolveMediaUrl } from '@/lib/apiBase';
 import { Check, ArrowRight } from 'lucide-react';
 
 interface ProcessSectionProps {
@@ -94,7 +95,7 @@ export default function ProcessSection({ content }: ProcessSectionProps) {
                     <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0a]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={step.thumbnail}
+                        src={resolveMediaUrl(step.thumbnail)}
                         alt={`${step.title} Process Visual`}
                         className="w-full h-full object-cover object-center filter brightness-90 contrast-105 group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"

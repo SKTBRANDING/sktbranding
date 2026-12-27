@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { WebsiteContent, BrandLogo } from '@/types';
 import { adminFetch, uploadMediaFile } from '@/lib/adminApi';
+import { resolveMediaUrl } from '@/lib/apiBase';
 import { defaultBrandLogos } from '@/components/public/LogoMarquee';
 
 interface AdminLogosProps {
@@ -239,7 +240,7 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
                   className="flex-shrink-0 mx-3 px-5 py-2.5 rounded-xl bg-[#0D0D0D]/80 border border-white/[0.07] flex items-center justify-center min-w-[170px] h-14"
                 >
                   <img
-                    src={item.image}
+                    src={resolveMediaUrl(item.image)}
                     alt={item.name}
                     className="h-6 w-auto max-w-[130px] object-contain opacity-75 filter grayscale hover:grayscale-0 transition-all"
                     onError={(e) => {
@@ -341,7 +342,7 @@ export default function AdminLogos({ content, onRefresh, showToast }: AdminLogos
                   >
                     {logo.image ? (
                       <img
-                        src={logo.image}
+                        src={resolveMediaUrl(logo.image)}
                         alt={logo.name}
                         className="w-full h-full object-contain filter group-hover:scale-105 transition-transform"
                       />

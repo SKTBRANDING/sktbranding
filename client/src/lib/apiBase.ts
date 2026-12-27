@@ -16,6 +16,41 @@ export const API_BASE =
     : rawEnvApi || '/api';
 
 /**
+ * Origin of the backend API server (e.g. "https://api-server.vercel.app"),
+ * or "" when using same-origin `/api`.
+ */
+export const API_ORIGIN =
+  API_BASE.startsWith('http://') || API_BASE.startsWith('https://')
+    ? API_BASE.replace(/\/api$/i, '')
+    : '';
+
+/**
+ * Resolves relative `/uploads/...` media paths against the backend API origin
+ * so images uploaded in Admin display properly on the public site and admin panel.
+ * Leaves absolute URLs, `data:`, `blob:`, and static frontend paths (`/logos/...`) unchanged.
+ */
+export function resolveMediaUrl(url?: string | null): string {
+  if (!url) return '';
+  const s = String(url).trim();
+  if (!s) return '';
+  if (
+    s.startsWith('http://') ||
+    s.startsWith('https://') ||
+    s.startsWith('data:') ||
+    s.startsWith('blob:')
+  ) {
+    return s;
+  }
+  if (s.startsWith('/uploads/') && API_ORIGIN) {
+    return `${API_ORIGIN}${s}`;
+  }
+  if (s.startsWith('uploads/') && API_ORIGIN) {
+    return `${API_ORIGIN}/${s}`;
+  }
+  return s;
+}
+
+/**
  * Resolves relative `/api/...` paths against `VITE_API_URL` when configured.
  */
 export function resolveApiUrl(path: string): string {

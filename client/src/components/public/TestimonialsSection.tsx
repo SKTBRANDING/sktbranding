@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Testimonial } from '@/types';
+import { resolveMediaUrl } from '@/lib/apiBase';
 import { Star, Quote, Sparkles } from 'lucide-react';
 
 interface TestimonialsSectionProps {
@@ -68,7 +69,7 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
                   <div className="w-12 h-12 rounded-full overflow-hidden border border-white/10 flex-shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={t.avatar}
+                      src={resolveMediaUrl(t.avatar)}
                       alt={t.author}
                       className="w-full h-full object-cover object-center"
                     />

@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowDown, ArrowUpRight, Sparkles } from 'lucide-react';
 import { WebsiteContent } from '@/types';
+import { resolveMediaUrl } from '@/lib/apiBase';
 
 interface HeroProps {
   content: WebsiteContent['hero'];
@@ -19,7 +20,11 @@ export default function Hero({ content }: HeroProps) {
   const secondaryButtonText = content?.secondaryButtonText || 'Start a Project';
   const secondaryButtonLink = content?.secondaryButtonLink || '#contact';
   const badgeText = content?.badge || 'CREATIVE BRANDING & DESIGN STUDIO';
-  const heroImage = content?.heroImage;
+  const heroImage = resolveMediaUrl(content?.heroImage);
+
+  useEffect(() => {
+    setHeroImageError(false);
+  }, [heroImage]);
 
   // Filter stats to show ONLY when real non-empty values have been entered
   const validStats = (content?.stats || []).filter(
