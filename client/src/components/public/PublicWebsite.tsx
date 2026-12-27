@@ -1,17 +1,19 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
 import { DatabaseSchema } from '@/types';
 import Navbar from './Navbar';
 import HandshakeHero from './HandshakeHero';
 import LogoMarquee from './LogoMarquee';
 import Portfolio from './Portfolio';
-import ServicesSection from './ServicesSection';
-import AboutSection from './AboutSection';
-import ProcessSection from './ProcessSection';
-import TestimonialsSection from './TestimonialsSection';
-import ContactSection from './ContactSection';
-import Footer from './Footer';
+
+// Lazy-load below-the-fold sections for ultra-fast initial mobile & desktop paint
+const ServicesSection = lazy(() => import('./ServicesSection'));
+const AboutSection = lazy(() => import('./AboutSection'));
+const ProcessSection = lazy(() => import('./ProcessSection'));
+const TestimonialsSection = lazy(() => import('./TestimonialsSection'));
+const ContactSection = lazy(() => import('./ContactSection'));
+const Footer = lazy(() => import('./Footer'));
 
 interface PublicWebsiteProps {
   initialData: DatabaseSchema;
@@ -25,47 +27,49 @@ export default function PublicWebsite({ initialData }: PublicWebsiteProps) {
   const publishedTestimonials = (initialData.testimonials || []).filter((t) => t.published);
 
   return (
-    <main className="min-h-screen bg-[#050505] text-[#F5F5F5] flex flex-col selection:bg-[#FF4D00] selection:text-black">
-      {/* 1. Slim Sticky Navigation */}
+    <main className="min-h-screen bg-[#050505] text-[#F5F5F5] flex flex-col selection:bg-[#FF4D00] selection:text-black overflow-x-clip">
+      {/* 1. Minimal Transparent Navigation */}
       <Navbar settings={initialData.settings} />
 
-      {/* 2. Full-screen Scroll-Controlled 3D Handshake Hero (GSAP ScrollTrigger + Canvas) */}
+      {/* 2. Full-screen Scroll-Controlled 3D Handshake Hero */}
       <HandshakeHero content={initialData.content.hero} />
 
-      {/* 2.5 Infinite Auto-Sliding Brand Logos (Swiping Right) */}
+      {/* 2.5 Infinite Auto-Sliding Brand Logos */}
       <LogoMarquee
         logos={initialData.content?.partnerLogos}
         title={initialData.content?.marqueeTitle}
       />
 
-      {/* 3. Selected Works Portfolio with Filters & Case Study Modal */}
+      {/* 3. Selected Works Portfolio */}
       <Portfolio projects={publishedProjects} />
 
-      {/* 4. Polished Services Section */}
-      <ServicesSection
-        services={publishedServices}
-        onSelectService={(serviceTitle) => setSelectedServiceForInquiry(serviceTitle)}
-      />
-
-      {/* 5. Editorial Split About Section */}
-      <AboutSection content={initialData.content.about} />
-
-      {/* 6. Three Spacious Process Rows */}
-      <ProcessSection content={initialData.content.process} />
-
-      {/* 7. Testimonials (Cleanly hidden until genuine testimonials exist) */}
-      <TestimonialsSection testimonials={publishedTestimonials} />
-
-      {/* 8. Contact & Final Call to Action with Curved Orange Glow */}
-      <ContactSection
-        content={initialData.content.finalCta}
-        settings={initialData.settings}
-        services={publishedServices}
-        preSelectedService={selectedServiceForInquiry}
-      />
-
-      {/* 9. Clean Footer */}
-      <Footer settings={initialData.settings} />
+      {/* 4–9. Below-the-fold sections loaded progressively */}
+      <Suspense fallback={null}>
+        <div className="cv-auto">
+          <ServicesSection
+            services={publishedServices}
+            onSelectService={(serviceTitle) => setSelectedServiceForInquiry(serviceTitle)}
+          />
+        </div>
+        <div className="cv-auto">
+          <AboutSection content={initialData.content.about} />
+        </div>
+        <div className="cv-auto">
+          <ProcessSection content={initialData.content.process} />
+        </div>
+        <div className="cv-auto">
+          <TestimonialsSection testimonials={publishedTestimonials} />
+        </div>
+        <div className="cv-auto">
+          <ContactSection
+            content={initialData.content.finalCta}
+            settings={initialData.settings}
+            services={publishedServices}
+            preSelectedService={selectedServiceForInquiry}
+          />
+        </div>
+        <Footer settings={initialData.settings} />
+      </Suspense>
     </main>
   );
 }

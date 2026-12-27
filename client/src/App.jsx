@@ -1,19 +1,42 @@
-import React, { useState, useEffect } from 'react';
-import { Routes, Route, useSearchParams } from 'react-router-dom';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { Routes, Route } from 'react-router-dom';
 import PublicWebsite from './components/public/PublicWebsite';
-import AdminRoot from './components/admin/AdminRoot';
-import DesignerRoot from './components/designer/DesignerRoot';
-import ProductUploadPage from './components/product-upload/ProductUploadPage';
 import { initialData as fallbackData } from './lib/initialData';
 import { api } from './api';
 import { apiFetch } from './lib/apiBase';
+
+// Route-level code splitting: visitors on the homepage never download Admin, Designer, or Upload JS
+const AdminRoot = lazy(() => import('./components/admin/AdminRoot'));
+const DesignerRoot = lazy(() => import('./components/designer/DesignerRoot'));
+const ProductUploadPage = lazy(() => import('./components/product-upload/ProductUploadPage'));
+
+const PUBLIC_CACHE_KEY = 'skt_public_site_cache_v1';
+
+function readCachedPublicData() {
+  try {
+    const raw = sessionStorage.getItem(PUBLIC_CACHE_KEY);
+    if (!raw) return fallbackData;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      return { ...fallbackData, ...parsed };
+    }
+  } catch {}
+  return fallbackData;
+}
+
+function RouteFallback() {
+  return (
+    <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6">
+      <div className="w-8 h-8 border-2 border-[#FF4D00] border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
 
 // ==========================================
 // 1. Public Website Page Component
 // ==========================================
 function PublicWebsitePage() {
-  const [data, setData] = useState(fallbackData);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState(() => readCachedPublicData());
 
   useEffect(() => {
     let isMounted = true;
@@ -28,21 +51,31 @@ function PublicWebsitePage() {
         ]);
 
         if (isMounted) {
-          setData((prev) => ({
-            projects: projects && projects.length ? projects : prev.projects,
-            services: services && services.length ? services : prev.services,
-            content: content || prev.content,
-            settings: settings || prev.settings,
-            testimonials: testimonials && testimonials.length ? testimonials : prev.testimonials,
-            inquiries: prev.inquiries || [],
-            tasks: prev.tasks || [],
-            designers: prev.designers || [],
-          }));
+          setData((prev) => {
+            const next = {
+              projects: projects && projects.length ? projects : prev.projects,
+              services: services && services.length ? services : prev.services,
+              content: content || prev.content,
+              settings: settings || prev.settings,
+              testimonials: testimonials && testimonials.length ? testimonials : prev.testimonials,
+              inquiries: prev.inquiries || [],
+              tasks: prev.tasks || [],
+              designers: prev.designers || [],
+            };
+            try {
+              sessionStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify({
+                projects: next.projects,
+                services: next.services,
+                content: next.content,
+                settings: next.settings,
+                testimonials: next.testimonials,
+              }));
+            } catch {}
+            return next;
+          });
         }
       } catch (err) {
         console.warn('Using offline cached dataset:', err);
-      } finally {
-        if (isMounted) setLoading(false);
       }
     }
     loadData();
@@ -230,35 +263,37 @@ class ErrorBoundary extends React.Component {
 export default function App() {
   return (
     <ErrorBoundary>
-      <Routes>
-        <Route path="/" element={<PublicWebsitePage />} />
-        <Route path="/admin" element={<AdminPage />} />
-        <Route path="/designer" element={<DesignerPage />} />
-        <Route path="/product-upload" element={<ProductUploadPage />} />
-        <Route path="/upload" element={<ProductUploadPage />} />
-        <Route
-          path="*"
-          element={
-            <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6 text-center">
-              <div className="space-y-4 max-w-md">
-                <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#FF4D00]/15 text-[#FF4D00] border border-[#FF4D00]/30 inline-block">
-                  404 Not Found
-                </span>
-                <h1 className="text-3xl font-black text-white">Route Not Discovered</h1>
-                <p className="text-xs text-[#A3A3A3] leading-relaxed">
-                  The requested URL does not exist or has been migrated.
-                </p>
-                <a
-                  href="/"
-                  className="inline-block px-5 py-2.5 rounded-full bg-[#FF4D00] text-black font-extrabold text-xs tracking-wider uppercase hover:bg-[#FF7A00] transition-all"
-                >
-                  Return to SKT Branding
-                </a>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route path="/" element={<PublicWebsitePage />} />
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/designer" element={<DesignerPage />} />
+          <Route path="/product-upload" element={<ProductUploadPage />} />
+          <Route path="/upload" element={<ProductUploadPage />} />
+          <Route
+            path="*"
+            element={
+              <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6 text-center">
+                <div className="space-y-4 max-w-md">
+                  <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#FF4D00]/15 text-[#FF4D00] border border-[#FF4D00]/30 inline-block">
+                    404 Not Found
+                  </span>
+                  <h1 className="text-3xl font-black text-white">Route Not Discovered</h1>
+                  <p className="text-xs text-[#A3A3A3] leading-relaxed">
+                    The requested URL does not exist or has been migrated.
+                  </p>
+                  <a
+                    href="/"
+                    className="inline-block px-5 py-2.5 rounded-full bg-[#FF4D00] text-black font-extrabold text-xs tracking-wider uppercase hover:bg-[#FF7A00] transition-all"
+                  >
+                    Return to SKT Branding
+                  </a>
+                </div>
               </div>
-            </div>
-          }
-        />
-      </Routes>
+            }
+          />
+        </Routes>
+      </Suspense>
     </ErrorBoundary>
   );
 }

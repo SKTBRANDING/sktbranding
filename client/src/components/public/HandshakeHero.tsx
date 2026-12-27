@@ -360,12 +360,24 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
       id="hero"
       ref={sectionRef}
       aria-label="SKT Branding Interactive Handshake Hero"
-      className="relative w-full h-[100svh] min-h-[560px] overflow-hidden select-none"
+      className="relative w-full h-[100dvh] min-h-[540px] overflow-hidden select-none"
       style={{
         background:
           'radial-gradient(circle at 50% 42%, #5a0707 0%, #1d0202 56%, #040000 100%)',
       }}
     >
+      {/* Instant LCP poster image — shows frame 0 on first paint before JS/canvas hydrates */}
+      {!hasRealVideo && (
+        <img
+          src={frameUrl(reducedMotion ? SEQUENCE_CONFIG.count - 1 : 0)}
+          alt="SKT Branding"
+          fetchPriority="high"
+          decoding="sync"
+          className={`absolute inset-0 w-full h-full object-cover object-[48%_22%] sm:object-[50%_14%] pointer-events-none transition-opacity duration-300 ${
+            firstFrameReady ? 'opacity-0' : 'opacity-100'
+          }`}
+        />
+      )}
       {/* Real live-action HTML5 video (activates automatically when /hero-sequence/handshake.mp4 is present) */}
       {hasRealVideo && (
         <video
@@ -428,19 +440,19 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
 
       {/* Agency Headline & CTAs — smoothly revealed after handshake completes */}
       <div
-        className="absolute inset-x-0 bottom-10 sm:bottom-14 z-20 px-6 sm:px-12 max-w-6xl mx-auto"
+        className="absolute inset-x-0 bottom-8 sm:bottom-14 z-20 px-5 sm:px-12 max-w-6xl mx-auto pb-[env(safe-area-inset-bottom)]"
         style={{
           opacity: revealT,
           transform: `translate3d(0, ${(1 - revealT) * 26}px, 0)`,
           pointerEvents: revealT > 0.4 ? 'auto' : 'none',
         }}
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-2.5 max-w-2xl">
-            <span className="inline-block text-[11px] font-mono font-semibold uppercase tracking-[0.28em] text-[#FF4D00]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <span className="inline-block text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.24em] text-[#FF4D00]">
               SKT Branding · Creative Direction
             </span>
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.06]">
+            <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.06]">
               {headlineLines.map((line, i) => (
                 <span key={i} className="block">
                   {i === 1 ? (
@@ -458,17 +470,17 @@ export default function HandshakeHero({ content }: HandshakeHeroProps) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <a
               href={primaryButtonLink}
-              className="group inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#FF4D00] hover:bg-[#ff6a26] text-black text-xs font-extrabold uppercase tracking-wider transition-all"
+              className="group flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-[#FF4D00] hover:bg-[#ff6a26] text-black text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition-all"
             >
               <span>{primaryButtonText}</span>
               <ArrowDown className="w-3.5 h-3.5 transition-transform group-hover:translate-y-0.5" />
             </a>
             <a
               href={secondaryButtonLink}
-              className="group inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold uppercase tracking-wider backdrop-blur-sm transition-all"
+              className="group flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white text-[11px] sm:text-xs font-semibold uppercase tracking-wider backdrop-blur-sm transition-all"
             >
               <span>{secondaryButtonText}</span>
               <ArrowUpRight className="w-3.5 h-3.5 text-[#FF4D00] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
