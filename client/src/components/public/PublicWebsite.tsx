@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { DatabaseSchema } from '@/types';
 import Navbar from './Navbar';
-import Hero from './Hero';
+import HandshakeHero from './HandshakeHero';
 import LogoMarquee from './LogoMarquee';
 import Portfolio from './Portfolio';
 import ServicesSection from './ServicesSection';
@@ -29,8 +29,8 @@ export default function PublicWebsite({ initialData }: PublicWebsiteProps) {
       {/* 1. Slim Sticky Navigation */}
       <Navbar settings={initialData.settings} />
 
-      {/* 2. Dramatic Hero Section with Orange Creative Visual */}
-      <Hero content={initialData.content.hero} />
+      {/* 2. Full-screen Scroll-Controlled 3D Handshake Hero (GSAP ScrollTrigger + Canvas) */}
+      <HandshakeHero content={initialData.content.hero} />
 
       {/* 2.5 Infinite Auto-Sliding Brand Logos (Swiping Right) */}
       <LogoMarquee
